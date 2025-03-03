@@ -1,0 +1,46 @@
+@layer components {
+    .Select {
+        @apply relative;
+
+        select {
+            @apply flex items-center justify-center bg-grayscale-0 rounded-full transition-all duration-600 ease-outExpo box-border;
+            appearance: none;
+            height: 36px;
+            padding: 6px 15px 6px 36px;
+            font-size: 14px;
+            line-height: 160%;
+
+            @media (hover: hover) {
+                &:hover {
+                    @apply bg-grayscale-900 text-grayscale-0 cursor-pointer;
+                }
+            }
+
+            &:focus {
+                @apply outline-0;
+                box-shadow: 0 0 6px rgba(0, 0, 0, 0.08);
+            }
+        }
+
+        .icon {
+            @apply absolute z-10 pointer-events-none;
+            top: 50%;
+            left: 15px;
+            transform: translate(0, -50%);
+
+            path {
+                @apply transition-all duration-600;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                .icon {
+                    path {
+                        @apply stroke-grayscale-0;
+                    }
+                }
+            }
+        }
+    }
+}

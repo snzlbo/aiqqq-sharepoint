@@ -1,0 +1,13 @@
+@import 'components/BaseAppBar.css';
+@import 'components/Btn.css';
+@import 'components/Modal.css';
+@import 'components/Select.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --easeOutExpo: cubic-bezier(0.19, 1, 0.22, 1);
+    --easeOutBack: cubic-bezier(0.18, 0.89, 0.32, 1.27);
+}

@@ -1,0 +1,10 @@
+---
+import Layout from '@layouts/Layout.astro';
+import { type StoresType, faqOpened } from '@store/modalStore';
+faqOpened.set(true);
+const Stores:StoresType = {
+    isFaqOpened: faqOpened.get()
+}
+---
+
+<Layout stores={Stores} />

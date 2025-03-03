@@ -1,0 +1,14 @@
+@layer components {
+    .PersonaGroup {
+        @apply grid gap-6;
+
+        .group {
+            font-size: 28px;
+            letter-spacing: 0.02em;
+        }
+
+        .content {
+            @apply flex flex-wrap gap-5;
+        }
+    }
+}

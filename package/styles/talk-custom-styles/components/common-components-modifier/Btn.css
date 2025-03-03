@@ -1,0 +1,5 @@
+@layer components {
+    .Btn--primary {
+        @apply bg-talkPrimary;
+    }
+}

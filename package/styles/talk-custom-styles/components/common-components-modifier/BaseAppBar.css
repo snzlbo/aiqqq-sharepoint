@@ -1,0 +1,19 @@
+@layer components {
+    .BaseAppBar {
+        @apply bg-grayscale-0;
+
+        .navigation {
+            .btn {
+                svg {
+                    @apply fill-grayscale-850;
+                }
+
+                @media (hover: hover) {
+                    &:hover {
+                        @apply bg-grayscale-50;
+                    }
+                }
+            }
+        }
+    }
+}

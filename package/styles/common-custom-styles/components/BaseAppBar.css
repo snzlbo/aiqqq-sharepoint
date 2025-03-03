@@ -1,0 +1,22 @@
+@layer components {
+    .BaseAppBar {
+        @apply grid items-center;
+        padding: 6px 15px;
+        grid-template-columns: 1fr auto;
+        grid-template-areas: 'brand navigation';
+
+        .brand {
+            grid-area: brand;
+        }
+
+        .navigation {
+            grid-area: navigation;
+
+            .btn {
+                @apply flex items-center justify-center rounded-full transition-colors duration-200;
+                width: 40px;
+                aspect-ratio: 1/1;
+            }
+        }
+    }
+}

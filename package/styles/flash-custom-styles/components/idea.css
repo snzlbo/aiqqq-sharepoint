@@ -1,0 +1,15 @@
+@layer components {
+    .c-idea {
+        @apply block p-4 text-grayscale-0;
+        max-width: 300px;
+
+        .inner {
+            @apply grid gap-4;
+        }
+
+        .thumbnail {
+            @apply bg-grayscale-950 rounded-md;
+            aspect-ratio: 16/9;
+        }
+    }
+}

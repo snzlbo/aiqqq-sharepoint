@@ -1,0 +1,16 @@
+@import 'components/common-components-modifier/BaseAppBar.css';
+@import 'components/common-components-modifier/Btn.css';
+
+@import 'components/listSettings.css';
+@import 'components/PersonaCard.css';
+@import 'components/PersonaGroup.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body,
+html {
+    font-family: 'Zen Kaku Gothic New', serif;
+    font-weight: 500;
+}

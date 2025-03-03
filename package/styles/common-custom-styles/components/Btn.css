@@ -1,0 +1,21 @@
+@layer components {
+    .Btn {
+        @apply flex items-center justify-center bg-grayscale-0 rounded-full transition-all duration-600 ease-outExpo box-border;
+        height: 36px;
+        padding: 6px 15px;
+        min-width: 112px;
+        font-size: 14px;
+        line-height: 160%;
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-grayscale-900 text-grayscale-0;
+            }
+        }
+
+        &:active {
+            @apply duration-200;
+            transform: scale(0.98);
+        }
+    }
+}

@@ -1,0 +1,7 @@
+@import 'components/common-components-modifier/BaseAppBar.css';
+
+@import 'components/idea.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
