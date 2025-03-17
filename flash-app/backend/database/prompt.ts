@@ -3,7 +3,7 @@ import type {
   PromptTemplate,
   CreatePromptTemplateDto,
   UpdatePromptTemplateDto
-} from "src/backend/types/types";
+} from "../types/types.ts";
 
 const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
   try {

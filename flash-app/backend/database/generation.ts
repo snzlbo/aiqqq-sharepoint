@@ -3,7 +3,7 @@ import type {
   Generation,
   CreateGenerationDto,
   UpdateGenerationDto
-} from "../types/types";
+} from "../types/types.ts";
 
 export const insertGeneration = async (
   data: CreateGenerationDto

@@ -70,7 +70,9 @@ function App() {
 
       const userPrompt = {
         role: "user",
-        content: `Generate 3 creative banner ideas using these keywords: ${validKeywords.join(", ")}.
+        content: `Generate 3 creative banner ideas using these keywords: ${validKeywords.join(
+          ", "
+        )}.
         Each idea should have a catchy name, description, detailed concept, image generation prompt, and relevance score (1-10).
         Make image prompts very detailed for best image generation results.`
       };

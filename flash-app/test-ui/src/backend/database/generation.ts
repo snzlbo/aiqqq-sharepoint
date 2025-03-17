@@ -3,7 +3,7 @@ import type {
   Generation,
   CreateGenerationDto,
   UpdateGenerationDto
-} from "../types/types";
+} from "../types/types.ts";
 
 export const insertGeneration = async (
   data: CreateGenerationDto
@@ -53,8 +53,4 @@ export const deleteGeneration = async (id: number): Promise<boolean> => {
     req.onsuccess = () => resolve(true);
     req.onerror = () => reject(req.error);
   });
-};
-export const listGeneration = async (): Promise<number> => {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {});
 };

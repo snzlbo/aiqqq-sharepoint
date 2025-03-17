@@ -62,7 +62,7 @@ export interface CreatePinDto {
 export interface UpdatePinDto {
   banner_id?: number;
 }
-export interface getPinListDto {}
+
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
   template_name: string;

@@ -1,10 +1,5 @@
 import { addDataWithFK, openDB } from "./base.ts";
-import type {
-  Pin,
-  CreatePinDto,
-  UpdatePinDto,
-  getPinListDto
-} from "src/backend/types/types.ts";
+import type { Pin, CreatePinDto, UpdatePinDto } from "../types/types.ts";
 
 // Add a Pin with Foreign Key Check
 const addPin = async (bannerId: number) => {
@@ -25,12 +20,7 @@ const addPin = async (bannerId: number) => {
     console.error("Error adding pin:", error);
   }
 };
-const listPin = async () => {
-  try {
-  } catch (error) {
-    console.error("Error getting pinned banner list:", error);
-  }
-};
+
 const getPin = async (id: number): Promise<Pin | null> => {
   try {
     const db = await openDB();
@@ -101,4 +91,4 @@ const deletePin = async (id: number): Promise<boolean> => {
   }
 };
 
-export { addPin, getPin, updatePin, deletePin, listPin };
+export { addPin, getPin, updatePin, deletePin };
