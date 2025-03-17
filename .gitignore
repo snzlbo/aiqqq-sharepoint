@@ -25,3 +25,6 @@ pnpm-debug.log*
 .vscode/
 
 # Storybook
+flash-mock/test-ui/src/backend/utils/api.json
+flash-mock/test-ui/public/api.json
+package-lock.json
