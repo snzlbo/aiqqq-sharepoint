@@ -6,16 +6,22 @@ interface BaseEntity {
 
 // Generation Types
 export interface Generation extends BaseEntity {
+  theme: string;
   keywords: string[];
+  idea_prompt: string;
   error_message: string;
 }
 
 export interface CreateGenerationDto {
+  theme: string;
   keywords: string[];
+  idea_prompt: string;
   error_message?: string;
+  created_date?: string;
 }
 
 export interface UpdateGenerationDto {
+  theme?: string;
   keywords?: string[];
   error_message?: string;
 }
@@ -28,7 +34,8 @@ export interface Banner extends BaseEntity {
   idea_prompt: string;
   image_prompt: string;
   score: string;
-  image_file: ArrayBuffer;
+  image_file: ArrayBuffer | Blob | null;
+  updated_date: string;
 }
 
 export interface CreateBannerDto {
@@ -38,7 +45,7 @@ export interface CreateBannerDto {
   idea_prompt: string;
   image_prompt: string;
   score: string;
-  image_file: Blob | ArrayBuffer;
+  image_file?: Blob | ArrayBuffer | null;
 }
 
 export interface UpdateBannerDto {
@@ -47,7 +54,7 @@ export interface UpdateBannerDto {
   idea_prompt?: string;
   image_prompt?: string;
   score?: string;
-  image_file?: Blob | ArrayBuffer;
+  image_file?: Blob | ArrayBuffer | null;
 }
 
 // Pin Types
@@ -65,8 +72,9 @@ export interface UpdatePinDto {
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  template_name: string;
-  template_data: string;
+  idea_prompt: string;
+  image_prompt: string;
+  updated_date: string;
 }
 
 export interface CreatePromptTemplateDto {
@@ -77,6 +85,12 @@ export interface CreatePromptTemplateDto {
 export interface UpdatePromptTemplateDto {
   template_name?: string;
   template_data?: string;
+}
+
+// SearchHistory Types
+export interface SearchHistory extends BaseEntity {
+  search_query: string;
+  updated_date: string;
 }
 
 // API Response Types

@@ -1,4 +1,4 @@
-const DB_NAME = "FlashMock";
+const DB_NAME = "FlashApp";
 const DB_VERSION = 1;
 
 const openDB = (): Promise<IDBDatabase> => {
@@ -17,6 +17,10 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex("created_date", "created_date", { unique: false });
         store.createIndex("keywords", "keywords", { unique: false });
         store.createIndex("error_message", "error_message", { unique: false });
+        store.createIndex("theme", "theme", { unique: false });
+        store.createIndex("idea_prompt", "idea_prompt", {
+          unique: false
+        });
       }
 
       // Banner Table
@@ -27,6 +31,7 @@ const openDB = (): Promise<IDBDatabase> => {
         });
         store.createIndex("generation_id", "generation_id", { unique: false });
         store.createIndex("created_date", "created_date", { unique: false });
+        store.createIndex("updated_date", "updated_date", { unique: false });
         store.createIndex("name", "name", { unique: false });
         store.createIndex("description", "description", { unique: false });
         store.createIndex("idea_prompt", "idea_prompt", { unique: false });
@@ -54,6 +59,7 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex("idea_prompt", "idea_prompt", { unique: false });
         store.createIndex("image_prompt", "image_prompt", { unique: false });
         store.createIndex("created_date", "created_date", { unique: false });
+        store.createIndex("updated_date", "updated_date", { unique: false });
       }
       // SearchHistory Table
       if (!db.objectStoreNames.contains("SearchHistory")) {
@@ -62,6 +68,7 @@ const openDB = (): Promise<IDBDatabase> => {
           autoIncrement: true
         });
         store.createIndex("search_query", "search_query", { unique: false });
+        store.createIndex("created_date", "created_date", { unique: false });
       }
     };
 

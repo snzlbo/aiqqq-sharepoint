@@ -52,3 +52,25 @@ export const deleteBanner = async (id: number): Promise<boolean> => {
     delReq.onerror = () => reject(delReq.error);
   });
 };
+
+export const getBannersByGenerationId = async (
+  generationId: number
+): Promise<Banner[]> => {
+  const db = await openDB();
+  const tx = db.transaction("Banner", "readonly");
+  const store = tx.objectStore("Banner");
+  const index = store.index("generation_id");
+
+  return new Promise((resolve, reject) => {
+    const request = index.getAll(generationId);
+    request.onsuccess = () => {
+      // Convert ArrayBuffer to Blob for each banner
+      const banners = request.result.map((banner) => ({
+        ...banner,
+        image_file: new Blob([banner.image_file], { type: "image/png" })
+      }));
+      resolve(banners);
+    };
+    request.onerror = () => reject(request.error);
+  });
+};

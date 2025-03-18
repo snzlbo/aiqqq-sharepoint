@@ -18,7 +18,7 @@ interface ChatPrompt {
 
 export async function getChatAnswer(
   prompt: string,
-  model: string = "gpt-4-turbo-preview"
+  model: string
 ): Promise<string> {
   try {
     const apiKey = await loadOpenAIKey();

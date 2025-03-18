@@ -1,6 +1,6 @@
 export const loadOpenAIKey = async (): Promise<string> => {
   try {
-    const res = await fetch("/"); // currently we dont have api.json because github push statement rejects this action, pls if you want to test this code , you have to add api,json with api key
+    const res = await fetch("/api.json"); // currently we dont have api.json because github push statement rejects this action, pls if you want to test this code , you have to add api,json with api key
     if (!res.ok) {
       throw new Error(
         `Failed to load API key: ${res.status} ${res.statusText}`

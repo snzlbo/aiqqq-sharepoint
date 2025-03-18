@@ -7,21 +7,31 @@ import type {
 
 export const insertGeneration = async (
   data: CreateGenerationDto
-): Promise<number> =>
-  await addDataWithFK("Generation", {
-    created_date: new Date().toISOString(),
-    keywords: data.keywords,
-    error_message: data.error_message || ""
+): Promise<number> => {
+  const db = await openDB();
+  const tx = db.transaction("Generation", "readwrite");
+  const store = tx.objectStore("Generation");
+
+  return new Promise((resolve, reject) => {
+    const request = store.add({
+      ...data,
+      created_date: new Date().toISOString()
+    });
+
+    request.onsuccess = () => resolve(request.result as number);
+    request.onerror = () => reject(request.error);
   });
+};
 
 export const getGenerationById = async (
   id: number
 ): Promise<Generation | null> => {
   const db = await openDB();
   const req = db.transaction("Generation").objectStore("Generation").get(id);
-  return await new Promise(
-    (resolve, reject) => (req.onsuccess = () => resolve(req.result || null))
-  );
+  return await new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
 };
 
 export const updateGeneration = async (
@@ -52,5 +62,22 @@ export const deleteGeneration = async (id: number): Promise<boolean> => {
       .delete(id);
     req.onsuccess = () => resolve(true);
     req.onerror = () => reject(req.error);
+  });
+};
+
+export const listGenerations = async () => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const db = await openDB();
+      const tx = db.transaction("Generation", "readonly");
+      const store = tx.objectStore("Generation");
+      const request = store.getAll();
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    } catch (error) {
+      console.error("Error in load generations:", error);
+      reject(error);
+    }
   });
 };

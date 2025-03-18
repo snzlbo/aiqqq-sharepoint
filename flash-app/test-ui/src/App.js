@@ -1,15 +1,22 @@
 import "./App.css";
-import { useState } from "react";
-import { generateImage } from "./backend/utils/imageApi.ts";
-import { getChatAnswer } from "./backend/utils/chatApi.ts";
+import { useState, useEffect } from "react";
 import {
-  insertGeneration,
   deleteGeneration,
-  updateGeneration,
-  getGenerationById
+  listGenerations
 } from "./backend/database/generation.ts";
-import { insertBanner } from "./backend/database/banner.ts";
-import { addPin, getPin } from "./backend/database/pin.ts";
+import {
+  addPin,
+  deletePin,
+  deleteAllPin,
+  listPins
+} from "./backend/database/pin.ts";
+import { getBannersByGenerationId } from "./backend/database/banner.ts";
+import {
+  generateBanners,
+  generateSameBanners,
+  generateImageBanner
+} from "./backend/services/generationService.ts";
+
 function App() {
   const [keywords, setKeywords] = useState([
     "Artificial Hibernation",
@@ -21,7 +28,44 @@ function App() {
   const [error, setError] = useState("");
   const [generationId, setGenerationId] = useState(null);
   const [generatedBanners, setGeneratedBanners] = useState([]);
+  const [pinned, setPin] = useState(false);
+  const [pinnedBanners, setPinnedBanners] = useState([]);
+  const [generations, setGenerations] = useState([]);
+  const [theme, setTheme] = useState("");
+  const [imagePromptTemplate, setImagePromptTemplate] = useState("");
+  const [ideaPrompt, setIdeaPrompt] = useState("");
 
+  useEffect(() => {
+    handleShowAllPinnedBanners();
+    loadGenerations();
+  }, []);
+  const loadGenerations = async () => {
+    try {
+      setIsLoading(true);
+      setError("");
+
+      // Get all generations
+      const generationsList = await listGenerations();
+
+      // For each generation, load its banners
+      const generationsWithBanners = await Promise.all(
+        generationsList.map(async (generation) => {
+          const banners = await getBannersByGenerationId(generation.id);
+          return {
+            ...generation,
+            banners
+          };
+        })
+      );
+
+      setGenerations(generationsWithBanners);
+    } catch (error) {
+      console.error("Failed to load generations:", error);
+      setError("Failed to load generations: " + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const updateKeyword = (index, value) => {
     const newKeywords = [...keywords];
     newKeywords[index] = value;
@@ -35,171 +79,205 @@ function App() {
     setStatus("Starting generation process...");
 
     try {
-      // Filter out empty keywords
       const validKeywords = keywords.filter((k) => k.trim() !== "");
 
-      if (validKeywords.length === 0) {
-        throw new Error("Please enter at least one keyword");
+      if (validKeywords.length < 3) {
+        throw new Error("Please enter at least 3 keywords");
       }
 
-      // Step 1: Create generation record
-      setStatus("Creating generation record...");
-      console.log("Creating generation with keywords:", validKeywords);
-      const genId = await insertGeneration({ keywords: validKeywords });
-      setGenerationId(genId);
-      console.log("Generation created with ID:", genId);
-
-      // Step 2: Generate ideas using ChatGPT
-      setStatus("Generating creative ideas...");
-      const systemPrompt = {
-        role: "system",
-        content: `You are a creative banner generator. You will generate banner ideas based on keywords.
-        Always respond with valid JSON in the following format:
-        {
-          "ideas": [
-            {
-              "name": "Catchy tagline",
-              "description": "Brief summary",
-              "ideaPrompt": "Detailed concept",
-              "imagePrompt": "Detailed image generation prompt",
-              "score": "8"
-            }
-          ]
-        }`
-      };
-
-      const userPrompt = {
-        role: "user",
-        content: `Generate 3 creative banner ideas using these keywords: ${validKeywords.join(
-          ", "
-        )}.
-        Each idea should have a catchy name, description, detailed concept, image generation prompt, and relevance score (1-10).
-        Make image prompts very detailed for best image generation results.`
-      };
-
-      const chatResponse = await getChatAnswer(
-        JSON.stringify({
-          systemPrompt: systemPrompt.content,
-          userPrompt: userPrompt.content
-        })
-      );
-
-      console.log("Received chat response:", chatResponse);
-
-      let parsedIdeas;
-      try {
-        const parsedResponse = JSON.parse(chatResponse);
-        if (!parsedResponse.ideas || !Array.isArray(parsedResponse.ideas)) {
-          throw new Error("Invalid response format from AI");
-        }
-        parsedIdeas = parsedResponse.ideas;
-        console.log("Successfully parsed ideas:", parsedIdeas);
-      } catch (parseError) {
-        console.error("Failed to parse chat response:", parseError);
-        throw new Error(
-          "Failed to parse AI response. Response was: " + chatResponse
-        );
+      if (!theme.trim()) {
+        throw new Error("Theme is required");
       }
 
-      // Step 3: Generate images and store banners
-      setStatus("Generating images and storing banners...");
-      const banners = [];
+      const result = await generateBanners({
+        theme,
+        keywords: validKeywords
+      });
 
-      for (let i = 0; i < parsedIdeas.length; i++) {
-        const idea = parsedIdeas[i];
-        setStatus(`Processing idea ${i + 1} of ${parsedIdeas.length}...`);
-
-        try {
-          // Generate image
-          console.log(`Generating image for idea ${i + 1}...`);
-          console.log("Image prompt:", idea.imagePrompt);
-          const imageBlob = await generateImage(idea.imagePrompt, "dall-e-3");
-
-          // Store banner
-          const bannerData = {
-            generation_id: genId,
-            name: idea.name,
-            description: idea.description,
-            idea_prompt: idea.ideaPrompt,
-            image_prompt: idea.imagePrompt,
-            score: idea.score.toString(),
-            image_file: imageBlob
-          };
-
-          const bannerId = await insertBanner(bannerData);
-          banners.push({ ...bannerData, id: bannerId });
-
-          console.log(`Banner ${i + 1} stored successfully`);
-        } catch (ideaError) {
-          console.error(`Error processing idea ${i + 1}:`, ideaError);
-          // Continue with other ideas even if one fails
-        }
-      }
-
-      setGeneratedBanners(banners);
+      setGenerationId(result.generationId);
+      setGeneratedBanners(result.banners);
       setStatus("Generation completed successfully!");
-    } catch (err) {
-      console.error("Generation failed:", err);
-      setError(err.message || "An unknown error occurred");
+
+      // Refresh generations list
+      await loadGenerations();
+    } catch (error) {
+      console.error("Generation failed:", error);
+      setError(error.message || "An unknown error occurred");
     } finally {
       setIsLoading(false);
     }
   };
-  const handleGetGenerationByID = async (id) => {
-    const res = await getGenerationById(id);
-    return;
-  };
+
   const handleDeleteGeneration = async (id) => {
-    const res = await deleteGeneration(id);
-    return;
+    try {
+      await deleteGeneration(id);
+      setGenerations((prev) => prev.filter((gen) => gen.id !== id));
+      setStatus("Generation deleted successfully!");
+    } catch (error) {
+      setError("Failed to delete generation: " + error.message);
+    }
   };
-  const handleUpdateGeneration = async (id) => {
-    const res = await updateGeneration(id);
-  };
+
   const handleAddPinByBannerId = async (bannerId) => {
-    const res = await addPin(bannerId);
+    try {
+      const pinId = await addPin(bannerId);
+      setStatus("Banner pinned successfully!");
+      setPin(true);
+      await handleShowAllPinnedBanners();
+    } catch (error) {
+      setError("Failed to pin banner: " + error.message);
+    }
   };
-  const handleShowAllPinnedBanners = async () => {};
+
+  const handleShowAllPinnedBanners = async () => {
+    try {
+      const pinnedBannersList = await listPins();
+      setPinnedBanners(pinnedBannersList);
+    } catch (error) {
+      setError("Failed to load pinned banners: " + error.message);
+    }
+  };
+
   const handleDeleteAllPinStatus = async () => {
-    // this will delete banners from pin table
+    try {
+      await deleteAllPin();
+      setPinnedBanners([]);
+      setStatus("All pins cleared successfully!");
+    } catch (error) {
+      setError("Failed to clear pins: " + error.message);
+    }
   };
-  const handleDeletePinnedBannerById = async () => {
-    // this will detete selected banner from pin table by id
+
+  const handleUpdatePin = async (bannerId) => {
+    try {
+      const existingPin = pinnedBanners.find(
+        (banner) => banner.id === bannerId
+      );
+
+      if (existingPin) {
+        await deletePin(existingPin.pin_id);
+        setPinnedBanners((prev) => prev.filter((b) => b.id !== bannerId));
+        setStatus("Banner unpinned successfully!");
+      } else {
+        await handleAddPinByBannerId(bannerId);
+      }
+    } catch (error) {
+      setError("Failed to update pin status: " + error.message);
+    }
+  };
+  const handleGenerateSameBanners = async (generationId) => {
+    try {
+      setIsLoading(true);
+      setError("");
+      setStatus("Generating new banners with same conditions...");
+
+      await generateSameBanners(generationId);
+
+      // Update the generations list with the new generation
+      await loadGenerations();
+
+      setStatus("New banners generated successfully!");
+    } catch (error) {
+      console.error("Failed to generate same banners:", error);
+      setError(error.message || "Failed to generate new banners");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const handleGenerateImageBanner = async (bannerId) => {
+    try {
+      setIsLoading(true);
+      setError("");
+      setStatus("Generating image banner...");
+
+      await generateImageBanner(bannerId);
+
+      // Refresh the generations list to show new image
+      await loadGenerations();
+
+      setStatus("Image generated successfully!");
+    } catch (error) {
+      console.error("Failed to generate image banner:", error);
+      setError(error.message || "Failed to generate image banner");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="App">
       <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
-        <h1 style={{ marginBottom: "30px" }}>Banner Generator</h1>
+        <h1 style={{ marginBottom: "30px" }}>Idea Generator</h1>
 
         {/* Keyword Input Form */}
         <form onSubmit={handleGenerate} style={{ marginBottom: "30px" }}>
           <div
             style={{ display: "flex", flexDirection: "column", gap: "15px" }}
           >
-            {keywords.map((keyword, index) => (
-              <div
-                key={index}
-                style={{ display: "flex", flexDirection: "column", gap: "5px" }}
-              >
-                <label style={{ fontWeight: "bold" }}>
-                  Keyword {index + 1}:
-                </label>
-                <input
-                  type="text"
-                  value={keyword}
-                  onChange={(e) => updateKeyword(index, e.target.value)}
-                  disabled={isLoading}
-                  style={{
-                    padding: "8px",
-                    fontSize: "16px",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc"
-                  }}
-                  placeholder={`Enter keyword ${index + 1}`}
-                />
+            <div>
+              <label style={{ fontWeight: "bold" }}>Theme:</label>
+              <input
+                type="text"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+                disabled={isLoading}
+                style={{
+                  padding: "8px",
+                  fontSize: "16px",
+                  width: "100%",
+                  borderRadius: "4px",
+                  border: "1px solid #ccc"
+                }}
+                placeholder="Enter theme"
+              />
+            </div>
+
+            <div>
+              <label style={{ fontWeight: "bold" }}>
+                Keywords (minimum 3):
+              </label>
+              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                {keywords.map((keyword, index) => (
+                  <div
+                    key={index}
+                    style={{ display: "flex", alignItems: "center" }}
+                  >
+                    <input
+                      type="text"
+                      value={keyword}
+                      onChange={(e) => updateKeyword(index, e.target.value)}
+                      disabled={isLoading}
+                      style={{
+                        padding: "8px",
+                        fontSize: "16px",
+                        borderRadius: "4px",
+                        border: "1px solid #ccc"
+                      }}
+                      placeholder={`Keyword ${index + 1}`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setKeywords((prev) =>
+                          prev.filter((_, i) => i !== index)
+                        )
+                      }
+                      style={{
+                        marginLeft: "5px",
+                        padding: "4px 8px",
+                        backgroundColor: "#dc3545",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer"
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
 
             <button
               type="submit"
@@ -211,8 +289,7 @@ function App() {
                 color: "white",
                 border: "none",
                 borderRadius: "4px",
-                cursor: isLoading ? "not-allowed" : "pointer",
-                marginTop: "10px"
+                cursor: isLoading ? "not-allowed" : "pointer"
               }}
             >
               {isLoading ? "Generating..." : "Generate"}
@@ -248,6 +325,265 @@ function App() {
             {error}
           </div>
         )}
+
+        {/* All Generations Section */}
+        <div style={{ marginTop: "30px" }}>
+          <h2>All Generations</h2>
+          {generations.map((generation) => (
+            <div
+              key={generation.id}
+              style={{
+                marginBottom: "40px",
+                padding: "20px",
+                border: "1px solid #ddd",
+                borderRadius: "8px",
+                backgroundColor: "#fff"
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "20px"
+                }}
+              >
+                <h3>Theme: {generation.theme}</h3>
+                <div>
+                  <h3 style={{ margin: 0 }}>
+                    Keywords: {generation.keywords.join(", ")}
+                  </h3>
+                  <p style={{ margin: "5px 0 0 0", color: "#666" }}>
+                    Created:{" "}
+                    {new Date(generation.created_date).toLocaleString()}
+                  </p>
+                </div>
+                <div>
+                  <button
+                    onClick={() => handleGenerateSameBanners(generation.id)}
+                    disabled={isLoading}
+                    style={{
+                      padding: "8px 16px",
+                      backgroundColor: isLoading ? "#ccc" : "#1976d2",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: isLoading ? "not-allowed" : "pointer",
+                      marginLeft: "10px"
+                    }}
+                  >
+                    {isLoading
+                      ? "Generating..."
+                      : "Generate under the same conditions"}
+                  </button>
+                </div>
+
+                <div>
+                  <button
+                    onClick={() => handleDeleteGeneration(generation.id)}
+                    style={{
+                      padding: "8px 16px",
+                      backgroundColor: "#dc3545",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: "pointer",
+                      marginLeft: "10px"
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "grid",
+                  gap: "20px",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))"
+                }}
+              >
+                {generation.banners.map((banner) => (
+                  <div
+                    key={banner.id}
+                    style={{
+                      padding: "15px",
+                      border: "1px solid #eee",
+                      borderRadius: "8px",
+                      backgroundColor: "#f8f9fa"
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: "10px"
+                      }}
+                    >
+                      <h4 style={{ margin: 0 }}>{banner.name}</h4>
+                      <button
+                        onClick={() => handleUpdatePin(banner.id)}
+                        style={{
+                          padding: "4px 8px",
+                          backgroundColor: pinnedBanners.some(
+                            (b) => b.id === banner.id
+                          )
+                            ? "#dc3545"
+                            : "#28a745",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer"
+                        }}
+                      >
+                        {pinnedBanners.some((b) => b.id === banner.id)
+                          ? "Unpin"
+                          : "Pin"}
+                      </button>
+                    </div>
+
+                    <p>{banner.description}</p>
+                    <p>
+                      <strong>Score:</strong> {banner.score}
+                    </p>
+
+                    {banner.image_file ? (
+                      <div style={{ position: "relative" }}>
+                        <img
+                          src={URL.createObjectURL(banner.image_file)}
+                          alt={banner.name}
+                          style={{
+                            width: "100%",
+                            height: "auto",
+                            borderRadius: "4px"
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => handleGenerateImageBanner(banner.id)}
+                        style={{
+                          padding: "8px 16px",
+                          backgroundColor: "#28a745",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          cursor: "pointer"
+                        }}
+                      >
+                        Generate image
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleGenerateImageBanner(banner.id)}
+                      style={{
+                        padding: "8px 16px",
+                        backgroundColor: "#28a745",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer"
+                      }}
+                    >
+                      Generate image
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Pinned Banners Section */}
+        <div style={{ marginTop: "30px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "20px"
+            }}
+          >
+            <h2>Pinned Banners</h2>
+            <button
+              onClick={handleDeleteAllPinStatus}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: "#dc3545",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer"
+              }}
+            >
+              Clear All Pins
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gap: "20px",
+              gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))"
+            }}
+          >
+            {pinnedBanners.map((banner) => (
+              <div
+                key={banner.id}
+                style={{
+                  padding: "20px",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                  backgroundColor: "#f8f9fa"
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: "15px"
+                  }}
+                >
+                  <h3 style={{ margin: 0 }}>{banner.name}</h3>
+                  <button
+                    onClick={() => handleUpdatePin(banner.id)}
+                    style={{
+                      padding: "4px 8px",
+                      backgroundColor: "#dc3545",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      cursor: "pointer"
+                    }}
+                  >
+                    Unpin
+                  </button>
+                </div>
+
+                <p>{banner.description}</p>
+
+                {banner.image_file && (
+                  <img
+                    src={URL.createObjectURL(
+                      banner.image_file instanceof Blob
+                        ? banner.image_file
+                        : new Blob([banner.image_file], { type: "image/png" })
+                    )}
+                    alt={banner.name}
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      borderRadius: "4px",
+                      marginTop: "10px"
+                    }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* Generated Banners Display */}
         {generatedBanners.length > 0 && (
@@ -295,6 +631,25 @@ function App() {
                     >
                       Score: {banner.score}
                     </span>
+                    <button
+                      onClick={() => handleUpdatePin(banner.id)}
+                      style={{
+                        padding: "4px 8px",
+                        backgroundColor: pinnedBanners.some(
+                          (b) => b.id === banner.id
+                        )
+                          ? "#dc3545"
+                          : "green",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer",
+                        color: "white"
+                      }}
+                    >
+                      {pinnedBanners.some((b) => b.id === banner.id)
+                        ? "Unpin"
+                        : "Pin"}
+                    </button>
                   </div>
 
                   <p style={{ margin: 0, color: "#666" }}>
@@ -384,7 +739,13 @@ function App() {
                   {banner.image_file && (
                     <div style={{ position: "relative" }}>
                       <img
-                        src={URL.createObjectURL(banner.image_file)}
+                        src={URL.createObjectURL(
+                          banner.image_file instanceof Blob
+                            ? banner.image_file
+                            : new Blob([banner.image_file], {
+                                type: "image/png"
+                              })
+                        )}
                         alt={banner.name}
                         style={{
                           width: "100%",
@@ -394,7 +755,13 @@ function App() {
                         }}
                         onClick={() => {
                           const link = document.createElement("a");
-                          link.href = URL.createObjectURL(banner.image_file);
+                          link.href = URL.createObjectURL(
+                            banner.image_file instanceof Blob
+                              ? banner.image_file
+                              : new Blob([banner.image_file], {
+                                  type: "image/png"
+                                })
+                          );
                           link.download = `banner-${index + 1}.png`;
                           document.body.appendChild(link);
                           link.click();
@@ -406,7 +773,13 @@ function App() {
                       <button
                         onClick={() => {
                           const link = document.createElement("a");
-                          link.href = URL.createObjectURL(banner.image_file);
+                          link.href = URL.createObjectURL(
+                            banner.image_file instanceof Blob
+                              ? banner.image_file
+                              : new Blob([banner.image_file], {
+                                  type: "image/png"
+                                })
+                          );
                           link.download = `banner-${index + 1}.png`;
                           document.body.appendChild(link);
                           link.click();

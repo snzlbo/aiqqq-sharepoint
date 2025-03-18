@@ -90,5 +90,61 @@ const deletePin = async (id: number): Promise<boolean> => {
     return false;
   }
 };
+const deleteAllPin = async () => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction("Pin", "readwrite");
+    const store = tx.objectStore("Pin");
+    const request = store.clear();
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => reject();
+    });
+  } catch (error) {
+    console.error("error in deleteAllPin:", error);
+  }
+};
+const listPins = async () => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(["Pin", "Banner"], "readonly");
+    const pinStore = tx.objectStore("Pin");
+    const bannerStore = tx.objectStore("Banner");
 
-export { addPin, getPin, updatePin, deletePin };
+    // Get all pins
+    const pins = await new Promise<Pin[]>((resolve, reject) => {
+      const request = pinStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    // Get corresponding banners
+    const banners = await Promise.all(
+      pins.map(async (pin) => {
+        const request = bannerStore.get(pin.banner_id);
+        return new Promise((resolve, reject) => {
+          request.onsuccess = () => {
+            const banner = request.result;
+            if (banner) {
+              // Convert ArrayBuffer to Blob
+              banner.image_file = new Blob([banner.image_file], {
+                type: "image/png"
+              });
+              resolve({ ...banner, pin_id: pin.id });
+            } else {
+              resolve(null);
+            }
+          };
+          request.onerror = () => reject(request.error);
+        });
+      })
+    );
+
+    return banners.filter(Boolean);
+  } catch (error) {
+    console.error("error in listPins:", error);
+    throw error;
+  }
+};
+
+export { addPin, getPin, updatePin, deletePin, deleteAllPin, listPins };
