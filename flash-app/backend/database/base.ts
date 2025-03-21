@@ -41,7 +41,7 @@ const openDB = (): Promise<IDBDatabase> => {
           keyPath: "id",
           autoIncrement: true
         });
-        store.createIndex("banner_id", "banner_id", { unique: false }); // Foreign Key Simulation
+        store.createIndex("banner_id", "banner_id", { unique: false }); // Foreign Key
         store.createIndex("created_date", "created_date", { unique: false });
       }
 
@@ -53,7 +53,10 @@ const openDB = (): Promise<IDBDatabase> => {
         });
         store.createIndex("idea_prompt", "idea_prompt", { unique: false });
         store.createIndex("image_prompt", "image_prompt", { unique: false });
-        store.createIndex("created_date", "created_date", { unique: false });
+        store.createIndex("updated_date", "idea_model", { unique: false });
+        store.createIndex("image_model", "image_model", { unique: false });
+        store.createIndex("idea_model", "created_date", { unique: false });
+        store.createIndex("created_date", "updated_date", { unique: false });
       }
       // SearchHistory Table
       if (!db.objectStoreNames.contains("SearchHistory")) {
@@ -62,6 +65,7 @@ const openDB = (): Promise<IDBDatabase> => {
           autoIncrement: true
         });
         store.createIndex("search_query", "search_query", { unique: false });
+        store.createIndex("created_date", "created_date", { unique: false });
       }
     };
 
