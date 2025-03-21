@@ -1,7 +1,7 @@
 const DB_NAME = "FlashApp";
 const DB_VERSION = 1;
 
-const openDB = (): Promise<IDBDatabase> => {
+export const openDB = (): Promise<IDBDatabase> => {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
@@ -77,7 +77,7 @@ const openDB = (): Promise<IDBDatabase> => {
   });
 };
 
-const addDataWithFK = async (
+export const addDataWithFK = async (
   storeName: string,
   data: any,
   foreignKey?: { store: string; key: string }
@@ -116,5 +116,3 @@ const addDataWithFK = async (
     }
   });
 };
-
-export { openDB, addDataWithFK };

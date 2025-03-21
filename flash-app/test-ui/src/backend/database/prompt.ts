@@ -5,7 +5,7 @@ import type {
   UpdatePromptTemplateDto
 } from "../types/types.ts";
 
-const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
+export const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
   try {
     const promptData = {
       ...data,
@@ -20,26 +20,42 @@ const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
   }
 };
 
-const getPromptTemplate = async (
-  id: number
-): Promise<PromptTemplate | null> => {
-  try {
-    const db = await openDB();
-    const tx = db.transaction("PromptTemplate", "readonly");
-    const store = tx.objectStore("PromptTemplate");
-    const request = store.get(id);
+export const getLastPromptTemplate =
+  async (): Promise<PromptTemplate | null> => {
+    try {
+      const db = await openDB();
+      const tx = db.transaction("PromptTemplate", "readonly");
+      const store = tx.objectStore("PromptTemplate");
+      const index = store.index("created_date");
+      const request = index.openCursor(null, "prev");
 
-    return new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error);
-    });
-  } catch (error) {
-    console.error("Error in getPromptTemplate:", error);
-    return null;
-  }
-};
+      return new Promise((resolve, reject) => {
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (cursor) {
+            const lastTemplate = cursor.value;
+            resolve({
+              ...lastTemplate,
+              updated_date:
+                lastTemplate.updated_date || lastTemplate.created_date
+            });
+          } else {
+            // Return null if no template exists
+            resolve(null);
+          }
+        };
+        request.onerror = () => {
+          console.error("Error in getLastPromptTemplate:", request.error);
+          reject(request.error);
+        };
+      });
+    } catch (error) {
+      console.error("Error in getLastPromptTemplate:", error);
+      throw error;
+    }
+  };
 
-const updatePromptTemplate = async (
+export const updatePromptTemplate = async (
   id: number,
   data: UpdatePromptTemplateDto
 ): Promise<boolean> => {
@@ -73,28 +89,4 @@ const updatePromptTemplate = async (
     console.error("Error in updatePromptTemplate:", error);
     return false;
   }
-};
-
-const deletePromptTemplate = async (id: number): Promise<boolean> => {
-  try {
-    const db = await openDB();
-    const tx = db.transaction("PromptTemplate", "readwrite");
-    const store = tx.objectStore("PromptTemplate");
-    const request = store.delete(id);
-
-    return new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(true);
-      request.onerror = () => reject(request.error);
-    });
-  } catch (error) {
-    console.error("Error in deletePromptTemplate:", error);
-    return false;
-  }
-};
-
-export {
-  addPromptTemplate,
-  getPromptTemplate,
-  updatePromptTemplate,
-  deletePromptTemplate
 };

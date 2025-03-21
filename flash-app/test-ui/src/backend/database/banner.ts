@@ -16,40 +16,12 @@ export const insertBanner = async (data: CreateBannerDto): Promise<number> => {
   );
 };
 
-export const getBannerById = async (id: number): Promise<Banner | null> => {
+export const getBannerById = async (id): Promise<Banner | null> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const req = db.transaction("Banner").objectStore("Banner").get(id);
     req.onsuccess = () => resolve(req.result || null);
     req.onerror = () => reject(req.error);
-  });
-};
-
-export const updateBanner = async (
-  id: number,
-  data: UpdateBannerDto
-): Promise<boolean> => {
-  const db = await openDB();
-  const store = db.transaction("Banner", "readwrite").objectStore("Banner");
-  return new Promise((resolve, reject) => {
-    const getRequest = store.get(id);
-    getRequest.onsuccess = () => {
-      const putRequest = store.put({ ...getRequest.result, ...data });
-      putRequest.onsuccess = () => resolve(true);
-      putRequest.onerror = () => reject(putRequest.error);
-    };
-  });
-};
-
-export const deleteBanner = async (id: number): Promise<boolean> => {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const delReq = db
-      .transaction("Banner", "readwrite")
-      .objectStore("Banner")
-      .delete(id);
-    delReq.onsuccess = () => resolve(true);
-    delReq.onerror = () => reject(delReq.error);
   });
 };
 
@@ -64,7 +36,6 @@ export const getBannersByGenerationId = async (
   return new Promise((resolve, reject) => {
     const request = index.getAll(generationId);
     request.onsuccess = () => {
-      // Convert ArrayBuffer to Blob for each banner
       const banners = request.result.map((banner) => ({
         ...banner,
         image_file: new Blob([banner.image_file], { type: "image/png" })
@@ -72,5 +43,100 @@ export const getBannersByGenerationId = async (
       resolve(banners);
     };
     request.onerror = () => reject(request.error);
+  });
+};
+
+export const listBanners = async () => {
+  const db = await openDB();
+  const tx = db.transaction("Banner", "readonly");
+  const store = tx.objectStore("Banner");
+  return new Promise((resolve, reject) => {
+    const request = store.getAll();
+    request.onsuccess = () => {
+      const banners = request.result.map((banner) => ({
+        ...banner,
+        image_file: new Blob([banner.image_file], { type: "image/png" })
+      }));
+      resolve(banners);
+    };
+    request.onerror = () => reject(request.error);
+  });
+};
+
+export const updateBanner = async (
+  id,
+  data: UpdateBannerDto
+): Promise<boolean> => {
+  const db = await openDB();
+  const store = db.transaction("Banner", "readwrite").objectStore("Banner");
+  return new Promise((resolve, reject) => {
+    const getRequest = store.get(id);
+    getRequest.onsuccess = () => {
+      const putRequest = store.put({ ...getRequest.result, ...data });
+      putRequest.onsuccess = () => resolve(true);
+      putRequest.onerror = () => reject(putRequest.error);
+    };
+  });
+};
+
+export const deleteAllBanners = async () => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(["Banner", "Generation"], "readwrite");
+    const bannerStore = tx.objectStore("Banner");
+    const generationStore = tx.objectStore("Generation");
+
+    const banners = await new Promise<Banner[]>((resolve, reject) => {
+      const request = bannerStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    const generationMap = new Map();
+    banners.forEach((banner) => {
+      if (!generationMap.has(banner.generation_id)) {
+        generationMap.set(banner.generation_id, true);
+      }
+    });
+
+    await Promise.all(
+      Array.from(generationMap.keys()).map(async (generationId) => {
+        return new Promise<void>((resolve, reject) => {
+          const deleteGenerationRequest = generationStore.delete(generationId);
+          deleteGenerationRequest.onsuccess = () => resolve();
+          deleteGenerationRequest.onerror = () =>
+            reject(deleteGenerationRequest.error);
+        });
+      })
+    );
+
+    await Promise.all(
+      banners.map(async (banner) => {
+        return new Promise<void>((resolve, reject) => {
+          const deleteBannerRequest = bannerStore.delete(banner.id);
+          deleteBannerRequest.onsuccess = () => resolve();
+          deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
+        });
+      })
+    );
+
+    return true;
+  } catch (error) {
+    console.error("Error in deleteAllBanners:", error);
+    throw error;
+  }
+};
+
+//ashiglagdah magadlltai function uud
+
+export const deleteBanner = async (id: number): Promise<boolean> => {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const req = db
+      .transaction("Banner", "readwrite")
+      .objectStore("Banner")
+      .delete(id);
+    req.onsuccess = () => resolve(true);
+    req.onerror = () => reject(req.error);
   });
 };

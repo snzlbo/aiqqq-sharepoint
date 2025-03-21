@@ -1,21 +1,104 @@
 import "./App.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   deleteGeneration,
   listGenerations
 } from "./backend/database/generation.ts";
+import { deleteAllBanners } from "./backend/database/banner.ts";
 import {
   addPin,
-  deletePin,
-  deleteAllPin,
+  unPin,
+  deleteAllPinnedBanners,
   listPins
 } from "./backend/database/pin.ts";
-import { getBannersByGenerationId } from "./backend/database/banner.ts";
 import {
   generateBanners,
   generateSameBanners,
   generateImageBanner
 } from "./backend/services/generationService.ts";
+import { filterGenerations } from "./backend/services/filter.ts";
+
+const BannerImage = ({ banner, onDownload, onGenerate }) => {
+  const imageUrl = useMemo(() => {
+    if (banner.image_file) {
+      return URL.createObjectURL(
+        banner.image_file instanceof Blob
+          ? banner.image_file
+          : new Blob([banner.image_file], { type: "image/png" })
+      );
+    }
+    return null;
+  }, [banner.image_file]);
+
+  useEffect(() => {
+    return () => {
+      if (imageUrl) {
+        URL.revokeObjectURL(imageUrl);
+      }
+    };
+  }, [imageUrl]);
+
+  return banner.image_file ? (
+    <div style={{ position: "relative" }}>
+      <img
+        src={imageUrl}
+        alt={banner.name}
+        style={{
+          width: "100%",
+          height: "auto",
+          borderRadius: "4px",
+          cursor: "pointer"
+        }}
+        onClick={onDownload}
+      />
+      <button
+        onClick={onDownload}
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          padding: "6px 12px",
+          backgroundColor: "rgba(255, 255, 255, 0.9)",
+          border: "none",
+          borderRadius: "4px",
+          cursor: "pointer",
+          color: "#1565c0",
+          boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+        }}
+      >
+        Download
+      </button>
+      <button
+        onClick={onGenerate}
+        style={{
+          padding: "8px 16px",
+          backgroundColor: "#28a745",
+          color: "white",
+          border: "none",
+          borderRadius: "4px",
+          cursor: "pointer",
+          margin: "10px"
+        }}
+      >
+        Generate image
+      </button>
+    </div>
+  ) : (
+    <button
+      onClick={onGenerate}
+      style={{
+        padding: "8px 16px",
+        backgroundColor: "#28a745",
+        color: "white",
+        border: "none",
+        borderRadius: "4px",
+        cursor: "pointer"
+      }}
+    >
+      Generate image
+    </button>
+  );
+};
 
 function App() {
   const [keywords, setKeywords] = useState([
@@ -32,32 +115,17 @@ function App() {
   const [pinnedBanners, setPinnedBanners] = useState([]);
   const [generations, setGenerations] = useState([]);
   const [theme, setTheme] = useState("");
-  const [imagePromptTemplate, setImagePromptTemplate] = useState("");
-  const [ideaPrompt, setIdeaPrompt] = useState("");
 
   useEffect(() => {
-    handleShowAllPinnedBanners();
     loadGenerations();
   }, []);
+
   const loadGenerations = async () => {
     try {
       setIsLoading(true);
       setError("");
 
-      // Get all generations
-      const generationsList = await listGenerations();
-
-      // For each generation, load its banners
-      const generationsWithBanners = await Promise.all(
-        generationsList.map(async (generation) => {
-          const banners = await getBannersByGenerationId(generation.id);
-          return {
-            ...generation,
-            banners
-          };
-        })
-      );
-
+      const generationsWithBanners = await filterGenerations("all");
       setGenerations(generationsWithBanners);
     } catch (error) {
       console.error("Failed to load generations:", error);
@@ -66,6 +134,7 @@ function App() {
       setIsLoading(false);
     }
   };
+
   const updateKeyword = (index, value) => {
     const newKeywords = [...keywords];
     newKeywords[index] = value;
@@ -138,9 +207,9 @@ function App() {
     }
   };
 
-  const handleDeleteAllPinStatus = async () => {
+  const handleDeleteAllPinnedBannersStatus = async () => {
     try {
-      await deleteAllPin();
+      await deleteAllPinnedBanners();
       setPinnedBanners([]);
       setStatus("All pins cleared successfully!");
     } catch (error) {
@@ -155,7 +224,7 @@ function App() {
       );
 
       if (existingPin) {
-        await deletePin(existingPin.pin_id);
+        await unPin({ pin_id: existingPin.pin_id });
         setPinnedBanners((prev) => prev.filter((b) => b.id !== bannerId));
         setStatus("Banner unpinned successfully!");
       } else {
@@ -192,7 +261,6 @@ function App() {
 
       await generateImageBanner(bannerId);
 
-      // Refresh the generations list to show new image
       await loadGenerations();
 
       setStatus("Image generated successfully!");
@@ -203,13 +271,54 @@ function App() {
       setIsLoading(false);
     }
   };
+  const handleFilterGenerations = async (filterType) => {
+    try {
+      setIsLoading(true);
+      setError("");
+      setStatus("Filtering generations...");
+
+      const filteredGenerations = await filterGenerations(filterType);
+      setGenerations(filteredGenerations);
+
+      setStatus(
+        `Showing ${filterType === "all" ? "all" : filterType} generations`
+      );
+    } catch (error) {
+      console.error("Failed to filter generations:", error);
+      setError(error.message || "Failed to filter generations");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const handleDeleteAllBanners = async () => {
+    try {
+      setIsLoading(true);
+      setError("");
+      setStatus("Deleting all banners...");
+
+      await deleteAllBanners();
+
+      setGenerations([]);
+      setGeneratedBanners([]);
+      setPinnedBanners([]);
+      setGenerationId(null);
+
+      setStatus(
+        "All banners and their generations have been deleted successfully!"
+      );
+    } catch (error) {
+      console.error("Error in handle delete all banners:", error);
+      setError("Failed to delete all banners: " + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="App">
       <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
         <h1 style={{ marginBottom: "30px" }}>Idea Generator</h1>
 
-        {/* Keyword Input Form */}
         <form onSubmit={handleGenerate} style={{ marginBottom: "30px" }}>
           <div
             style={{ display: "flex", flexDirection: "column", gap: "15px" }}
@@ -297,7 +406,6 @@ function App() {
           </div>
         </form>
 
-        {/* Status and Error Messages */}
         {status && (
           <div
             style={{
@@ -326,9 +434,63 @@ function App() {
           </div>
         )}
 
-        {/* All Generations Section */}
+        {/* All Generations  */}
         <div style={{ marginTop: "30px" }}>
-          <h2>All Generations</h2>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}
+          >
+            <h2>Generations</h2>
+            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+              <button
+                onClick={() => handleDeleteAllPinnedBannersStatus()}
+                style={{
+                  padding: "8px 16px",
+                  backgroundColor: "#dc3545",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: "pointer"
+                }}
+              >
+                Delete All Pinned Banners
+              </button>
+              <button
+                onClick={() => handleDeleteAllBanners()}
+                style={{
+                  padding: "8px 16px",
+                  backgroundColor: "#dc3520",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: "pointer"
+                }}
+              >
+                Delete All Banners
+              </button>
+              <select
+                onChange={(e) => handleFilterGenerations(e.target.value)}
+                disabled={isLoading}
+                style={{
+                  padding: "8px",
+                  backgroundColor: "white",
+                  color: "#333",
+                  border: "1px solid #ccc",
+                  borderRadius: "4px",
+                  cursor: isLoading ? "not-allowed" : "pointer"
+                }}
+              >
+                <option value="all">All Generations</option>
+                <option value="generated_image">With Generated Images</option>
+                <option value="pinned">Pinned</option>
+                <option value="updated">Updated</option>
+              </select>
+            </div>
+          </div>
           {generations.map((generation) => (
             <div
               key={generation.id}
@@ -447,369 +609,59 @@ function App() {
                     <p>
                       <strong>Score:</strong> {banner.score}
                     </p>
-
-                    {banner.image_file ? (
-                      <div style={{ position: "relative" }}>
-                        <img
-                          src={URL.createObjectURL(banner.image_file)}
-                          alt={banner.name}
-                          style={{
-                            width: "100%",
-                            height: "auto",
-                            borderRadius: "4px"
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => handleGenerateImageBanner(banner.id)}
-                        style={{
-                          padding: "8px 16px",
-                          backgroundColor: "#28a745",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "4px",
-                          cursor: "pointer"
-                        }}
-                      >
-                        Generate image
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleGenerateImageBanner(banner.id)}
-                      style={{
-                        padding: "8px 16px",
-                        backgroundColor: "#28a745",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer"
+                    <p style={{ margin: "5px", color: "#666" }}>
+                      Created: {new Date(banner.created_date).toLocaleString()}
+                    </p>
+                    <p style={{ margin: "5px", color: "#666" }}>
+                      Updated: {new Date(banner.updated_date).toLocaleString()}
+                    </p>
+                    <BannerImage
+                      banner={banner}
+                      onGenerate={() => handleGenerateImageBanner(banner.id)}
+                      onDownload={() => {
+                        const link = document.createElement("a");
+                        link.href = URL.createObjectURL(
+                          banner.image_file instanceof Blob
+                            ? banner.image_file
+                            : new Blob([banner.image_file], {
+                                type: "image/png"
+                              })
+                        );
+                        link.download = `banner-${banner.id}.png`;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(link.href);
+                        setStatus("Image downloaded!");
+                        setTimeout(() => setStatus(""), 2000);
                       }}
-                    >
-                      Generate image
-                    </button>
+                    />
                   </div>
                 ))}
               </div>
             </div>
           ))}
         </div>
-
-        {/* Pinned Banners Section */}
-        <div style={{ marginTop: "30px" }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "20px"
-            }}
-          >
-            <h2>Pinned Banners</h2>
-            <button
-              onClick={handleDeleteAllPinStatus}
-              style={{
-                padding: "8px 16px",
-                backgroundColor: "#dc3545",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer"
-              }}
-            >
-              Clear All Pins
-            </button>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gap: "20px",
-              gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))"
-            }}
-          >
-            {pinnedBanners.map((banner) => (
-              <div
-                key={banner.id}
-                style={{
-                  padding: "20px",
-                  border: "1px solid #ddd",
-                  borderRadius: "8px",
-                  backgroundColor: "#f8f9fa"
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "15px"
-                  }}
-                >
-                  <h3 style={{ margin: 0 }}>{banner.name}</h3>
-                  <button
-                    onClick={() => handleUpdatePin(banner.id)}
-                    style={{
-                      padding: "4px 8px",
-                      backgroundColor: "#dc3545",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "4px",
-                      cursor: "pointer"
-                    }}
-                  >
-                    Unpin
-                  </button>
-                </div>
-
-                <p>{banner.description}</p>
-
-                {banner.image_file && (
-                  <img
-                    src={URL.createObjectURL(
-                      banner.image_file instanceof Blob
-                        ? banner.image_file
-                        : new Blob([banner.image_file], { type: "image/png" })
-                    )}
-                    alt={banner.name}
-                    style={{
-                      width: "100%",
-                      height: "auto",
-                      borderRadius: "4px",
-                      marginTop: "10px"
-                    }}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Generated Banners Display */}
-        {generatedBanners.length > 0 && (
-          <div>
-            <h2 style={{ marginBottom: "20px" }}>Generated Banners</h2>
-            <div
-              style={{
-                display: "grid",
-                gap: "20px",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                width: "100%"
-              }}
-            >
-              {generatedBanners.map((banner, index) => (
-                <div
-                  key={index}
-                  style={{
-                    padding: "20px",
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    backgroundColor: "#f8f9fa",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "15px"
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center"
-                    }}
-                  >
-                    <h3 style={{ margin: 0, fontSize: "1.2em" }}>
-                      {banner.name}
-                    </h3>
-                    <span
-                      style={{
-                        padding: "4px 8px",
-                        backgroundColor: "#e3f2fd",
-                        borderRadius: "4px",
-                        fontSize: "0.9em",
-                        color: "#1565c0"
-                      }}
-                    >
-                      Score: {banner.score}
-                    </span>
-                    <button
-                      onClick={() => handleUpdatePin(banner.id)}
-                      style={{
-                        padding: "4px 8px",
-                        backgroundColor: pinnedBanners.some(
-                          (b) => b.id === banner.id
-                        )
-                          ? "#dc3545"
-                          : "green",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                        color: "white"
-                      }}
-                    >
-                      {pinnedBanners.some((b) => b.id === banner.id)
-                        ? "Unpin"
-                        : "Pin"}
-                    </button>
-                  </div>
-
-                  <p style={{ margin: 0, color: "#666" }}>
-                    <strong>Description:</strong> {banner.description}
-                  </p>
-
-                  <div
-                    style={{
-                      backgroundColor: "#fff",
-                      padding: "10px",
-                      borderRadius: "4px",
-                      border: "1px solid #eee"
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "8px"
-                      }}
-                    >
-                      <strong>Idea Prompt:</strong>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(banner.idea_prompt);
-                          setStatus("Idea prompt copied to clipboard!");
-                          setTimeout(() => setStatus(""), 2000);
-                        }}
-                        style={{
-                          padding: "4px 8px",
-                          backgroundColor: "#e3f2fd",
-                          border: "none",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          color: "#1565c0"
-                        }}
-                      >
-                        Copy
-                      </button>
-                    </div>
-                    <p style={{ margin: 0, fontSize: "0.9em", color: "#666" }}>
-                      {banner.idea_prompt}
-                    </p>
-                  </div>
-
-                  <div
-                    style={{
-                      backgroundColor: "#fff",
-                      padding: "10px",
-                      borderRadius: "4px",
-                      border: "1px solid #eee"
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "8px"
-                      }}
-                    >
-                      <strong>Image Prompt:</strong>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(banner.image_prompt);
-                          setStatus("Image prompt copied to clipboard!");
-                          setTimeout(() => setStatus(""), 2000);
-                        }}
-                        style={{
-                          padding: "4px 8px",
-                          backgroundColor: "#e3f2fd",
-                          border: "none",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          color: "#1565c0"
-                        }}
-                      >
-                        Copy
-                      </button>
-                    </div>
-                    <p style={{ margin: 0, fontSize: "0.9em", color: "#666" }}>
-                      {banner.image_prompt}
-                    </p>
-                  </div>
-
-                  {banner.image_file && (
-                    <div style={{ position: "relative" }}>
-                      <img
-                        src={URL.createObjectURL(
-                          banner.image_file instanceof Blob
-                            ? banner.image_file
-                            : new Blob([banner.image_file], {
-                                type: "image/png"
-                              })
-                        )}
-                        alt={banner.name}
-                        style={{
-                          width: "100%",
-                          height: "auto",
-                          borderRadius: "4px",
-                          cursor: "pointer"
-                        }}
-                        onClick={() => {
-                          const link = document.createElement("a");
-                          link.href = URL.createObjectURL(
-                            banner.image_file instanceof Blob
-                              ? banner.image_file
-                              : new Blob([banner.image_file], {
-                                  type: "image/png"
-                                })
-                          );
-                          link.download = `banner-${index + 1}.png`;
-                          document.body.appendChild(link);
-                          link.click();
-                          document.body.removeChild(link);
-                          setStatus("Image downloaded!");
-                          setTimeout(() => setStatus(""), 2000);
-                        }}
-                      />
-                      <button
-                        onClick={() => {
-                          const link = document.createElement("a");
-                          link.href = URL.createObjectURL(
-                            banner.image_file instanceof Blob
-                              ? banner.image_file
-                              : new Blob([banner.image_file], {
-                                  type: "image/png"
-                                })
-                          );
-                          link.download = `banner-${index + 1}.png`;
-                          document.body.appendChild(link);
-                          link.click();
-                          document.body.removeChild(link);
-                          setStatus("Image downloaded!");
-                          setTimeout(() => setStatus(""), 2000);
-                        }}
-                        style={{
-                          position: "absolute",
-                          top: "10px",
-                          right: "10px",
-                          padding: "6px 12px",
-                          backgroundColor: "rgba(255, 255, 255, 0.9)",
-                          border: "none",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          color: "#1565c0",
-                          boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-                        }}
-                      >
-                        Download
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
+      <button
+        disabled={isLoading}
+        style={{
+          padding: "12px",
+          fontSize: "16px",
+          backgroundColor: isLoading ? "#ccc" : "#007bff",
+          color: "white",
+          border: "none",
+          borderRadius: "4px",
+          cursor: isLoading ? "not-allowed" : "pointer"
+        }}
+        onClick={async () => {
+          const list_data = await listGenerations();
+          console.log("generation list :", list_data);
+        }}
+      >
+        {" "}
+        test generation list function with sorting
+      </button>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { generateImageBanner } from "../services/generationService";
 // Base type
 interface BaseEntity {
   id: number;
@@ -47,7 +48,6 @@ export interface CreateBannerDto {
   score: string;
   image_file?: Blob | ArrayBuffer | null;
 }
-
 export interface UpdateBannerDto {
   name?: string;
   description?: string;
@@ -67,24 +67,33 @@ export interface CreatePinDto {
 }
 
 export interface UpdatePinDto {
-  banner_id?: number;
+  banner_id: number;
+}
+export interface UnPinDto {
+  pin_id: number;
 }
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
   idea_prompt: string;
   image_prompt: string;
-  updated_date: string;
+  idea_model: string;
+  image_model: string;
+  updated_date?: string;
 }
 
 export interface CreatePromptTemplateDto {
-  template_name: string;
-  template_data: string;
+  idea_prompt: string;
+  image_prompt: string;
+  idea_model: string;
+  image_model: string;
 }
 
 export interface UpdatePromptTemplateDto {
-  template_name?: string;
-  template_data?: string;
+  idea_prompt?: string;
+  image_prompt?: string;
+  idea_model?: string;
+  image_model?: string;
 }
 
 // SearchHistory Types
@@ -92,65 +101,28 @@ export interface SearchHistory extends BaseEntity {
   search_query: string;
   updated_date: string;
 }
-
-// API Response Types
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: string;
+// Generation service types
+export interface GenerationOptions {
+  theme: string;
+  keywords: string[];
+}
+export interface GenerateImageBanner {
+  banner_id: number;
 }
 
-// API Function Types
-export interface CrudOperations<T, CreateDto, UpdateDto> {
-  create: (data: CreateDto) => Promise<ApiResponse<T>>;
-  findAll: () => Promise<ApiResponse<T[]>>;
-  findOne: (id: number) => Promise<ApiResponse<T>>;
-  update: (id: number, data: UpdateDto) => Promise<ApiResponse<T>>;
-  delete: (id: number) => Promise<ApiResponse<void>>;
+// Chat service types
+export interface ChatCompletionResponse {
+  choices: {
+    index: number;
+    message: {
+      role: "assistant";
+      content: string;
+    };
+    finish_reason: string;
+  }[];
 }
 
-// Specific API Types
-export type GenerationApi = CrudOperations<
-  Generation,
-  CreateGenerationDto,
-  UpdateGenerationDto
->;
-export type BannerApi = CrudOperations<
-  Banner,
-  CreateBannerDto,
-  UpdateBannerDto
->;
-export type PinApi = CrudOperations<Pin, CreatePinDto, UpdatePinDto>;
-export type PromptTemplateApi = CrudOperations<
-  PromptTemplate,
-  CreatePromptTemplateDto,
-  UpdatePromptTemplateDto
->;
-
-// Query Parameters Types
-export interface PaginationParams {
-  page?: number;
-  limit?: number;
-}
-
-export interface GenerationQueryParams extends PaginationParams {
-  keyword?: string;
-  dateFrom?: string;
-  dateTo?: string;
-}
-
-export interface BannerQueryParams extends PaginationParams {
-  generationId?: number;
-  name?: string;
-  score?: string;
-}
-
-export interface PinQueryParams extends PaginationParams {
-  bannerId?: number;
-  dateFrom?: string;
-  dateTo?: string;
-}
-
-export interface PromptTemplateQueryParams extends PaginationParams {
-  templateName?: string;
+export interface ChatPrompt {
+  systemPrompt: string;
+  userPrompt: string;
 }

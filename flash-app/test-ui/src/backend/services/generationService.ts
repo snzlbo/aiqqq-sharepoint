@@ -10,12 +10,12 @@ import {
   insertBanner,
   updateBanner
 } from "../database/banner.ts";
-import type { CreateGenerationDto } from "../types/types.ts";
+import type {
+  CreateGenerationDto,
+  GenerationOptions,
+  GenerateImageBanner
+} from "../types/types.ts";
 
-interface GenerationOptions {
-  theme: string;
-  keywords: string[];
-}
 const image_model = "dall-e-3";
 const chat_model = "gpt-4-turbo-preview";
 const getIdeaPrompt = (theme: string, keywords: string[]) => {
@@ -83,7 +83,6 @@ export const generateBanners = async ({
     const idea_prompt = getIdeaPrompt(theme, keywords);
     const image_prompt_template = getImagePromptTemplate();
 
-    // Step 1: Create generation
     const generationData: CreateGenerationDto = {
       theme,
       keywords,
@@ -94,13 +93,11 @@ export const generateBanners = async ({
 
     const genId = await insertGeneration(generationData);
 
-    // Step 2: Generate ideas
     const chatResponse = await getChatAnswer(idea_prompt, chat_model);
     console.log("idea prompt from sek :", idea_prompt);
     const parsedResponse = JSON.parse(chatResponse);
     const ideas = parsedResponse.ideas;
 
-    // Step 3: Generate images
     const banners = await Promise.all(
       ideas.map(async (idea: any) => {
         try {
@@ -146,7 +143,6 @@ export const generateSameBanners = async (generationId: number) => {
       throw new Error("Generation not found");
     }
 
-    // Create a new generation
     const newGenerationData: CreateGenerationDto = {
       theme: generation.theme,
       keywords: generation.keywords,
@@ -161,7 +157,6 @@ export const generateSameBanners = async (generationId: number) => {
     );
     console.log("updated generation data :", updated_generation);
 
-    // Generate new ideas
     console.log("taken idea prompt from db :", generation.idea_prompt);
 
     if (!generation.idea_prompt) {
@@ -179,7 +174,6 @@ export const generateSameBanners = async (generationId: number) => {
 
     const image_prompt_template = getImagePromptTemplate();
 
-    // Generate new images and banners
     const banners = await Promise.all(
       ideas.map(async (idea: any) => {
         try {
@@ -215,21 +209,21 @@ export const generateSameBanners = async (generationId: number) => {
     throw error;
   }
 };
-export const generateImageBanner = async (bannerId: number) => {
-  const banner = await getBannerById(bannerId);
+export const generateImageBanner = async (banner_id: GenerateImageBanner) => {
+  const banner = await getBannerById(banner_id);
   if (!banner) {
     throw new Error("Banner not found");
   }
-  console.log(bannerId);
+  console.log(banner_id);
   console.log("banner found:", banner);
   const image_prompt = banner.image_prompt;
   console.log("image prompt:", image_prompt);
   const imageBlob = await generateImage(image_prompt, image_model);
   console.log("image blob:", imageBlob);
   const update_banner_data = {
-    image_file: imageBlob
+    image_file: imageBlob,
+    updated_date: new Date().toISOString()
   };
-
-  const updated_data = await updateBanner(bannerId, update_banner_data);
+  const updated_data = await updateBanner(banner_id, update_banner_data);
   console.log("updated banner data:", updated_data);
 };

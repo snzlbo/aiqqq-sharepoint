@@ -1,9 +1,10 @@
-import { openDB, addDataWithFK } from "./base.ts";
+import { openDB } from "./base.ts";
 import type {
   Generation,
   CreateGenerationDto,
   UpdateGenerationDto
 } from "../types/types.ts";
+import { getBannersByGenerationId } from "./banner.ts";
 
 export const insertGeneration = async (
   data: CreateGenerationDto
@@ -34,6 +35,55 @@ export const getGenerationById = async (
   });
 };
 
+export const listGenerations = async () => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction("Generation", "readonly");
+    const store = tx.objectStore("Generation");
+
+    const generations = await new Promise<Generation[]>((resolve, reject) => {
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    const generationsWithSortedBanners = await Promise.all(
+      generations.map(async (generation) => {
+        let banners = await getBannersByGenerationId(generation.id);
+
+        banners = banners.sort((a, b) => {
+          const dateA = new Date(a.updated_date).getTime();
+          const dateB = new Date(b.updated_date).getTime();
+          return dateB - dateA;
+        });
+
+        return {
+          ...generation,
+          banners
+        };
+      })
+    );
+
+    const sortedGenerations = generationsWithSortedBanners.sort((a, b) => {
+      if (!a.banners.length) return 1;
+      if (!b.banners.length) return -1;
+
+      const latestUpdateA = Math.max(
+        ...a.banners.map((banner) => new Date(banner.updated_date).getTime())
+      );
+      const latestUpdateB = Math.max(
+        ...b.banners.map((banner) => new Date(banner.updated_date).getTime())
+      );
+      return latestUpdateB - latestUpdateA;
+    });
+
+    return sortedGenerations;
+  } catch (error) {
+    console.error("Error in listGenerations:", error);
+    throw error;
+  }
+};
+
 export const updateGeneration = async (
   id: number,
   data: UpdateGenerationDto
@@ -53,6 +103,8 @@ export const updateGeneration = async (
   });
 };
 
+//ashiglagdah magadlaltai function uud
+
 export const deleteGeneration = async (id: number): Promise<boolean> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
@@ -65,19 +117,14 @@ export const deleteGeneration = async (id: number): Promise<boolean> => {
   });
 };
 
-export const listGenerations = async () => {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const db = await openDB();
-      const tx = db.transaction("Generation", "readonly");
-      const store = tx.objectStore("Generation");
-      const request = store.getAll();
-
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    } catch (error) {
-      console.error("Error in load generations:", error);
-      reject(error);
-    }
+export const deleteAllGenerations = async (): Promise<boolean> => {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const req = db
+      .transaction("Generation", "readwrite")
+      .objectStore("Generation")
+      .clear();
+    req.onsuccess = () => resolve(true);
+    req.onerror = () => reject(req.error);
   });
 };

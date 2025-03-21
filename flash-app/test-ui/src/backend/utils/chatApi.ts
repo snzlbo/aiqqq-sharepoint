@@ -1,20 +1,5 @@
 import { loadOpenAIKey } from "./loadKey.ts";
-
-interface ChatCompletionResponse {
-  choices: {
-    index: number;
-    message: {
-      role: "assistant";
-      content: string;
-    };
-    finish_reason: string;
-  }[];
-}
-
-interface ChatPrompt {
-  systemPrompt: string;
-  userPrompt: string;
-}
+import type { ChatCompletionResponse, ChatPrompt } from "../types/types.ts";
 
 export async function getChatAnswer(
   prompt: string,
