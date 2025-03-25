@@ -1,0 +1,82 @@
+import { openDB, addDataWithFK } from './base.ts'
+import type { Persona, CreatePersonaDto, UpdatePersonaDto } from '../types'
+import {
+  DALLE_PROMPT,
+  FORMAT_EXTRACTED_TEXT_PROMPT,
+  GEMINI_EXTRACT_TEXT_PROMPT,
+  PERSONA_CHAT_PROMPT,
+} from '../static/prompt.ts'
+
+export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
+  await addDataWithFK('Persona', {
+    created_date: new Date().toISOString(),
+    name: data.name,
+    profile_description: data.profile_description || '',
+    other_description: data.other_description || '',
+    original_file_path: data.original_file_path || '',
+    thumb_file_path: data.thumb_file_path || '',
+    status: data.status || 1,
+    extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
+    format_extraction_prompt:
+      data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
+    chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
+    dalle_prompt: data.dalle_prompt || DALLE_PROMPT,
+    img_gen_model: data.img_gen_model || 'dall-e-3',
+  })
+
+export const getPersonaById = async (id: number): Promise<Persona | null> => {
+  const db = await openDB()
+  const req = db.transaction('Persona').objectStore('Persona').get(id)
+  return await new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result || null)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+export const updatePersona = async (
+  id: number,
+  data: UpdatePersonaDto
+): Promise<boolean> => {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('Persona', 'readwrite')
+    const store = tx.objectStore('Persona')
+    const getRequest = store.get(id)
+    getRequest.onsuccess = () => {
+      const updated = { ...getRequest.result, ...data }
+      const putRequest = store.put(updated)
+      putRequest.onsuccess = () => resolve(true)
+      putRequest.onerror = () => reject(putRequest.error)
+    }
+    getRequest.onerror = () => reject(getRequest.error)
+  })
+}
+
+export const deletePersona = async (id: number): Promise<boolean> => {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const req = db
+      .transaction('Persona', 'readwrite')
+      .objectStore('Persona')
+      .delete(id)
+    req.onsuccess = () => resolve(true)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+export const listPersonas = async (): Promise<Persona[]> => {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('Persona', 'readonly')
+    const store = transaction.objectStore('Persona')
+    const req = store.getAll()
+
+    req.onsuccess = () => {
+      resolve(req.result || [])
+    }
+
+    req.onerror = () => {
+      reject(req.error)
+    }
+  })
+}
