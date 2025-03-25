@@ -1,11 +1,14 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { deletePersona } from '../backend/database/persona.ts'
 
 export function PersonaCard({ persona, fetch }) {
+  const navigate = useNavigate()
   const [hover, setHover] = useState(false)
 
   const handleDeletePersona = async (id: number) => {
     await deletePersona(id)
+    await fetch()
   }
 
   return (
@@ -62,10 +65,9 @@ export function PersonaCard({ persona, fetch }) {
               cursor: 'pointer',
             }}
             onClick={(e) => {
-              e.stopPropagation()
-              console.log('Chat with:', persona)
+              console.log('here')
+              navigate(`/chat/${persona.id}`)
             }}
-            disabled={persona.status !== 2}
           >
             Chat
           </button>
@@ -91,6 +93,7 @@ export function PersonaCard({ persona, fetch }) {
               gridColumn: 'span 1',
               border: '1px solid #fff',
               borderRadius: '4rem',
+              zIndex: 20,
               backgroundColor: 'transparent',
               color: 'white',
               height: '36px',
@@ -99,7 +102,6 @@ export function PersonaCard({ persona, fetch }) {
               e.stopPropagation()
               console.log('Duplicate Persona:', persona)
             }}
-            disabled={persona.status !== 2}
           >
             📋
           </button>

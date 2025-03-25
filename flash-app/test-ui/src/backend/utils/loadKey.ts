@@ -1,7 +1,7 @@
 export const loadOpenAIKey = async (): Promise<string> => {
   try {
     console.log("Attempting to load API key from api.json...");
-    const res = await fetch("./api.json");
+    const res = await fetch("/api.json");
 
     if (!res.ok) {
       console.error(
