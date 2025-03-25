@@ -3,6 +3,9 @@
 @import 'components/Modal.css';
 @import 'components/Select.css';
 
+@import 'utilities/basicTransitions.css';
+@import 'utilities/skeleton.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

@@ -14,13 +14,4 @@ module.exports = {
         path.join(__dirname, 'talk-custom-styles/**/*.css'),
         path.join(__dirname, 'common-custom-styles/**/*.css'),
     ],
-    theme: {
-        ...baseConfig.theme,
-        extend: {
-            colors: {
-                talkBase: baseConfig.theme.colors.grayscale[50],
-                talkPrimary: '#FF6C01',
-            },
-        },
-    },
 }

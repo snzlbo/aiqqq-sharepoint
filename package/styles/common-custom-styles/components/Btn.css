@@ -1,21 +1,113 @@
 @layer components {
     .Btn {
-        @apply flex items-center justify-center bg-grayscale-0 rounded-full transition-all duration-600 ease-outExpo box-border;
-        height: 36px;
-        padding: 6px 15px;
-        min-width: 112px;
-        font-size: 14px;
-        line-height: 160%;
+        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.6];
+        padding: 6px 20px;
+
+        svg {
+            path {
+                @apply stroke-secondly transition duration-600 ease-outExpo;
+            }
+        }
 
         @media (hover: hover) {
             &:hover {
-                @apply bg-grayscale-900 text-grayscale-0;
+                @apply bg-quaternary text-primary duration-600;
+
+                svg {
+                    path {
+                        @apply stroke-primary;
+                    }
+                }
             }
         }
 
         &:active {
             @apply duration-200;
             transform: scale(0.98);
+        }
+
+        &:disabled {
+            opacity: 0.25;
+        }
+    }
+
+    .Btn--sm {
+        @apply h-[32px];
+    }
+
+    .Btn--secondly {
+        @apply bg-secondly text-primary;
+
+        svg {
+            path {
+                @apply stroke-primary;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-primary text-secondly;
+
+                svg {
+                    path {
+                        @apply stroke-secondly;
+                    }
+                }
+            }
+        }
+    }
+
+    .Btn--tertiary {
+        @apply bg-tertiary text-primary;
+
+        svg {
+            path {
+                @apply stroke-primary;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-secondly text-primary;
+
+                svg {
+                    path {
+                        @apply stroke-primary;
+                    }
+                }
+            }
+        }
+    }
+
+    .Btn--quaternary {
+        @apply bg-quaternary text-primary;
+
+        svg {
+            path {
+                @apply stroke-primary;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-primary text-secondly;
+
+                svg {
+                    path {
+                        @apply stroke-secondly;
+                    }
+                }
+            }
+        }
+    }
+
+    .Btn--border-gray {
+        @apply border border-grayscale-150;
+
+        @media (hover: hover) {
+            &:hover {
+                @apply border-grayscale-150/0;
+            }
         }
     }
 }
