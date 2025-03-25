@@ -8,27 +8,41 @@ import {
   listPersonas,
 } from './backend/database/persona.ts'
 
+import { PersonaCard } from './components/PersonaCard.tsx'
+
 function App() {
+  const [name, setName] = useState(null)
+  const [profileDescription, setProfileDescription] = useState(null)
+  const [otherDescription, setOtherDescription] = useState(null)
+  const [originalFilepath, setOriginalFilepath] = useState(null)
+  const [thumbFilepath, setThumbFilepath] = useState(null)
+  const [extractionPrompt, setExtractionPrompt] = useState(null)
+  const [formatExtractionPrompt, setFormatExtractionPrompt] = useState(null)
+  const [chatPrompt, setChatPrompt] = useState(null)
+  const [dallEPrompt, setDallEPrompt] = useState(null)
+  const [imageGenModel, setImageGenModel] = useState(null)
+
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [personas, setPersonas] = useState([])
 
-  const getPersona = async (id) => {
+  const handleGerPersona = async (id) => {
     const res = await getPersonaById(id)
     return res
   }
-  const deletePersona = async (id) => {
-    await deletePersona(id)
-  }
-  const updatePersona = async (id) => {
+  const handleUpdatePersona = async (id) => {
     await updatePersona(id)
   }
 
   const handleCreate = async () => {
     await createPersona({
-      name: 'John Doe',
-      other_description: 'A description of John Doe',
+      name: name,
+      other_description: otherDescription,
+      profile_description: profileDescription,
+      extraction_prompt: extractionPrompt,
+      format_extraction_prompt: formatExtractionPrompt,
+      chat_prompt: chatPrompt,
     })
   }
 
@@ -47,6 +61,8 @@ function App() {
         display: 'grid',
         gridTemplateColumns: 'repeat(4, 1fr)',
         gap: '2rem',
+        backgroundColor: '#E7E7E7',
+        minHeight: '100vh',
       }}
     >
       <form
@@ -57,8 +73,95 @@ function App() {
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
+          backgroundColor: '#fff',
         }}
       >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <label style={{ fontWeight: 'bold' }}>Name:</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+            placeholder="Enter name"
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <label style={{ fontWeight: 'bold' }}>Description:</label>
+          <input
+            type="text"
+            value={otherDescription}
+            onChange={(e) => setOtherDescription(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+            placeholder="Enter name"
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <label style={{ fontWeight: 'bold' }}>Profile Description:</label>
+          <input
+            type="text"
+            value={profileDescription}
+            onChange={(e) => setProfileDescription(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+          />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <label style={{ fontWeight: 'bold' }}>Prompts:</label>
+          <input
+            type="text"
+            value={extractionPrompt}
+            onChange={(e) => setExtractionPrompt(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+          />
+          <input
+            type="text"
+            value={formatExtractionPrompt}
+            onChange={(e) => setFormatExtractionPrompt(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+          />
+          <input
+            type="text"
+            value={chatPrompt}
+            onChange={(e) => setChatPrompt(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+            }}
+          />
+        </div>
         <button
           type="submit"
           disabled={isLoading}
@@ -123,176 +226,7 @@ function App() {
             }}
           >
             {personas.map((persona, index) => (
-              <div
-                key={index}
-                style={{
-                  padding: '20px',
-                  border: '1px solid #ddd',
-                  borderRadius: '8px',
-                  backgroundColor: '#f8f9fa',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '15px',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <h3 style={{ margin: 0, fontSize: '1.2em' }}>
-                    {persona.name}
-                  </h3>
-                  <span
-                    style={{
-                      padding: '4px 8px',
-                      backgroundColor: '#e3f2fd',
-                      borderRadius: '4px',
-                      fontSize: '0.9em',
-                      color: '#1565c0',
-                    }}
-                  >
-                    Score: {persona.score}
-                  </span>
-                </div>
-
-                <p style={{ margin: 0, color: '#666' }}>
-                  <strong>Description:</strong> {persona.description}
-                </p>
-
-                <div
-                  style={{
-                    backgroundColor: '#fff',
-                    padding: '10px',
-                    borderRadius: '4px',
-                    border: '1px solid #eee',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    <strong>Idea Prompt:</strong>
-                    <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(persona.idea_prompt)
-                        setStatus('Idea prompt copied to clipboard!')
-                        setTimeout(() => setStatus(''), 2000)
-                      }}
-                      style={{
-                        padding: '4px 8px',
-                        backgroundColor: '#e3f2fd',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        color: '#1565c0',
-                      }}
-                    >
-                      Copy
-                    </button>
-                  </div>
-                  <p style={{ margin: 0, fontSize: '0.9em', color: '#666' }}>
-                    {persona.idea_prompt}
-                  </p>
-                </div>
-
-                <div
-                  style={{
-                    backgroundColor: '#fff',
-                    padding: '10px',
-                    borderRadius: '4px',
-                    border: '1px solid #eee',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    <strong>Image Prompt:</strong>
-                    <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(persona.image_prompt)
-                        setStatus('Image prompt copied to clipboard!')
-                        setTimeout(() => setStatus(''), 2000)
-                      }}
-                      style={{
-                        padding: '4px 8px',
-                        backgroundColor: '#e3f2fd',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        color: '#1565c0',
-                      }}
-                    >
-                      Copy
-                    </button>
-                  </div>
-                  <p style={{ margin: 0, fontSize: '0.9em', color: '#666' }}>
-                    {persona.image_prompt}
-                  </p>
-                </div>
-
-                {persona.image_file && (
-                  <div style={{ position: 'relative' }}>
-                    <img
-                      src={URL.createObjectURL(persona.image_file)}
-                      alt={persona.name}
-                      style={{
-                        width: '100%',
-                        height: 'auto',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() => {
-                        const link = document.createElement('a')
-                        link.href = URL.createObjectURL(persona.image_file)
-                        link.download = `persona-${index + 1}.png`
-                        document.body.appendChild(link)
-                        link.click()
-                        document.body.removeChild(link)
-                        setStatus('Image downloaded!')
-                        setTimeout(() => setStatus(''), 2000)
-                      }}
-                    />
-                    <button
-                      onClick={() => {
-                        const link = document.createElement('a')
-                        link.href = URL.createObjectURL(persona.image_file)
-                        link.download = `persona-${index + 1}.png`
-                        document.body.appendChild(link)
-                        link.click()
-                        document.body.removeChild(link)
-                        setStatus('Image downloaded!')
-                        setTimeout(() => setStatus(''), 2000)
-                      }}
-                      style={{
-                        position: 'absolute',
-                        top: '10px',
-                        right: '10px',
-                        padding: '6px 12px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        color: '#1565c0',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                      }}
-                    >
-                      Download
-                    </button>
-                  </div>
-                )}
-              </div>
+              <PersonaCard persona={persona} key={index} />
             ))}
           </div>
         </div>
