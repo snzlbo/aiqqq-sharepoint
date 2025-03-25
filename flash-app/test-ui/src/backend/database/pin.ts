@@ -11,7 +11,7 @@ export const addPin = async (bannerId: CreatePinDto) => {
   try {
     const pinData = {
       banner_id: bannerId,
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString()
     };
 
     const pinId = await addDataWithFK("Pin", pinData, {
@@ -132,6 +132,83 @@ export const deleteAllPinnedBanners = async () => {
     return true;
   } catch (error) {
     console.error("Error in deleteAllPinnedBanners:", error);
+    throw error;
+  }
+};
+
+export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(["Pin", "Banner", "Generation"], "readwrite");
+    const pinStore = tx.objectStore("Pin");
+    const bannerStore = tx.objectStore("Banner");
+    const generationStore = tx.objectStore("Generation");
+
+    // Get all pinned banner IDs
+    const pins = await new Promise<Pin[]>((resolve, reject) => {
+      const request = pinStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const pinnedBannerIds = new Set(pins.map((pin) => pin.banner_id));
+
+    // Get all banners
+    const banners = await new Promise<Banner[]>((resolve, reject) => {
+      const request = bannerStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    // Filter out banners that are not pinned
+    const bannersToDelete = banners.filter(
+      (banner) => !pinnedBannerIds.has(banner.id)
+    );
+
+    // Create a map of generation IDs to check which ones should be deleted
+    const generationMap = new Map();
+    bannersToDelete.forEach((banner) => {
+      if (!generationMap.has(banner.generation_id)) {
+        generationMap.set(banner.generation_id, true);
+      }
+    });
+
+    // Delete the unpinned banners
+    await Promise.all(
+      bannersToDelete.map(async (banner) => {
+        return new Promise<void>((resolve, reject) => {
+          const deleteBannerRequest = bannerStore.delete(banner.id);
+          deleteBannerRequest.onsuccess = () => resolve();
+          deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
+        });
+      })
+    );
+
+    // Check each generation if it still has any banners left
+    const remainingBanners = banners.filter((banner) =>
+      pinnedBannerIds.has(banner.id)
+    );
+    const generationsToKeep = new Set(
+      remainingBanners.map((banner) => banner.generation_id)
+    );
+
+    // Delete generations that have no banners left
+    await Promise.all(
+      Array.from(generationMap.keys()).map(async (generationId) => {
+        if (!generationsToKeep.has(generationId)) {
+          return new Promise<void>((resolve, reject) => {
+            const deleteGenerationRequest =
+              generationStore.delete(generationId);
+            deleteGenerationRequest.onsuccess = () => resolve();
+            deleteGenerationRequest.onerror = () =>
+              reject(deleteGenerationRequest.error);
+          });
+        }
+      })
+    );
+
+    return true;
+  } catch (error) {
+    console.error("Error in deleteAllNotPinnedBanners:", error);
     throw error;
   }
 };

@@ -16,7 +16,7 @@ export const insertGeneration = async (
   return new Promise((resolve, reject) => {
     const request = store.add({
       ...data,
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString()
     });
 
     request.onsuccess = () => resolve(request.result as number);

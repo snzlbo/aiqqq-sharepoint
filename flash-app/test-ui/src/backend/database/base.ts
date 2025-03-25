@@ -58,6 +58,9 @@ export const openDB = (): Promise<IDBDatabase> => {
         });
         store.createIndex("idea_prompt", "idea_prompt", { unique: false });
         store.createIndex("image_prompt", "image_prompt", { unique: false });
+        store.createIndex("image_model", "image_model", { unique: false });
+        store.createIndex("idea_model", "idea_model", { unique: false });
+        store.createIndex("language", "language", { unique: false });
         store.createIndex("created_date", "created_date", { unique: false });
         store.createIndex("updated_date", "updated_date", { unique: false });
       }

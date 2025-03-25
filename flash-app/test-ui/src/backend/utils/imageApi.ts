@@ -1,6 +1,6 @@
 import { loadOpenAIKey } from "./loadKey.ts";
 
-export async function generateImage(
+export async function getImage(
   prompt: string,
   model: "dall-e-3" | "dall-e-2" | string
 ): Promise<Blob> {

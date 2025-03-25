@@ -1,5 +1,9 @@
-import { generateImage } from "../utils/imageApi.ts";
+import { getImage } from "../utils/imageApi.ts";
 import { getChatAnswer } from "../utils/chatApi.ts";
+import {
+  generateImage as generateGeminiImage,
+  generateContent
+} from "../utils/geminiApi.ts";
 import {
   insertGeneration,
   getGenerationById,
@@ -15,105 +19,180 @@ import type {
   GenerationOptions,
   GenerateImageBanner
 } from "../types/types.ts";
+import { getLastPromptTemplate } from "../database/prompt.ts";
 
-const image_model = "dall-e-3";
-const chat_model = "gpt-4-turbo-preview";
+const default_params = await getLastPromptTemplate();
+
+const image_model = `${default_params?.image_model}`;
+const chat_model = `${default_params?.idea_model}`;
+console.log("default models:", image_model, chat_model);
+
+// const isGeminiModel = (model: string) => model.toLowerCase().includes("gemini");
+// const isImagenModel = (model: string) => model.toLowerCase().includes("imagen");
+const isGeminiModel = true;
+const isImagenModel = false;
 const getIdeaPrompt = (theme: string, keywords: string[]) => {
   const [keyword1, keyword2, keyword3] = keywords;
-  return `あなたは経験豊富なクリエイティブディレクターです。次の{## ステップ}に沿ってアイデアを5つ生成してください。
+  const promptTemplate = default_params?.idea_prompt || "";
 
-## ステップ
-1. ${theme}に対して、ありがちなアイデアを作成してください。
-2. 上記のアイデアに背景にある思い込みや常識を疑い、逆転や無視をすることで意外性のあるアイデアを作成してください。
-3. ${keyword1}、${keyword2}、${keyword3}をヒントにして、アイデアの実現性、利用者の満足度を高めてください。
-4. {# 共通条件}を参考にして、ブラッシュアップしてください。
+  console.log("Prompt generation inputs:", {
+    theme,
+    keywords: [keyword1, keyword2, keyword3],
+    templateAvailable: !!default_params?.idea_prompt
+  });
 
-## 文字数
-{タグライン}：14文字以内
-{アイデア概要}：50文字以上77文字以内
+  const finalPrompt = promptTemplate
+    .replace(/\${theme}/g, theme)
+    .replace(/\${keyword1}/g, keyword1 || "")
+    .replace(/\${keyword2}/g, keyword2 || "")
+    .replace(/\${keyword3}/g, keyword3 || "");
 
-## 共通条件
-- シンプルで覚えやすい
-- 熱烈なファンが生まれそう
-- 意外性があるが、納得感もある
-
-## 形式
-出力の際には、下記の出力形式に従ってください。
-
-- 出力は全て日本語です。
-- {## 形式}の出力後、最後にJSONフォーマットを出力してください。各案は配列"ideas"として格納し、それぞれ"name"には{タグライン}、"description"には{アイデア概要}、"score"には最終的な点数を最大値10として、挿入してください。"imagePrompt"には{画像生成プロンプト}を挿入してください。
-- 会社名や商品名は入れないでください。
-- ${theme}と${keyword1}と${keyword2}と${keyword3}のキーワードをそのまま使わないでください。
-- {## 禁止ワード}は入れないでください。
-- {## 文章例}の表現方法を参考にしてください。
-
-{タグライン}：{## タグラインの書き方}の表現方法を参考にしてコンセプトを記載。生成した他のアイデアと同じ表現方法は使用しないでください。
-{アイデア概要}：顧客にとっての意義、感情価値を含んだ独自の提供価値を具体的にわかりやすく記載。
-{画像生成プロンプト}：{アイデア概要}を元に、対象物の具体的な外観を100文字程で詳細に説明。
-
-## タグラインの書き方
-- 意外な手段(〜を〜で):例、食事を10秒で
-- 前提のくつがえし(〜なのに〜):例、ロケットなのに再利用
-- 過剰化(〜すぎる〜):例、未来すぎる寿司屋
-- 意外なものの付加(〜付き〜):例、シャワー付き便器
-- 不可能の実現(〜できる〜):例、寝たきりでも働けるカフェ
-- ターゲットの先鋭化(〜専用〜):例、義理専用チョコ
-- マイナスをプラスに(〜を〜に):例、CO2を資源に
-- 定義をアップデート(〜から〜へ):例、自動車会社をモビリティ会社へ
-- 代替(〜ではなく〜へ):例、肉ではなく大豆
-- 希少性(〜唯一の〜):例、吸引力が変わらない唯一の掃除機
-
-## 禁止ワード
-未来, 歴史, 時間, 五感, 時空, 過去, 感情, 感動, 自然, 季節, 健康, アート, 感覚, 体験, 国境, 世界, 時代, 環境, 革新, 革命, 次元, エコ`;
+  console.log("Generated prompt:", finalPrompt);
+  return finalPrompt;
 };
 
 const getImagePromptTemplate = () => {
-  return `Photorealistic, high quality, 8k uhd, detailed, advertising banner style --ar 16:9`;
+  return `${default_params?.image_prompt}`;
 };
 
-export const generateBanners = async ({
-  theme,
-  keywords
-}: GenerationOptions) => {
+export const addLanguageOption = async (
+  ideas: any[],
+  idea_prompt: string,
+  image_prompt_template: string
+) => {
+  console.log(default_params?.idea_prompt);
+  const ideasToTranslate = ideas.map((idea) => ({
+    name: idea.name,
+    description: idea.description,
+    imagePrompt: idea.imagePrompt
+  }));
+
+  const prompt = `Translate the following content to "${
+    default_params?.language
+  }" if not already in the expected language.
+
+Return a JSON object with the following structure:
+
+\`\`\`json
+{
+  "translatedIdeas": [
+    {
+      "name": "translated or original name",
+      "description": "translated or original description",
+      "imagePrompt": "translated or original imagePrompt"
+    }
+    // ... more ideas
+  ],
+  "translatedTemplates": {
+    "idea_prompt": "translated or original idea_prompt",
+    "image_prompt_template": "translated or original image_prompt_template"
+  }
+}
+\`\`\`
+
+Rules:
+- If texts are already in "${
+    default_params?.language
+  }", return them as they are without modifying formatting.
+- If they are in a different language, translate them to "${
+    default_params?.language
+  }".
+- If the language is English, replace "出力は全て日本語です" with "出力はすべて英語です". Otherwise, keep it unchanged.
+- Do not make any other modifications beyond translation.
+
+Here is the content to translate:
+
+Ideas:
+${JSON.stringify(ideasToTranslate, null, 2)}
+
+Templates:
+- idea_prompt: ${idea_prompt}
+- image_prompt_template: ${image_prompt_template}`;
+
+  const chatResponse = await getChatAnswer(prompt, chat_model);
+
   try {
-    if (keywords.length < 3) {
-      throw new Error("At least 3 keywords are required");
+    const parsedResponse = JSON.parse(chatResponse);
+    return {
+      translatedIdeas: parsedResponse.translatedIdeas,
+      translatedTemplates: parsedResponse.translatedTemplates
+    };
+  } catch (error) {
+    console.error("Failed to parse JSON response:", chatResponse, error);
+    return null;
+  }
+};
+
+export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
+  try {
+    if (!theme || typeof theme !== "string" || theme.trim() === "") {
+      throw new Error("Theme cannot be empty.");
+    }
+
+    if (!Array.isArray(keywords)) {
+      throw new Error("Keywords must be an array.");
+    }
+
+    if (keywords.length > 3) {
+      throw new Error("Maximum number of keywords is 3.");
     }
 
     const idea_prompt = getIdeaPrompt(theme, keywords);
+    console.log("idea prompt:", idea_prompt);
+
     const image_prompt_template = getImagePromptTemplate();
+    console.log("image prompt : ", image_prompt_template);
 
     const generationData: CreateGenerationDto = {
       theme,
       keywords,
-      idea_prompt,
+      idea_prompt: idea_prompt,
       error_message: "",
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString()
     };
 
     const genId = await insertGeneration(generationData);
+    console.log("idea generate request loading...");
 
-    const chatResponse = await getChatAnswer(idea_prompt, chat_model);
-    console.log("idea prompt from sek :", idea_prompt);
-    const parsedResponse = JSON.parse(chatResponse);
-    const ideas = parsedResponse.ideas;
+    let ideas;
+
+    if (isGeminiModel) {
+      const response = await generateContent(idea_prompt);
+      ideas = response;
+    } else {
+      const chatResponse = await getChatAnswer(idea_prompt, chat_model);
+      const parsedResponse = JSON.parse(chatResponse);
+      ideas = parsedResponse.ideas;
+    }
+
+    const translatedContent = await addLanguageOption(
+      ideas,
+      idea_prompt,
+      image_prompt_template
+    );
+    const translatedIdeas = translatedContent?.translatedIdeas;
+    const translatedTemplates = translatedContent?.translatedTemplates;
 
     const banners = await Promise.all(
-      ideas.map(async (idea: any) => {
+      ideas.map(async (idea, index) => {
         try {
-          const fullImagePrompt =
-            `${image_prompt_template} ${idea.imagePrompt}`.trim();
+          const translatedIdea = translatedIdeas?.[index];
+          const fullImagePrompt = `${
+            translatedTemplates?.image_prompt_template || image_prompt_template
+          } ${translatedIdea?.imagePrompt || idea.imagePrompt}`.trim();
 
           const bannerData = {
             generation_id: genId,
-            name: idea.name || "No Banner provided",
-            description: idea.description || "No description provided",
-            idea_prompt: idea_prompt,
+            name: translatedIdea?.name || idea.name || "No Banner provided",
+            description:
+              translatedIdea?.description ||
+              idea.description ||
+              "No description provided",
+            idea_prompt: translatedTemplates?.idea_prompt || idea_prompt,
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
-
-            created_date: new Date().toISOString(),
-            updated_date: new Date().toISOString()
+            created_date: new Date().toLocaleString(),
+            updated_date: new Date().toLocaleString()
           };
 
           const bannerId = await insertBanner(bannerData);
@@ -135,7 +214,7 @@ export const generateBanners = async ({
   }
 };
 
-export const generateSameBanners = async (generationId: number) => {
+export const generateSameIdeas = async (generationId: number) => {
   try {
     const generation = await getGenerationById(generationId);
 
@@ -148,16 +227,13 @@ export const generateSameBanners = async (generationId: number) => {
       keywords: generation.keywords,
       idea_prompt: generation.idea_prompt,
       error_message: "",
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString()
     };
     console.log("generation data", generation);
     const updated_generation = await updateGeneration(
       generationId,
       newGenerationData
     );
-    console.log("updated generation data :", updated_generation);
-
-    console.log("taken idea prompt from db :", generation.idea_prompt);
 
     if (!generation.idea_prompt) {
       throw new Error(
@@ -168,7 +244,6 @@ export const generateSameBanners = async (generationId: number) => {
       generation.idea_prompt,
       chat_model
     );
-    console.log("chat response", chatResponse);
     const parsedResponse = JSON.parse(chatResponse);
     const ideas = parsedResponse.ideas;
 
@@ -187,8 +262,8 @@ export const generateSameBanners = async (generationId: number) => {
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
 
-            created_date: new Date().toISOString(),
-            updated_date: new Date().toISOString()
+            created_date: new Date().toLocaleString(),
+            updated_date: new Date().toLocaleString()
           };
 
           const bannerId = await insertBanner(bannerData);
@@ -209,20 +284,25 @@ export const generateSameBanners = async (generationId: number) => {
     throw error;
   }
 };
-export const generateImageBanner = async (banner_id: GenerateImageBanner) => {
+
+export const generateImage = async (banner_id: GenerateImageBanner) => {
   const banner = await getBannerById(banner_id);
   if (!banner) {
     throw new Error("Banner not found");
   }
-  console.log(banner_id);
-  console.log("banner found:", banner);
+
   const image_prompt = banner.image_prompt;
-  console.log("image prompt:", image_prompt);
-  const imageBlob = await generateImage(image_prompt, image_model);
-  console.log("image blob:", imageBlob);
+  let imageBlob;
+
+  if (isImagenModel) {
+    imageBlob = await generateGeminiImage(image_prompt);
+  } else {
+    imageBlob = await getImage(image_prompt, image_model);
+  }
+
   const update_banner_data = {
     image_file: imageBlob,
-    updated_date: new Date().toISOString()
+    updated_date: new Date().toLocaleString()
   };
   const updated_data = await updateBanner(banner_id, update_banner_data);
   console.log("updated banner data:", updated_data);

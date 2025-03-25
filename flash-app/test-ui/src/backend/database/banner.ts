@@ -10,7 +10,7 @@ export const insertBanner = async (data: CreateBannerDto): Promise<number> => {
     "Banner",
     {
       ...data,
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString()
     },
     { store: "Generation", key: "generation_id" }
   );
