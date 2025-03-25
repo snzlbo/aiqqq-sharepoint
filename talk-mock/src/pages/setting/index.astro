@@ -1,8 +1,10 @@
 ---
 import Layout from '@layouts/Layout.astro';
-import { type StoresType, settingOpened } from '@store/modalStore';
+import {type StoresType, BackfaceScrollingDisabled, settingOpened} from '@store/store';
+BackfaceScrollingDisabled.set(true);
 settingOpened.set(true);
 const Stores:StoresType = {
+    isBackfaceScrollingDisabled: BackfaceScrollingDisabled.get(),
     isSettingOpened: settingOpened.get()
 }
 ---

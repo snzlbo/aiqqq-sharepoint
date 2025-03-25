@@ -15,3 +15,8 @@ export interface PersonaTypes {
     status?: PersonaStatus
     dalle_prompt?: string
 }
+
+export interface PersonaGroupTypes {
+    id?: string
+    name?: string
+}
