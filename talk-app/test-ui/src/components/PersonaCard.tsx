@@ -141,7 +141,7 @@ export function PersonaCard({ persona, fetch }) {
         style={{ marginTop: '16px', padding: '0 24px', paddingBottom: '24px' }}
       >
         <time style={{ fontSize: '0.875rem', color: '#666' }}>
-          {new Date(persona.created_at).toLocaleDateString()}
+          {new Date(persona.created_date).toLocaleString()}
         </time>
         <p style={{ marginTop: '8px' }}>{persona.other_description}</p>
       </div>

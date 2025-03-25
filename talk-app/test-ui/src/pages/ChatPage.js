@@ -14,7 +14,7 @@ function ChatPage() {
       console.log('🚀 ~ getPersonaById ~ persona:', persona)
       setPersona(persona)
     })
-  }, [])
+  }, [id])
 
   const sendChat = async () => {
     if (!input.trim()) return
@@ -38,24 +38,37 @@ function ChatPage() {
   }
 
   return (
-    <div style={{ padding: '20px' }}>
+    <div
+      style={{
+        minHeight: 'calc(100vh - 40px)',
+        padding: '20px',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <h1>Chat with Persona {persona?.name ?? id}</h1>
       <div
         style={{
+          padding: '20px',
           border: '1px solid #ccc',
-          borderRadius: '5px',
-          padding: '10px',
-          maxHeight: '400px',
+          borderRadius: '8px',
           overflowY: 'auto',
-          marginBottom: '10px',
+          marginBottom: '16px',
+          flex: 1,
+          height: '100%',
         }}
       >
+        {messages && messages.length === 0 && (
+          <div style={{ textAlign: 'center', color: '#999' }}>
+            Start chatting with the persona
+          </div>
+        )}
         {messages.map((message, index) => (
           <div
             key={index}
             style={{
               textAlign: message.role === 'user' ? 'right' : 'left',
-              margin: '10px 0',
+              margin: '12px 0',
             }}
           >
             <strong>{message.role === 'user' ? 'You' : 'Assistant'}:</strong>{' '}
@@ -63,25 +76,28 @@ function ChatPage() {
           </div>
         ))}
       </div>
-      <input
-        type="text"
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && sendChat()}
-        style={{
-          width: 'calc(100% - 22px)',
-          padding: '10px',
-          borderRadius: '5px',
-          border: '1px solid #ccc',
-          marginBottom: '10px',
-        }}
-      />
-      <button
-        onClick={sendChat}
-        style={{ padding: '10px', borderRadius: '5px' }}
-      >
-        Send
-      </button>
+      <div style={{ display: 'flex', flexDirection: 'row', gap: '16px' }}>
+        <input
+          type="text"
+          placeholder='Type "hi" to start the conversation'
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && sendChat()}
+          style={{
+            width: 'calc(100% - 22px)',
+            height: '100%',
+            padding: '12px 8px',
+            borderRadius: '4px',
+            border: '1px solid #ccc',
+          }}
+        />
+        <button
+          onClick={sendChat}
+          style={{ padding: '12px 8px', borderRadius: '4px' }}
+        >
+          Send
+        </button>
+      </div>
     </div>
   )
 }
