@@ -11,8 +11,8 @@ export interface Persona extends BaseEntity {
   profile_description: string
   other_description: string
 
-  original_file_path: string
-  thumb_file_path: string
+  original_file: ArrayBuffer
+  thumb_file: ArrayBuffer
 
   status: number
   extraction_prompt: string
@@ -27,8 +27,8 @@ export interface CreatePersonaDto extends BaseEntity {
   profile_description?: string
   other_description: string
 
-  original_file_path?: string
-  thumb_file_path?: string
+  original_file?: Blob | ArrayBuffer
+  thumb_file?: Blob | ArrayBuffer
 
   status?: number
   extraction_prompt?: string
@@ -43,8 +43,8 @@ export interface UpdatePersonaDto extends BaseEntity {
   profile_description?: string
   other_description?: string
 
-  original_file_path?: string
-  thumb_file_path?: string
+  original_file?: Blob | ArrayBuffer
+  thumb_file?: Blob | ArrayBuffer
 
   status?: number
   extraction_prompt?: string
@@ -71,7 +71,11 @@ export interface CrudOperations<T, CreateDto, UpdateDto> {
 }
 
 // Specific API Types
-export type PersonaApi = CrudOperations<Persona, CreatePersonaDto, UpdatePersonaDto>
+export type PersonaApi = CrudOperations<
+  Persona,
+  CreatePersonaDto,
+  UpdatePersonaDto
+>
 
 // Query Parameters Types
 export interface PaginationParams {

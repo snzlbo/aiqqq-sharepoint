@@ -1,34 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   createPersona,
-  getPersonaById,
-  updatePersona,
   listPersonas,
+  updatePersona,
 } from '../backend/database/persona.ts'
 
 import { PersonaCard } from '../components/PersonaCard.tsx'
+import ProfileAvatar from '../components/ProfileAvatar.tsx'
 
 function HomePage() {
+  const inputRef = useRef(null)
+
   const [name, setName] = useState(null)
   const [profileDescription, setProfileDescription] = useState(null)
   const [otherDescription, setOtherDescription] = useState(null)
-  const [originalFilepath, setOriginalFilepath] = useState(null)
-  const [thumbFilepath, setThumbFilepath] = useState(null)
+  const [originalFile, setOriginalFile] = useState(null)
+  const [thumbFile, setThumbFile] = useState(null)
   const [extractionPrompt, setExtractionPrompt] = useState(null)
   const [formatExtractionPrompt, setFormatExtractionPrompt] = useState(null)
   const [chatPrompt, setChatPrompt] = useState(null)
   const [dallEPrompt, setDallEPrompt] = useState(null)
   const [imageGenModel, setImageGenModel] = useState(null)
 
+  const [selectedImage, setSelectedImage] = useState(null)
+
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [personas, setPersonas] = useState([])
 
-  const handleGetPersona = async (id) => {
-    const res = await getPersonaById(id)
-    return res
-  }
   const handleUpdatePersona = async (id) => {
     await updatePersona(id)
   }
@@ -40,8 +40,43 @@ function HomePage() {
       profile_description: profileDescription,
       extraction_prompt: extractionPrompt,
       format_extraction_prompt: formatExtractionPrompt,
+      thumb_file: thumbFile,
       chat_prompt: chatPrompt,
     })
+  }
+
+  const handleImages = (event) => {
+    const selectedFiles = event.target.files
+    if (selectedFiles && selectedFiles[0]) {
+      const reader = new FileReader()
+
+      reader.onload = (e) => {
+        if (typeof e.target?.result === 'string') {
+          setSelectedImage(e.target.result)
+
+          const blob = base64ToBlob(e.target.result)
+          setThumbFile(blob)
+        }
+      }
+      reader.readAsDataURL(selectedFiles[0])
+    }
+    event.target.value = ''
+  }
+
+  const handleInputClick = () => {
+    if (inputRef.current) {
+      inputRef.current.click()
+    }
+  }
+
+  const base64ToBlob = (base64Image) => {
+    const byteChars = atob(base64Image.split(',')[1])
+    const byteArray = new Uint8Array(byteChars.length)
+
+    for (let i = 0; i < byteChars.length; i++) {
+      byteArray[i] = byteChars.charCodeAt(i)
+    }
+    return new Blob([byteArray], { type: 'image/png' })
   }
 
   useEffect(() => {
@@ -64,7 +99,10 @@ function HomePage() {
       }}
     >
       <form
-        onSubmit={handleCreate}
+        onSubmit={(e) => {
+          e.preventDefault()
+          handleCreate()
+        }}
         style={{
           padding: '16px 8px',
           gridColumn: '1',
@@ -74,7 +112,32 @@ function HomePage() {
           backgroundColor: '#fff',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '5px',
+            justifyContent: 'center',
+          }}
+        >
+          <ProfileAvatar
+            imgSrc={selectedImage}
+            onClick={handleInputClick}
+            hasAction={true}
+            onClear={() => {
+              setThumbFile(null)
+              setSelectedImage(null)
+            }}
+            clearable={true}
+          />
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept=".jpg, .jpeg, .png"
+            style={{ display: 'none' }}
+            onChange={handleImages}
+          />
           <label style={{ fontWeight: 'bold' }}>Name:</label>
           <input
             type="text"

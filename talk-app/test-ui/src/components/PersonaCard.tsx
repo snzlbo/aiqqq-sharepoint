@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { deletePersona } from '../backend/database/persona.ts'
+import ProfileAvatar from './ProfileAvatar.tsx'
 
 export function PersonaCard({ persona, fetch }) {
   const navigate = useNavigate()
@@ -65,7 +66,6 @@ export function PersonaCard({ persona, fetch }) {
               cursor: 'pointer',
             }}
             onClick={(e) => {
-              console.log('here')
               navigate(`/chat/${persona.id}`)
             }}
           >
@@ -116,16 +116,7 @@ export function PersonaCard({ persona, fetch }) {
           paddingBottom: '0',
         }}
       >
-        <img
-          src={persona.thumb_file_path}
-          alt={persona.name}
-          style={{
-            width: '100px',
-            height: '100px',
-            objectFit: 'cover',
-            borderRadius: '50%',
-          }}
-        />
+        <ProfileAvatar imgSrc={URL.createObjectURL(persona.thumb_file)} />
         <span
           style={{
             textAlign: 'center',

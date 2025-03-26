@@ -17,8 +17,8 @@ export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
     name: data.name,
     profile_description: data.profile_description || '',
     other_description: data.other_description || '',
-    original_file_path: data.original_file_path || '',
-    thumb_file_path: data.thumb_file_path || '',
+    original_file: data.original_file,
+    thumb_file: data.thumb_file,
     status: data.status || 1,
     extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
     format_extraction_prompt:
