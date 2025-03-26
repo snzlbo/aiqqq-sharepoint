@@ -116,7 +116,9 @@ export function PersonaCard({ persona, fetch }) {
           paddingBottom: '0',
         }}
       >
-        <ProfileAvatar imgSrc={URL.createObjectURL(persona.thumb_file)} />
+        <ProfileAvatar
+          imgSrc={persona.thumb_file && URL.createObjectURL(persona.thumb_file)}
+        />
         <span
           style={{
             textAlign: 'center',

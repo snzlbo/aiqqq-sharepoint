@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  createPersona,
-  listPersonas,
-  updatePersona,
-} from '../backend/database/persona.ts'
+import { createPersona, listPersonas } from '../backend/database/persona.ts'
 
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
@@ -23,17 +19,15 @@ function HomePage() {
   const [imageGenModel, setImageGenModel] = useState(null)
 
   const [selectedImage, setSelectedImage] = useState(null)
+  const [selectedFile, setSelectedFile] = useState(null)
 
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [personas, setPersonas] = useState([])
 
-  const handleUpdatePersona = async (id) => {
-    await updatePersona(id)
-  }
-
   const handleCreate = async () => {
+    setIsLoading(true)
     await createPersona({
       name: name,
       other_description: otherDescription,
@@ -41,26 +35,44 @@ function HomePage() {
       extraction_prompt: extractionPrompt,
       format_extraction_prompt: formatExtractionPrompt,
       thumb_file: thumbFile,
+      original_file: originalFile,
       chat_prompt: chatPrompt,
     })
+    setIsLoading(false)
+    const res = await listPersonas()
+    setPersonas(res)
   }
 
-  const handleImages = (event) => {
+  const handleFiles = (event, type) => {
     const selectedFiles = event.target.files
     if (selectedFiles && selectedFiles[0]) {
       const reader = new FileReader()
 
       reader.onload = (e) => {
         if (typeof e.target?.result === 'string') {
-          setSelectedImage(e.target.result)
-
           const blob = base64ToBlob(e.target.result)
-          setThumbFile(blob)
+
+          switch (type) {
+            case 'image':
+              setSelectedImage(e.target.result)
+              setThumbFile(blob)
+              break
+            case 'file':
+              setSelectedFile(e.target.result.name)
+              setOriginalFile(blob)
+              console.log(originalFile)
+              break
+            default:
+              console.warn('Unknown file type')
+          }
         }
       }
+
       reader.readAsDataURL(selectedFiles[0])
     }
-    event.target.value = ''
+    setTimeout(() => {
+      event.target.value = ''
+    }, 1000)
   }
 
   const handleInputClick = () => {
@@ -100,7 +112,7 @@ function HomePage() {
     >
       <form
         onSubmit={(e) => {
-          e.preventDefault()
+          e?.preventDefault()
           handleCreate()
         }}
         style={{
@@ -124,8 +136,10 @@ function HomePage() {
             imgSrc={selectedImage}
             onClick={handleInputClick}
             hasAction={true}
-            onClear={() => {
+            onClear={(event) => {
+              event?.preventDefault()
               setThumbFile(null)
+              setOriginalFile(null)
               setSelectedImage(null)
             }}
             clearable={true}
@@ -133,10 +147,11 @@ function HomePage() {
           <input
             ref={inputRef}
             type="file"
-            multiple
             accept=".jpg, .jpeg, .png"
             style={{ display: 'none' }}
-            onChange={handleImages}
+            onChange={(event) => {
+              handleFiles(event, 'image')
+            }}
           />
           <label style={{ fontWeight: 'bold' }}>Name:</label>
           <input
@@ -169,6 +184,14 @@ function HomePage() {
             placeholder="Enter name"
           />
         </div>
+        <label style={{ fontWeight: 'bold' }}>File:</label>
+        <input
+          type="file"
+          accept=".pptx, .pdf"
+          onChange={(event) => {
+            handleFiles(event, 'file')
+          }}
+        />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontWeight: 'bold' }}>Profile Description:</label>
           <input
@@ -282,7 +305,7 @@ function HomePage() {
             style={{
               display: 'grid',
               gap: '20px',
-              gridTemplateColumns: 'repeat(3, 1fr)',
+              gridTemplateColumns: 'repeat(4, 1fr)',
               width: '100%',
             }}
           >
