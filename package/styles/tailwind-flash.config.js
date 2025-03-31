@@ -12,13 +12,4 @@ module.exports = {
         path.join(__dirname, 'flash-custom-styles/**/*.css'),
         path.join(__dirname, 'common-custom-styles/**/*.css'),
     ],
-    theme: {
-        ...baseConfig.theme,
-        extend: {
-            colors: {
-                flashBase: baseConfig.theme.colors.grayscale[1000],
-                flashPrimary: '#DBFF00',
-            },
-        },
-    },
 }

@@ -3,12 +3,9 @@
         @apply relative;
 
         select {
-            @apply flex items-center justify-center bg-grayscale-0 rounded-full transition-all duration-600 ease-outExpo box-border;
+            @apply flex items-center justify-center bg-primary text-secondly rounded-full transition-all duration-600 ease-outExpo box-border h-[36px] text-sm leading-[1.6];
             appearance: none;
-            height: 36px;
             padding: 6px 15px 6px 36px;
-            font-size: 14px;
-            line-height: 160%;
 
             @media (hover: hover) {
                 &:hover {
@@ -23,13 +20,11 @@
         }
 
         .icon {
-            @apply absolute z-10 pointer-events-none;
-            top: 50%;
-            left: 15px;
+            @apply absolute z-10 pointer-events-none top-[50%] left-[15px];
             transform: translate(0, -50%);
 
             path {
-                @apply transition-all duration-600;
+                @apply transition-all duration-600 stroke-secondly;
             }
         }
 
@@ -37,8 +32,98 @@
             &:hover {
                 .icon {
                     path {
-                        @apply stroke-grayscale-0;
                     }
+                }
+            }
+        }
+    }
+
+    .Select--secondly {
+        select {
+            @apply bg-secondly text-primary;
+        }
+
+        .icon {
+            path {
+                @apply stroke-primary;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                select {
+                    @apply bg-primary text-secondly;
+                }
+
+                .icon {
+                    path {
+                        @apply stroke-secondly;
+                    }
+                }
+            }
+        }
+    }
+
+    .Select--tertiary {
+        select {
+            @apply bg-tertiary text-primary;
+        }
+
+        .icon {
+            path {
+                @apply stroke-primary;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                select {
+                    @apply bg-secondly text-primary;
+                }
+
+                .icon {
+                    path {
+                        @apply stroke-primary;
+                    }
+                }
+            }
+        }
+    }
+
+    .Select--quaternary {
+        select {
+            @apply bg-quaternary text-primary;
+        }
+
+        .icon {
+            path {
+                @apply stroke-primary;
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                select {
+                    @apply bg-primary text-secondly;
+                }
+
+                .icon {
+                    path {
+                        @apply stroke-secondly;
+                    }
+                }
+            }
+        }
+    }
+
+    .Select--border-gray {
+        select {
+            @apply border border-grayscale-150;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                select {
                 }
             }
         }

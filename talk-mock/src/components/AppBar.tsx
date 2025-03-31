@@ -6,7 +6,7 @@ import AppBarNavigation from '@components/AppBarNavigation.tsx'
 const AppBar = () => {
     return (
         <BaseAppBar
-            renderBrand={<Logo />}
+            renderApp={<Logo />}
             renderNavigation={<AppBarNavigation />}
         />
     )

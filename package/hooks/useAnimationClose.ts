@@ -1,9 +1,10 @@
 import { useState } from 'react'
 
-const useAnimationClose = (onClose: Function) => {
+const useAnimationClose = (onBeforeClose: Function, onClose: Function) => {
     const [isCloseAnimating, setIsCloseAnimating] = useState(false)
 
     const handleClose = () => {
+        onBeforeClose() //親コンポーネントの `onBeforeClose` を実行
         setIsCloseAnimating(true)
     }
 

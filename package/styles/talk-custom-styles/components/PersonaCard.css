@@ -1,64 +1,76 @@
 @layer components {
     .PersonaCard {
-        @apply relative bg-grayscale-0 overflow-hidden ease-outExpo duration-600;
-        width: 200px;
-        min-height: 300px;
-        border-radius: 20px;
-        transition-property: border-radius;
+        @apply relative bg-grayscale-0 overflow-hidden ease-outExpo rounded-[20px];
 
         .image {
-            @apply absolute z-0 ease-outExpo duration-1200;
-            width: 100%;
-            height: 178px;
-            transition-property: height;
+            @apply absolute z-0 ease-outExpo duration-1200 w-auto h-full box-content rounded-[20px] overflow-hidden;
+            aspect-ratio: 1/1;
+            top: 0;
+            left: 50%;
+            transform-origin: 50% 0;
+            transform: translate(-50%, 0) scale(0.835);
+            transition-property: transform;
+            will-change: transform;
 
             img {
-                @apply duration-300;
-                object-fit: cover;
-                width: 100%;
-                height: 100%;
-                transition-property: filter;
+                @apply absolute duration-300 w-full h-full top-0 left-0 object-cover;
             }
 
             &:after {
-                @apply absolute inset-0 block mix-blend-screen backdrop-blur-0 z-0 duration-600;
+                @apply absolute inset-0 block z-0 duration-600 w-full h-full;
                 content: '';
-                width: 100%;
-                height: 100%;
-                transition-property: background-color, backdrop-filter;
+                transition-property: background-color;
+                will-change: backdrop-filter;
             }
         }
 
         .inner {
-            @apply grid relative z-0 transition-colors duration-400;
-            height: 100%;
-            grid-template-rows: 178px 1fr;
+            @apply grid relative z-0 transition duration-800 pt-[90%];
 
-            .top {
-                @apply flex gap-2 flex-col items-center justify-end relative z-0;
+            .profile {
+                @apply relative z-0 grid transition ease-outExpo duration-1200 bg-secondly gap-[5px] px-[18px] py-[12px];
+                grid-template-rows: auto 1fr;
+
+                .name {
+                    @apply flex overflow-hidden tracking-[0.05em] leading-[1.6] text-[11px];
+                    white-space: none;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 1;
+                    -webkit-box-orient: vertical;
+                }
+
+                .identity {
+                    @apply overflow-hidden tracking-[0.035em] leading-[1.4] text-[14px] min-h-[5.6em];
+                    white-space: none;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 4;
+                    -webkit-box-orient: vertical;
+                }
+            }
+
+            .navigation {
+                @apply absolute flex gap-2 flex-col items-center justify-start z-0 pointer-events-none w-full h-full pt-[90%];
 
                 .item {
-                    @apply opacity-0 transition ease-outExpo;
-                    transition-duration: 800ms;
-                    transform: translate(0, 20px);
+                    @apply opacity-0 transition ease-outExpo duration-800;
+                    transform: translate(0, 5px);
                 }
 
                 .btn {
-                    @apply flex gap-1 bg-grayscale-0 items-center justify-center rounded-full text-grayscale-1000 transition duration-300;
-                    padding: 8px 14px;
-                    font-size: 12px;
+                    @apply grid gap-1 bg-primary/70 items-center justify-center rounded-full text-grayscale-0 transition duration-300 px-[14px] py-[8px] text-xs min-w-[114px];
+                    grid-template-columns: 20px 1fr;
 
                     path {
-                        @apply stroke-talkPrimary transition duration-300;
+                        @apply stroke-quaternary transition duration-300;
                     }
 
                     @media (hover: hover) {
                         &:hover {
-                            @apply bg-talkPrimary text-grayscale-0;
+                            @apply bg-quaternary text-primary;
                             transform: scale(1.05);
 
                             path {
-                                @apply stroke-grayscale-0;
+                                @apply stroke-primary;
                             }
                         }
                     }
@@ -69,66 +81,29 @@
                     }
                 }
             }
-
-            .bottom {
-                @apply relative z-0 grid;
-                grid-template-rows: auto 1fr;
-                grid-gap: 5px;
-                padding: 12px 17px;
-
-                .name {
-                    @apply flex;
-                    font-size: 11px;
-                    line-height: 160%;
-                    letter-spacing: 0.05em;
-                    white-space: none;
-                    display: -webkit-box;
-                    -webkit-line-clamp: 1;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-
-                .identity {
-                    font-size: 14px;
-                    line-height: 140%;
-                    letter-spacing: 0.035em;
-                    white-space: none;
-                    display: -webkit-box;
-                    -webkit-line-clamp: 4;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-            }
         }
 
         @media (hover: hover) {
             &:hover {
                 @apply ease-outBack;
-                border-radius: 64px;
 
                 .image {
-                    height: 100%;
-
-                    img {
-                        filter: saturate(0);
-                    }
-
-                    &:after {
-                        @apply bg-talkPrimary backdrop-blur-sm;
-                    }
+                    @apply blur-sm;
+                    transform: translate(-50%, 0) scale(1);
                 }
 
                 .inner {
-                    @apply text-grayscale-0 bg-talkPrimary/30;
+                    @apply bg-grayscale-150/60;
 
-                    .top {
+                    .profile {
+                        transform: translate(0, 100%);
+                    }
+
+                    .navigation {
+                        @apply pointer-events-auto;
                         .item {
                             @apply opacity-100;
                             transform: none;
-
-                            &:nth-child(2) {
-                                @apply delay-100;
-                            }
                         }
                     }
                 }

@@ -1,8 +1,10 @@
 @import 'components/common-components-modifier/BaseAppBar.css';
 @import 'components/common-components-modifier/Btn.css';
 
+@import 'components/BottomAppBar.css';
 @import 'components/listSettings.css';
 @import 'components/PersonaCard.css';
+@import 'components/PersonaDetail.css';
 @import 'components/PersonaGroup.css';
 
 @tailwind base;
@@ -11,6 +13,6 @@
 
 body,
 html {
+    @apply bg-grayscale-50 font-medium;
     font-family: 'Zen Kaku Gothic New', serif;
-    font-weight: 500;
 }

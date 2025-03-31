@@ -1,31 +1,31 @@
 @layer components {
     .Modal {
-        @apply fixed z-50 box-border flex items-center justify-center;
-        width: 100%;
-        height: 100%;
-        top: 0;
-        left: 0;
-        padding-top: 64px;
-        animation-duration: 400ms;
+        @apply fixed z-50 box-border flex items-center justify-center backdrop-blur-default w-full h-full top-0 left-0;
+        padding: 64px 1.75rem 0;
+        animation-duration: 600ms;
         animation-timing-function: var(--easeOutExpo);
         animation-fill-mode: both;
         animation-iteration-count: 1;
 
         .overlay {
-            @apply absolute z-0 bg-grayscale-900/75;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
+            @apply absolute z-0 bg-grayscale-1000/30 w-full h-full top-0 left-0;
         }
 
         .content {
-            @apply relative z-10 bg-grayscale-0 p-10 rounded-lg;
-            width: min(90%, 600px);
-            animation-duration: 400ms;
+            @apply relative z-10 bg-grayscale-0 rounded-lg;
+            width: min(100%, 600px);
+            animation-duration: 600ms;
             animation-timing-function: var(--easeOutExpo);
             animation-fill-mode: both;
             animation-iteration-count: 1;
+        }
+
+        .content--lg {
+            width: min(100%, 1024px);
+        }
+
+        .content--bottom-fix {
+            @apply rounded-b-none h-full;
         }
     }
 
