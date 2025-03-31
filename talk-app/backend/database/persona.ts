@@ -80,3 +80,35 @@ export const listPersonas = async (): Promise<Persona[]> => {
     }
   })
 }
+
+export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
+  try {
+    const db = await openDB()
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('Persona', 'readwrite')
+      const store = transaction.objectStore('Persona')
+
+      transaction.oncomplete = () => {
+        resolve(true)
+      }
+
+      transaction.onerror = () => {
+        console.error('Bulk delete transaction error:', transaction.error)
+        reject(transaction.error)
+      }
+
+      ids.forEach((id) => {
+        const req = store.delete(id)
+
+        req.onerror = () => {
+          console.error(`Error deleting ID ${id}:`, req.error)
+          reject(req.error)
+        }
+      })
+    })
+  } catch (error) {
+    console.error('Error in bulkDeletePersonas:', error)
+    return Promise.reject(error)
+  }
+}
