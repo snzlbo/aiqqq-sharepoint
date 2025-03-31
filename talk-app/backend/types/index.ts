@@ -54,6 +54,25 @@ export interface UpdatePersonaDto extends BaseEntity {
   img_gen_model?: string
 }
 
+// Persona Types
+export interface Group extends BaseEntity {
+  name: string
+}
+export interface Chatlog extends BaseEntity {
+  name: string
+  conversation_id: string
+  persona_id: string
+  content: string
+  prompt: string
+  role: string
+  model: string
+  token_count: string
+}
+
+export interface SearchHistory extends BaseEntity {
+  search_query: string
+}
+
 // API Response Types
 export interface ApiResponse<T> {
   success: boolean

@@ -15,16 +15,53 @@ const openDB = (): Promise<IDBDatabase> => {
         })
         store.createIndex('created_at', 'created_at', { unique: false })
         store.createIndex('name', 'name', { unique: false })
-        store.createIndex('other_description', 'other_description', { unique: false })
-        store.createIndex('profile_description', 'profile_description', { unique: false })
+        store.createIndex('other_description', 'other_description', {
+          unique: false,
+        })
+        store.createIndex('profile_description', 'profile_description', {
+          unique: false,
+        })
         store.createIndex('original_file', 'original_file', { unique: false })
         store.createIndex('thumb_file', 'thumb_file', { unique: false })
-        store.createIndex('extraction_prompt', 'extraction_prompt', { unique: false })
-        store.createIndex('format_extraction_prompt', 'format_extraction_prompt', { unique: false })
+        store.createIndex('extraction_prompt', 'extraction_prompt', {
+          unique: false,
+        })
+        store.createIndex(
+          'format_extraction_prompt',
+          'format_extraction_prompt',
+          { unique: false }
+        )
         store.createIndex('chat_prompt', 'chat_prompt', { unique: false })
         store.createIndex('status', 'status', { unique: false })
         store.createIndex('dalle_prompt', 'dalle_prompt', { unique: false })
         store.createIndex('img_gen_model', 'img_gen_model', { unique: false })
+      }
+      if (!db.objectStoreNames.contains('Group')) {
+        const store = db.createObjectStore('Group', {
+          keyPath: 'id',
+          autoIncrement: true,
+        })
+        store.createIndex('name', 'name', { unique: false })
+        store.createIndex('created_at', 'created_at', { unique: false })
+        store.createIndex('updated_at', 'updated_at', { unique: false })
+      }
+      if (!db.objectStoreNames.contains('Chatlog ')) {
+        const store = db.createObjectStore('Chatlog', {
+          keyPath: 'id',
+          autoIncrement: true,
+        })
+        store.createIndex('name', 'name', { unique: false })
+        store.createIndex('created_at', 'created_at', { unique: false })
+        store.createIndex('updated_at', 'updated_at', { unique: false })
+        store.createIndex('conversation_id', 'conversation_id', {
+          unique: false,
+        })
+        store.createIndex('persona_id', 'persona_id', { unique: false })
+        store.createIndex('content', 'content', { unique: false })
+        store.createIndex('prompt', 'prompt', { unique: false })
+        store.createIndex('role', 'role', { unique: false })
+        store.createIndex('model', 'model', { unique: false })
+        store.createIndex('token_count', 'token_count', { unique: false })
       }
     }
 
@@ -33,11 +70,18 @@ const openDB = (): Promise<IDBDatabase> => {
   })
 }
 
-const addDataWithFK = async (storeName: string, data: any, foreignKey?: { store: string; key: string }): Promise<number> => {
+const addDataWithFK = async (
+  storeName: string,
+  data: any,
+  foreignKey?: { store: string; key: string }
+): Promise<number> => {
   const db = await openDB()
 
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([storeName, foreignKey?.store || ''].filter(Boolean), 'readwrite')
+    const tx = db.transaction(
+      [storeName, foreignKey?.store || ''].filter(Boolean),
+      'readwrite'
+    )
 
     if (foreignKey) {
       const fkStore = tx.objectStore(foreignKey.store)
@@ -45,7 +89,9 @@ const addDataWithFK = async (storeName: string, data: any, foreignKey?: { store:
 
       fkRequest.onsuccess = () => {
         if (!fkRequest.result) {
-          reject(`Foreign key constraint failed: ${foreignKey.store}.${foreignKey.key} does not exist.`)
+          reject(
+            `Foreign key constraint failed: ${foreignKey.store}.${foreignKey.key} does not exist.`
+          )
           return
         }
         const store = tx.objectStore(storeName)
