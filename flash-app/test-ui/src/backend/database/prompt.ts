@@ -2,14 +2,14 @@ import { addDataWithFK, openDB } from "./base.ts";
 import type {
   PromptTemplate,
   CreatePromptTemplateDto,
-  UpdatePromptTemplateDto
+  UpdatePromptTemplateDto,
 } from "../types/types.ts";
 
 export const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
   try {
     const promptData = {
       ...data,
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     };
 
     const promptId = await addDataWithFK("PromptTemplate", promptData);
@@ -37,7 +37,7 @@ export const getLastPromptTemplate =
             resolve({
               ...lastTemplate,
               updated_date:
-                lastTemplate.updated_date || lastTemplate.created_date
+                lastTemplate.updated_date || lastTemplate.created_date,
             });
           } else {
             resolve(null);
@@ -75,7 +75,7 @@ export const updatePromptTemplate = async (
         const updatedData = {
           ...existingData,
           ...data,
-          created_date: existingData.created_date
+          created_date: existingData.created_date,
         };
 
         const updateRequest = store.put(updatedData);
@@ -142,9 +142,9 @@ export const test_data = {
 未来, 歴史, 時間, 五感, 時空, 過去, 感情, 感動, 自然, 季節, 健康, アート, 感覚, 体験, 国境, 世界, 時代, 環境, 革新, 革命, 次元, エコ`,
 
   image_prompt:
-    "」というビジュアルを作成してください。自然光で撮影された対象物を配置してください。対象物は限られたカラーパレットを基調とした、シンプルで無駄のないデザインです。構図はシンプルでミニマルにし、対象物の特徴を引き出すようにしてください。",
+    "というビジュアルを作成してください。自然光で撮影された対象物を配置してください。対象物は限られたカラーパレットを基調とした、シンプルで無駄のないデザインです。構図はシンプルでミニマルにし、対象物の特徴を引き出すようにしてください。",
 
   idea_model: "gpt-4-turbo-preview",
   image_model: "dall-e-3",
-  language: "Japanese"
+  language: "English",
 };

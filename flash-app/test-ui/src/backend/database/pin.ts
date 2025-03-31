@@ -4,19 +4,19 @@ import type {
   UpdatePinDto,
   Banner,
   CreatePinDto,
-  UnPinDto
+  UnPinDto,
 } from "../types/types.ts";
 
 export const addPin = async (bannerId: CreatePinDto) => {
   try {
     const pinData = {
       banner_id: bannerId,
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     };
 
     const pinId = await addDataWithFK("Pin", pinData, {
       store: "Banner",
-      key: "banner_id"
+      key: "banner_id",
     });
 
     console.log("Pin added with ID:", pinId);
@@ -67,7 +67,7 @@ export const updatePin = async (
         const updatedData = {
           ...existingData,
           ...data,
-          created_date: existingData.created_date
+          created_date: existingData.created_date,
         };
 
         const updateRequest = store.put(updatedData);
@@ -234,7 +234,7 @@ export const listPins = async (): Promise<Banner[]> => {
             const banner = request.result;
             if (banner) {
               banner.image_file = new Blob([banner.image_file], {
-                type: "image/png"
+                type: "image/png",
               });
               resolve({ ...banner, pin_id: pin.id });
             } else {

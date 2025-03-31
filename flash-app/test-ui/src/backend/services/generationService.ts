@@ -1,36 +1,39 @@
-import { getImage } from "../utils/imageApi.ts";
-import { getChatAnswer } from "../utils/chatApi.ts";
+import {
+  getChatAnswer as getOpenaiChatAnswer,
+  generateImage as generateOpenaiImage,
+} from "../utils/openaiApi.ts";
 import {
   generateImage as generateGeminiImage,
-  generateContent
+  getChatAnswer as getGeminiChatAnswer,
 } from "../utils/geminiApi.ts";
+import { generateImage as generateFireFlyImage } from "../utils/fireFlyApi.ts";
 import {
   insertGeneration,
   getGenerationById,
-  updateGeneration
+  updateGeneration,
 } from "../database/generation.ts";
 import {
   getBannerById,
   insertBanner,
-  updateBanner
+  updateBanner,
 } from "../database/banner.ts";
 import type {
   CreateGenerationDto,
   GenerationOptions,
-  GenerateImageBanner
+  GenerateImageBanner,
 } from "../types/types.ts";
 import { getLastPromptTemplate } from "../database/prompt.ts";
 
 const default_params = await getLastPromptTemplate();
 
-const image_model = `${default_params?.image_model}`;
-const chat_model = `${default_params?.idea_model}`;
+const image_model = default_params?.image_model || "gpt-4-turbo-preview";
+const chat_model = default_params?.idea_model || "dall-e-3";
+
 console.log("default models:", image_model, chat_model);
 
-// const isGeminiModel = (model: string) => model.toLowerCase().includes("gemini");
-// const isImagenModel = (model: string) => model.toLowerCase().includes("imagen");
 const isGeminiModel = true;
 const isImagenModel = false;
+
 const getIdeaPrompt = (theme: string, keywords: string[]) => {
   const [keyword1, keyword2, keyword3] = keywords;
   const promptTemplate = default_params?.idea_prompt || "";
@@ -38,7 +41,7 @@ const getIdeaPrompt = (theme: string, keywords: string[]) => {
   console.log("Prompt generation inputs:", {
     theme,
     keywords: [keyword1, keyword2, keyword3],
-    templateAvailable: !!default_params?.idea_prompt
+    templateAvailable: !!default_params?.idea_prompt,
   });
 
   const finalPrompt = promptTemplate
@@ -47,7 +50,7 @@ const getIdeaPrompt = (theme: string, keywords: string[]) => {
     .replace(/\${keyword2}/g, keyword2 || "")
     .replace(/\${keyword3}/g, keyword3 || "");
 
-  console.log("Generated prompt:", finalPrompt);
+  console.log("Final prompt:", finalPrompt);
   return finalPrompt;
 };
 
@@ -60,11 +63,10 @@ export const addLanguageOption = async (
   idea_prompt: string,
   image_prompt_template: string
 ) => {
-  console.log(default_params?.idea_prompt);
   const ideasToTranslate = ideas.map((idea) => ({
     name: idea.name,
     description: idea.description,
-    imagePrompt: idea.imagePrompt
+    imagePrompt: idea.imagePrompt,
   }));
 
   const prompt = `Translate the following content to "${
@@ -108,21 +110,44 @@ ${JSON.stringify(ideasToTranslate, null, 2)}
 Templates:
 - idea_prompt: ${idea_prompt}
 - image_prompt_template: ${image_prompt_template}`;
+  let chatResponse: any;
 
-  const chatResponse = await getChatAnswer(prompt, chat_model);
+  if (isGeminiModel) {
+    console.log("Gemini translating...");
+    chatResponse = await getGeminiChatAnswer(prompt);
+    try {
+      const parsedResponse =
+        typeof chatResponse === "string"
+          ? JSON.parse(chatResponse)
+          : chatResponse;
+      return {
+        translatedIdeas: parsedResponse.translatedIdeas,
+        translatedTemplates: parsedResponse.translatedTemplates,
+      };
+    } catch (error) {
+      console.error(
+        "Failed to parse JSON response from Gemini:",
+        chatResponse,
+        error
+      );
+      return null;
+    }
+  } else {
+    console.log("Openai translating...");
+    chatResponse = await getOpenaiChatAnswer(prompt, chat_model);
 
-  try {
-    const parsedResponse = JSON.parse(chatResponse);
-    return {
-      translatedIdeas: parsedResponse.translatedIdeas,
-      translatedTemplates: parsedResponse.translatedTemplates
-    };
-  } catch (error) {
-    console.error("Failed to parse JSON response:", chatResponse, error);
-    return null;
+    try {
+      const parsedResponse = JSON.parse(chatResponse);
+      return {
+        translatedIdeas: parsedResponse.translatedIdeas,
+        translatedTemplates: parsedResponse.translatedTemplates,
+      };
+    } catch (error) {
+      console.error("Failed to parse JSON response:", chatResponse, error);
+      return null;
+    }
   }
 };
-
 export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
   try {
     if (!theme || typeof theme !== "string" || theme.trim() === "") {
@@ -138,17 +163,15 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
     }
 
     const idea_prompt = getIdeaPrompt(theme, keywords);
-    console.log("idea prompt:", idea_prompt);
 
     const image_prompt_template = getImagePromptTemplate();
-    console.log("image prompt : ", image_prompt_template);
 
     const generationData: CreateGenerationDto = {
       theme,
       keywords,
       idea_prompt: idea_prompt,
       error_message: "",
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     };
 
     const genId = await insertGeneration(generationData);
@@ -157,10 +180,16 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
     let ideas;
 
     if (isGeminiModel) {
-      const response = await generateContent(idea_prompt);
-      ideas = response;
+      console.log("Gemini chatting...");
+      const response = await getGeminiChatAnswer(idea_prompt);
+      if (!response || !response.ideas || !Array.isArray(response.ideas)) {
+        console.error("Invalid Gemini response format:", response);
+        throw new Error("Invalid response format: missing ideas array");
+      }
+      ideas = response.ideas;
     } else {
-      const chatResponse = await getChatAnswer(idea_prompt, chat_model);
+      console.log("Openai chatting...");
+      const chatResponse = await getOpenaiChatAnswer(idea_prompt, chat_model);
       const parsedResponse = JSON.parse(chatResponse);
       ideas = parsedResponse.ideas;
     }
@@ -192,7 +221,7 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
             created_date: new Date().toLocaleString(),
-            updated_date: new Date().toLocaleString()
+            updated_date: new Date().toLocaleString(),
           };
 
           const bannerId = await insertBanner(bannerData);
@@ -206,7 +235,7 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
 
     return {
       generationId: genId,
-      banners: banners.filter(Boolean)
+      banners: banners.filter(Boolean),
     };
   } catch (error) {
     console.error("Generation failed:", error);
@@ -227,7 +256,7 @@ export const generateSameIdeas = async (generationId: number) => {
       keywords: generation.keywords,
       idea_prompt: generation.idea_prompt,
       error_message: "",
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     };
     console.log("generation data", generation);
     const updated_generation = await updateGeneration(
@@ -240,7 +269,7 @@ export const generateSameIdeas = async (generationId: number) => {
         "Generation idea prompt not found!!! you cant generate same ideas without prompt"
       );
     }
-    const chatResponse = await getChatAnswer(
+    const chatResponse = await getOpenaiChatAnswer(
       generation.idea_prompt,
       chat_model
     );
@@ -263,7 +292,7 @@ export const generateSameIdeas = async (generationId: number) => {
             score: idea.score?.toString() || "No score provided",
 
             created_date: new Date().toLocaleString(),
-            updated_date: new Date().toLocaleString()
+            updated_date: new Date().toLocaleString(),
           };
 
           const bannerId = await insertBanner(bannerData);
@@ -277,7 +306,7 @@ export const generateSameIdeas = async (generationId: number) => {
 
     return {
       generationId: generationId,
-      banners: banners.filter(Boolean)
+      banners: banners.filter(Boolean),
     };
   } catch (error) {
     console.error("Generate same banners failed:", error);
@@ -295,14 +324,17 @@ export const generateImage = async (banner_id: GenerateImageBanner) => {
   let imageBlob;
 
   if (isImagenModel) {
+    console.log("Gemini image generating...");
     imageBlob = await generateGeminiImage(image_prompt);
   } else {
-    imageBlob = await getImage(image_prompt, image_model);
+    console.log("FireFly image generating...");
+    imageBlob = await generateFireFlyImage(image_prompt);
+    // imageBlob = await generateOpenaiImage(image_prompt, image_model);
   }
 
   const update_banner_data = {
     image_file: imageBlob,
-    updated_date: new Date().toLocaleString()
+    updated_date: new Date().toLocaleString(),
   };
   const updated_data = await updateBanner(banner_id, update_banner_data);
   console.log("updated banner data:", updated_data);
