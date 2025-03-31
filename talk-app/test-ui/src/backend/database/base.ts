@@ -7,6 +7,8 @@ const openDB = (): Promise<IDBDatabase> => {
 
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result
+
+      //PERSONA TABLE
       if (!db.objectStoreNames.contains('Persona')) {
         const store = db.createObjectStore('Persona', {
           keyPath: 'id',
@@ -36,6 +38,8 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('img_gen_model', 'img_gen_model', { unique: false })
         store.createIndex('group_id', 'group_id', { unique: false })
       }
+
+      //GROUP TABLE
       if (!db.objectStoreNames.contains('Group')) {
         const store = db.createObjectStore('Group', {
           keyPath: 'id',
@@ -45,6 +49,8 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('created_at', 'created_at', { unique: false })
         store.createIndex('updated_at', 'updated_at', { unique: false })
       }
+
+      // CHATLOG TABLE
       if (!db.objectStoreNames.contains('Chatlog ')) {
         const store = db.createObjectStore('Chatlog', {
           keyPath: 'id',
@@ -62,12 +68,15 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('model', 'model', { unique: false })
         store.createIndex('token_count', 'token_count', { unique: false })
       }
+
+      //SEARCH HISTORY
       if (!db.objectStoreNames.contains('SearchHistory')) {
         const store = db.createObjectStore('SearchHistory', {
           keyPath: 'id',
           autoIncrement: true,
         })
         store.createIndex('search_query', 'search_query', { unique: false })
+        store.createIndex('group_id', 'group_id', { unique: false })
       }
     }
 

@@ -63,12 +63,12 @@ export interface Group extends BaseEntity {
 }
 export interface Chatlog extends BaseEntity {
   conversation_id: string
-  persona_id: number
+  persona_id: string
   content: string
   prompt: string
   role: string
   model: string
-  token_count?: string
+  token_count: string
 }
 
 export interface SearchHistory extends BaseEntity {
