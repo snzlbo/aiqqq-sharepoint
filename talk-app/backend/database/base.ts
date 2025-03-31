@@ -34,6 +34,7 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('status', 'status', { unique: false })
         store.createIndex('dalle_prompt', 'dalle_prompt', { unique: false })
         store.createIndex('img_gen_model', 'img_gen_model', { unique: false })
+        store.createIndex('group_id', 'group_id', { unique: false })
       }
       if (!db.objectStoreNames.contains('Group')) {
         const store = db.createObjectStore('Group', {

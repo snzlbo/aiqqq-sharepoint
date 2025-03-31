@@ -1,3 +1,4 @@
+import { generateBannerFromKeywords } from './../../../flash-app/backend/database/logic';
 // Base type
 interface BaseEntity {
   id: number
@@ -39,6 +40,7 @@ export interface CreatePersonaDto extends BaseEntity {
 }
 
 export interface UpdatePersonaDto extends BaseEntity {
+  group_id: string
   name?: string
   profile_description?: string
   other_description?: string

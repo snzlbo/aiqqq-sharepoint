@@ -8,21 +8,25 @@ import {
 } from '../static/prompt.ts'
 
 export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
-  await addDataWithFK('Persona', {
-    created_date: new Date().toISOString(),
-    name: data.name,
-    profile_description: data.profile_description || '',
-    other_description: data.other_description || '',
-    original_file: data.original_file,
-    thumb_file: data.thumb_file,
-    status: data.status || 1,
-    extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
-    format_extraction_prompt:
-      data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
-    chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
-    dalle_prompt: data.dalle_prompt || DALLE_PROMPT,
-    img_gen_model: data.img_gen_model || 'dall-e-3',
-  })
+  await addDataWithFK(
+    'Persona',
+    {
+      created_date: new Date().toISOString(),
+      name: data.name,
+      profile_description: data.profile_description || '',
+      other_description: data.other_description || '',
+      original_file: data.original_file,
+      thumb_file: data.thumb_file,
+      status: data.status || 1,
+      extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
+      format_extraction_prompt:
+        data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
+      chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
+      dalle_prompt: data.dalle_prompt || DALLE_PROMPT,
+      img_gen_model: data.img_gen_model || 'dall-e-3',
+    },
+    { store: 'Group', key: 'group_id' }
+  )
 
 export const getPersonaById = async (id: number): Promise<Persona | null> => {
   const db = await openDB()
