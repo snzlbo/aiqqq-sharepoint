@@ -7,7 +7,6 @@ const openDB = (): Promise<IDBDatabase> => {
 
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result
-      // Persona Table
       if (!db.objectStoreNames.contains('Persona')) {
         const store = db.createObjectStore('Persona', {
           keyPath: 'id',
@@ -62,6 +61,13 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('role', 'role', { unique: false })
         store.createIndex('model', 'model', { unique: false })
         store.createIndex('token_count', 'token_count', { unique: false })
+      }
+      if (!db.objectStoreNames.contains('SearchHistory')) {
+        const store = db.createObjectStore('SearchHistory', {
+          keyPath: 'id',
+          autoIncrement: true,
+        })
+        store.createIndex('search_query', 'search_query', { unique: false })
       }
     }
 
