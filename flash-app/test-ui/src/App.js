@@ -9,14 +9,25 @@ import {
   addPin,
   unPin,
   deleteAllPinnedBanners,
+  deleteAllNotPinnedBanners,
   listPins
 } from "./backend/database/pin.ts";
 import {
-  generateBanners,
-  generateSameBanners,
-  generateImageBanner
+  listSearchHistory,
+  insertSearchHistory
+} from "./backend/database/searchHistory.ts";
+import {
+  generateIdeas,
+  generateSameIdeas,
+  generateImage,
+  addLanguageOption
 } from "./backend/services/generationService.ts";
 import { filterGenerations } from "./backend/services/filter.ts";
+import {
+  addPromptTemplate,
+  getLastPromptTemplate,
+  test_data
+} from "./backend/database/prompt.ts";
 
 const BannerImage = ({ banner, onDownload, onGenerate }) => {
   const imageUrl = useMemo(() => {
@@ -115,10 +126,32 @@ function App() {
   const [pinnedBanners, setPinnedBanners] = useState([]);
   const [generations, setGenerations] = useState([]);
   const [theme, setTheme] = useState("");
+  const [searchHistories, setSearchHistories] = useState([]);
+  const [showSearchHistory, setShowSearchHistory] = useState(false);
 
   useEffect(() => {
     loadGenerations();
+    loadSearchHistories();
   }, []);
+
+  const loadSearchHistories = async () => {
+    try {
+      const histories = await listSearchHistory();
+      setSearchHistories(histories);
+    } catch (error) {
+      console.error("Failed to load search histories:", error);
+    }
+  };
+
+  const handleThemeChange = async (value) => {
+    setTheme(value);
+    setShowSearchHistory(value.length > 0);
+  };
+
+  const handleThemeSelect = async (selectedTheme) => {
+    setTheme(selectedTheme);
+    setShowSearchHistory(false);
+  };
 
   const loadGenerations = async () => {
     try {
@@ -150,15 +183,18 @@ function App() {
     try {
       const validKeywords = keywords.filter((k) => k.trim() !== "");
 
-      if (validKeywords.length < 3) {
-        throw new Error("Please enter at least 3 keywords");
+      if (validKeywords.length > 3) {
+        throw new Error("Maximum number of keywords is 3.");
       }
 
       if (!theme.trim()) {
         throw new Error("Theme is required");
       }
 
-      const result = await generateBanners({
+      await insertSearchHistory({ search_query: theme });
+      await loadSearchHistories();
+
+      const result = await generateIdeas({
         theme,
         keywords: validKeywords
       });
@@ -167,7 +203,6 @@ function App() {
       setGeneratedBanners(result.banners);
       setStatus("Generation completed successfully!");
 
-      // Refresh generations list
       await loadGenerations();
     } catch (error) {
       console.error("Generation failed:", error);
@@ -240,7 +275,7 @@ function App() {
       setError("");
       setStatus("Generating new banners with same conditions...");
 
-      await generateSameBanners(generationId);
+      await generateSameIdeas(generationId);
 
       // Update the generations list with the new generation
       await loadGenerations();
@@ -259,7 +294,7 @@ function App() {
       setError("");
       setStatus("Generating image banner...");
 
-      await generateImageBanner(bannerId);
+      await generateImage(bannerId);
 
       await loadGenerations();
 
@@ -313,6 +348,28 @@ function App() {
       setIsLoading(false);
     }
   };
+  const handlelast = async () => {
+    const lastdata = await getLastPromptTemplate();
+    console.log("last data :　", lastdata);
+  };
+
+  const handleDeleteAllNotPinnedBanners = async () => {
+    try {
+      setIsLoading(true);
+      setError("");
+      setStatus("Deleting all unpinned banners...");
+
+      await deleteAllNotPinnedBanners();
+      await loadGenerations(); // Refresh the list
+
+      setStatus("All unpinned banners have been deleted successfully!");
+    } catch (error) {
+      console.error("Error in handle delete all unpinned banners:", error);
+      setError("Failed to delete unpinned banners: " + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="App">
@@ -323,12 +380,17 @@ function App() {
           <div
             style={{ display: "flex", flexDirection: "column", gap: "15px" }}
           >
-            <div>
+            <div style={{ position: "relative" }}>
               <label style={{ fontWeight: "bold" }}>Theme:</label>
               <input
                 type="text"
                 value={theme}
-                onChange={(e) => setTheme(e.target.value)}
+                onChange={(e) => handleThemeChange(e.target.value)}
+                onFocus={() => setShowSearchHistory(theme.length > 0)}
+                onBlur={() => {
+                  // Delay hiding the dropdown to allow for clicks
+                  setTimeout(() => setShowSearchHistory(false), 200);
+                }}
                 disabled={isLoading}
                 style={{
                   padding: "8px",
@@ -339,6 +401,40 @@ function App() {
                 }}
                 placeholder="Enter theme"
               />
+              {showSearchHistory && searchHistories.length > 0 && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "100%",
+                    left: 0,
+                    right: 0,
+                    maxHeight: "200px",
+                    overflowY: "auto",
+                    backgroundColor: "white",
+                    border: "1px solid #ccc",
+                    borderRadius: "4px",
+                    zIndex: 1000,
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+                  }}
+                >
+                  {searchHistories.map((history) => (
+                    <div
+                      key={history.id}
+                      onClick={() => handleThemeSelect(history.search_query)}
+                      style={{
+                        padding: "8px 12px",
+                        cursor: "pointer",
+                        borderBottom: "1px solid #eee",
+                        "&:hover": {
+                          backgroundColor: "#f5f5f5"
+                        }
+                      }}
+                    >
+                      {history.search_query}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
@@ -458,6 +554,19 @@ function App() {
                 }}
               >
                 Delete All Pinned Banners
+              </button>
+              <button
+                onClick={() => handleDeleteAllNotPinnedBanners()}
+                style={{
+                  padding: "8px 16px",
+                  backgroundColor: "#dc3545",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "4px",
+                  cursor: "pointer"
+                }}
+              >
+                Delete All Except Pinned
               </button>
               <button
                 onClick={() => handleDeleteAllBanners()}
@@ -661,6 +770,41 @@ function App() {
       >
         {" "}
         test generation list function with sorting
+      </button>
+      <button
+        style={{
+          padding: "12px",
+          margin: "20px",
+          fontSize: "16px",
+          backgroundColor: isLoading ? "#ccc" : "#28a745",
+          color: "white",
+          border: "none",
+          borderRadius: "4px",
+          cursor: isLoading ? "not-allowed" : "pointer"
+        }}
+        onClick={() => {
+          addPromptTemplate(test_data);
+          handlelast();
+        }}
+      >
+        add prompt templates
+      </button>
+      <button
+        style={{
+          padding: "12px",
+          margin: "20px",
+          fontSize: "16px",
+          backgroundColor: isLoading ? "#ccc" : "#dc3545",
+          color: "white",
+          border: "none",
+          borderRadius: "4px",
+          cursor: isLoading ? "not-allowed" : "pointer"
+        }}
+        onClick={() => {
+          addLanguageOption();
+        }}
+      >
+        translate prompt templates
       </button>
     </div>
   );

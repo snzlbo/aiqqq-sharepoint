@@ -2,7 +2,7 @@ import { openDB } from "./base.ts";
 import type {
   Generation,
   CreateGenerationDto,
-  UpdateGenerationDto
+  UpdateGenerationDto,
 } from "../types/types.ts";
 import { getBannersByGenerationId } from "./banner.ts";
 
@@ -16,7 +16,7 @@ export const insertGeneration = async (
   return new Promise((resolve, reject) => {
     const request = store.add({
       ...data,
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString(),
     });
 
     request.onsuccess = () => resolve(request.result as number);
@@ -47,7 +47,7 @@ export const listGenerations = async () => {
       request.onerror = () => reject(request.error);
     });
 
-    const generationsWithSortedBanners = await Promise.all(
+    const generationsWithBanners = await Promise.all(
       generations.map(async (generation) => {
         let banners = await getBannersByGenerationId(generation.id);
 
@@ -59,15 +59,16 @@ export const listGenerations = async () => {
 
         return {
           ...generation,
-          banners
+          banners,
         };
       })
     );
 
-    const sortedGenerations = generationsWithSortedBanners.sort((a, b) => {
-      if (!a.banners.length) return 1;
-      if (!b.banners.length) return -1;
+    const generationsWithNonEmptyBanners = generationsWithBanners.filter(
+      (generation) => generation.banners.length > 0
+    );
 
+    const sortedGenerations = generationsWithNonEmptyBanners.sort((a, b) => {
       const latestUpdateA = Math.max(
         ...a.banners.map((banner) => new Date(banner.updated_date).getTime())
       );

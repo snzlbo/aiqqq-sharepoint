@@ -1,4 +1,3 @@
-import { generateImageBanner } from "../services/generationService";
 // Base type
 interface BaseEntity {
   id: number;
@@ -75,21 +74,22 @@ export interface UnPinDto {
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  idea_prompt: string;
-  image_prompt: string;
-  idea_model: string;
-  image_model: string;
+  idea_prompt?: string;
+  image_prompt?: string;
+  idea_model?: string;
+  image_model?: string;
   updated_date?: string;
+  language: "English" | "Japanese";
 }
 
 export interface CreatePromptTemplateDto {
-  idea_prompt: string;
-  image_prompt: string;
-  idea_model: string;
-  image_model: string;
+  idea_prompt?: string;
+  image_prompt?: string;
+  idea_model?: string;
+  image_model?: string;
 }
 
-export interface UpdatePromptTemplateDto {
+export interface UpdatePromptTemplateDto extends PromptTemplate {
   idea_prompt?: string;
   image_prompt?: string;
   idea_model?: string;
@@ -100,6 +100,9 @@ export interface UpdatePromptTemplateDto {
 export interface SearchHistory extends BaseEntity {
   search_query: string;
   updated_date: string;
+}
+export interface CreateSearchHistoryDto {
+  search_query: string;
 }
 // Generation service types
 export interface GenerationOptions {

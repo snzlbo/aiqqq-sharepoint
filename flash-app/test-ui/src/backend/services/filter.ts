@@ -6,7 +6,6 @@ import { getBannersByGenerationId } from "../database/banner.ts";
 export const filterGenerations = async (filterType: string) => {
   try {
     const generations = (await listGenerations()) as Generation[];
-    console.log("Fetched generations:", generations.length, generations);
 
     let pinnedBannerIds = new Set<number>();
     if (filterType === "pinned") {
@@ -42,7 +41,7 @@ export const filterGenerations = async (filterType: string) => {
 
         return {
           ...generation,
-          banners: filteredBanners
+          banners: filteredBanners,
         };
       })
     );
@@ -78,12 +77,6 @@ export const filterGenerations = async (filterType: string) => {
         filteredGenerations = sortedGenerations;
         break;
     }
-
-    console.log(
-      `Filtered (${filterType}):`,
-      filteredGenerations.length,
-      filteredGenerations
-    );
 
     return filteredGenerations;
   } catch (error) {
