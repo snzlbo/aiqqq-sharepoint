@@ -32,7 +32,7 @@ const openDB = (): Promise<IDBDatabase> => {
         )
         store.createIndex('chat_prompt', 'chat_prompt', { unique: false })
         store.createIndex('status', 'status', { unique: false })
-        store.createIndex('dalle_prompt', 'dalle_prompt', { unique: false })
+        store.createIndex('img_gen_prompt', 'img_gen_prompt', { unique: false })
         store.createIndex('img_gen_model', 'img_gen_model', { unique: false })
         store.createIndex('group_id', 'group_id', { unique: false })
       }
@@ -41,7 +41,7 @@ const openDB = (): Promise<IDBDatabase> => {
           keyPath: 'id',
           autoIncrement: true,
         })
-        store.createIndex('name', 'name', { unique: false })
+        store.createIndex('name', 'name', { unique: true })
         store.createIndex('created_at', 'created_at', { unique: false })
         store.createIndex('updated_at', 'updated_at', { unique: false })
       }
@@ -50,7 +50,6 @@ const openDB = (): Promise<IDBDatabase> => {
           keyPath: 'id',
           autoIncrement: true,
         })
-        store.createIndex('name', 'name', { unique: false })
         store.createIndex('created_at', 'created_at', { unique: false })
         store.createIndex('updated_at', 'updated_at', { unique: false })
         store.createIndex('conversation_id', 'conversation_id', {
@@ -91,7 +90,9 @@ const addDataWithFK = async (
     )
 
     if (foreignKey) {
+      console.log('🚀 ~ returnnewPromise ~ foreignKey:', foreignKey)
       const fkStore = tx.objectStore(foreignKey.store)
+      console.log('🚀 ~ returnnewPromise ~ fkStore:', data)
       const fkRequest = fkStore.get(data[foreignKey.key])
 
       fkRequest.onsuccess = () => {

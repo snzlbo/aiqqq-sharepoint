@@ -22,8 +22,9 @@ export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
       format_extraction_prompt:
         data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
       chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
-      dalle_prompt: data.dalle_prompt || DALLE_PROMPT,
+      img_gen_prompt: data.img_gen_prompt || DALLE_PROMPT,
       img_gen_model: data.img_gen_model || 'dall-e-3',
+      group_id: data.group_id || 'Unknown Group',
     },
     { store: 'Group', key: 'group_id' }
   )
@@ -47,7 +48,11 @@ export const updatePersona = async (
     const store = tx.objectStore('Persona')
     const getRequest = store.get(id)
     getRequest.onsuccess = () => {
-      const updated = { ...getRequest.result, ...data }
+      const updated = {
+        ...getRequest.result,
+        ...data,
+        updated_at: new Date().toISOString,
+      }
       const putRequest = store.put(updated)
       putRequest.onsuccess = () => resolve(true)
       putRequest.onerror = () => reject(putRequest.error)

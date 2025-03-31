@@ -1,8 +1,11 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import { createPersona, listPersonas } from '../backend/database/persona.ts'
 
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
+import { listGroups, createGroup } from '../backend/database/group.ts'
 
 function HomePage() {
   const inputRef = useRef(null)
@@ -15,7 +18,7 @@ function HomePage() {
   const [extractionPrompt, setExtractionPrompt] = useState(null)
   const [formatExtractionPrompt, setFormatExtractionPrompt] = useState(null)
   const [chatPrompt, setChatPrompt] = useState(null)
-  const [dallEPrompt, setDallEPrompt] = useState(null)
+  const [imageGenerationPrompt, setImageGenerationPrompt] = useState(null)
   const [imageGenModel, setImageGenModel] = useState(null)
 
   const [selectedImage, setSelectedImage] = useState(null)
@@ -25,8 +28,12 @@ function HomePage() {
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [personas, setPersonas] = useState([])
+  const [groups, setGroups] = useState([])
+  const [selectedGroupId, setSelectedGroupId] = useState(null)
 
   const handleCreate = async () => {
+    console.log(selectedGroupId)
+
     setIsLoading(true)
     await createPersona({
       name: name,
@@ -37,6 +44,7 @@ function HomePage() {
       thumb_file: thumbFile,
       original_file: originalFile,
       chat_prompt: chatPrompt,
+      group_id: Number(selectedGroupId) ?? null,
     })
     setIsLoading(false)
     const res = await listPersonas()
@@ -91,11 +99,29 @@ function HomePage() {
     return new Blob([byteArray], { type: 'image/png' })
   }
 
+  const handleCreateGroup = async () => {
+    const newGroupName = prompt('Enter new group name:')
+    if (newGroupName) {
+      await createGroup(newGroupName)
+        .then(async (newGroup) => {
+          await listGroups()
+          setGroups([...groups, newGroup])
+          setSelectedGroupId(newGroup.id)
+        })
+        .catch((err) => {
+          console.error(err)
+        })
+    }
+  }
+
   useEffect(() => {
     const fetchData = async () => {
       const res = await listPersonas()
+      const groupsData = await listGroups()
+      console.log('🚀 ~ fetchData ~ groups:', groupsData)
       console.log('🚀 ~ fetchData ~ res:', res)
       setPersonas(res)
+      setGroups(groupsData)
     }
     fetchData()
   }, [])
@@ -184,10 +210,58 @@ function HomePage() {
             placeholder="Enter name"
           />
         </div>
-        <label style={{ fontWeight: 'bold' }}>File:</label>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <label style={{ fontWeight: 'bold' }}>Group:</label>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <select
+              value={selectedGroupId || ''}
+              onChange={(e) => setSelectedGroupId(e.target.value)}
+              disabled={isLoading}
+              style={{
+                padding: '8px',
+                fontSize: '16px',
+                borderRadius: '4px',
+                border: '1px solid #ccc',
+                flexGrow: 1,
+              }}
+            >
+              <option value="">Select a group</option>
+              {groups.length > 0 ? (
+                groups.map((group) => (
+                  <option
+                    key={group.id || `group-${group.name}`}
+                    value={group.id}
+                  >
+                    {group.name}
+                  </option>
+                ))
+              ) : (
+                <option key="no-groups" value="" disabled>
+                  No groups available
+                </option>
+              )}
+            </select>
+            <button
+              type="button"
+              onClick={handleCreateGroup}
+              style={{
+                padding: '8px 12px',
+                fontSize: '16px',
+                backgroundColor: '#28a745',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              New Group
+            </button>
+          </div>
+        </div>
+        <label style={{ fontWeight: 'bold' }}>Image:</label>
         <input
           type="file"
-          accept=".pptx, .pdf"
+          accept=".jpeg, .jpg, .png"
           onChange={(event) => {
             handleFiles(event, 'file')
           }}

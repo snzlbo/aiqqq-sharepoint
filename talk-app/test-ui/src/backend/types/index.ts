@@ -7,6 +7,7 @@ interface BaseEntity {
 
 // Persona Types
 export interface Persona extends BaseEntity {
+  group_id?: number | null
   name: string
   profile_description: string
   other_description: string
@@ -18,11 +19,12 @@ export interface Persona extends BaseEntity {
   extraction_prompt: string
   format_extraction_prompt: string
   chat_prompt: string
-  dalle_prompt: string
+  img_gen_prompt: string
   img_gen_model: string
 }
 
 export interface CreatePersonaDto extends BaseEntity {
+  group_id?: number | null
   name: string
   profile_description?: string
   other_description: string
@@ -34,11 +36,12 @@ export interface CreatePersonaDto extends BaseEntity {
   extraction_prompt?: string
   format_extraction_prompt?: string
   chat_prompt?: string
-  dalle_prompt?: string
+  img_gen_prompt?: string
   img_gen_model?: string
 }
 
 export interface UpdatePersonaDto extends BaseEntity {
+  group_id?: number | null
   name?: string
   profile_description?: string
   other_description?: string
@@ -50,8 +53,26 @@ export interface UpdatePersonaDto extends BaseEntity {
   extraction_prompt?: string
   format_extraction_prompt?: string
   chat_prompt?: string
-  dalle_prompt?: string
+  img_gen_prompt?: string
   img_gen_model?: string
+}
+
+// Persona Types
+export interface Group extends BaseEntity {
+  name: string
+}
+export interface Chatlog extends BaseEntity {
+  conversation_id: string
+  persona_id: number
+  content: string
+  prompt: string
+  role: string
+  model: string
+  token_count?: string
+}
+
+export interface SearchHistory extends BaseEntity {
+  search_query: string
 }
 
 // API Response Types

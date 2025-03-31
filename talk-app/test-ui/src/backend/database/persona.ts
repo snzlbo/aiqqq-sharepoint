@@ -1,9 +1,5 @@
 import { openDB, addDataWithFK } from './base.ts'
-import type {
-  Persona,
-  CreatePersonaDto,
-  UpdatePersonaDto,
-} from '../types/index.ts'
+import type { Persona, CreatePersonaDto, UpdatePersonaDto } from '../types'
 import {
   DALLE_PROMPT,
   FORMAT_EXTRACTED_TEXT_PROMPT,
@@ -12,21 +8,26 @@ import {
 } from '../static/prompt.ts'
 
 export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
-  await addDataWithFK('Persona', {
-    created_date: new Date().toISOString(),
-    name: data.name,
-    profile_description: data.profile_description || '',
-    other_description: data.other_description || '',
-    original_file: data.original_file,
-    thumb_file: data.thumb_file,
-    status: data.status || 1,
-    extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
-    format_extraction_prompt:
-      data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
-    chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
-    dalle_prompt: data.dalle_prompt || DALLE_PROMPT,
-    img_gen_model: data.img_gen_model || 'dall-e-3',
-  })
+  await addDataWithFK(
+    'Persona',
+    {
+      created_date: new Date().toISOString(),
+      name: data.name,
+      profile_description: data.profile_description || '',
+      other_description: data.other_description || '',
+      original_file: data.original_file,
+      thumb_file: data.thumb_file,
+      status: data.status || 1,
+      extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
+      format_extraction_prompt:
+        data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
+      chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
+      img_gen_prompt: data.img_gen_prompt || DALLE_PROMPT,
+      img_gen_model: data.img_gen_model || 'dall-e-3',
+      group_id: data.group_id || 'Unknown Group',
+    },
+    { store: 'Group', key: 'group_id' }
+  )
 
 export const getPersonaById = async (id: number): Promise<Persona | null> => {
   const db = await openDB()
@@ -47,7 +48,11 @@ export const updatePersona = async (
     const store = tx.objectStore('Persona')
     const getRequest = store.get(id)
     getRequest.onsuccess = () => {
-      const updated = { ...getRequest.result, ...data }
+      const updated = {
+        ...getRequest.result,
+        ...data,
+        updated_at: new Date().toISOString,
+      }
       const putRequest = store.put(updated)
       putRequest.onsuccess = () => resolve(true)
       putRequest.onerror = () => reject(putRequest.error)
@@ -83,4 +88,36 @@ export const listPersonas = async (): Promise<Persona[]> => {
       reject(req.error)
     }
   })
+}
+
+export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
+  try {
+    const db = await openDB()
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('Persona', 'readwrite')
+      const store = transaction.objectStore('Persona')
+
+      transaction.oncomplete = () => {
+        resolve(true)
+      }
+
+      transaction.onerror = () => {
+        console.error('Bulk delete transaction error:', transaction.error)
+        reject(transaction.error)
+      }
+
+      ids.forEach((id) => {
+        const req = store.delete(id)
+
+        req.onerror = () => {
+          console.error(`Error deleting ID ${id}:`, req.error)
+          reject(req.error)
+        }
+      })
+    })
+  } catch (error) {
+    console.error('Error in bulkDeletePersonas:', error)
+    return Promise.reject(error)
+  }
 }

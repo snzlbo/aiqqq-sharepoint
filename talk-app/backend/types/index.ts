@@ -1,4 +1,3 @@
-import { generateBannerFromKeywords } from './../../../flash-app/backend/database/logic';
 // Base type
 interface BaseEntity {
   id: number
@@ -8,6 +7,7 @@ interface BaseEntity {
 
 // Persona Types
 export interface Persona extends BaseEntity {
+  group_id?: number | null
   name: string
   profile_description: string
   other_description: string
@@ -19,11 +19,12 @@ export interface Persona extends BaseEntity {
   extraction_prompt: string
   format_extraction_prompt: string
   chat_prompt: string
-  dalle_prompt: string
+  img_gen_prompt: string
   img_gen_model: string
 }
 
 export interface CreatePersonaDto extends BaseEntity {
+  group_id?: number | null
   name: string
   profile_description?: string
   other_description: string
@@ -35,12 +36,12 @@ export interface CreatePersonaDto extends BaseEntity {
   extraction_prompt?: string
   format_extraction_prompt?: string
   chat_prompt?: string
-  dalle_prompt?: string
+  img_gen_prompt?: string
   img_gen_model?: string
 }
 
 export interface UpdatePersonaDto extends BaseEntity {
-  group_id: string
+  group_id?: number | null
   name?: string
   profile_description?: string
   other_description?: string
@@ -52,7 +53,7 @@ export interface UpdatePersonaDto extends BaseEntity {
   extraction_prompt?: string
   format_extraction_prompt?: string
   chat_prompt?: string
-  dalle_prompt?: string
+  img_gen_prompt?: string
   img_gen_model?: string
 }
 
@@ -61,7 +62,6 @@ export interface Group extends BaseEntity {
   name: string
 }
 export interface Chatlog extends BaseEntity {
-  name: string
   conversation_id: string
   persona_id: string
   content: string
