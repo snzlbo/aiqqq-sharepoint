@@ -23,7 +23,7 @@ export interface Persona extends BaseEntity {
   img_gen_model: string
 }
 
-export interface CreatePersonaDto extends BaseEntity {
+export interface CreatePersonaDto {
   group_id?: number | null
   name: string
   profile_description?: string

@@ -1,3 +1,8 @@
+import {
+  PERSONA_CHAT_PROMPT,
+  FORMAT_EXTRACTED_TEXT_PROMPT,
+} from '../static/prompt.ts'
+
 const DB_NAME = 'TalkMock'
 const DB_VERSION = 1
 
@@ -69,7 +74,7 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('token_count', 'token_count', { unique: false })
       }
 
-      //SEARCH HISTORY
+      //SEARCH HISTORY TABLE
       if (!db.objectStoreNames.contains('SearchHistory')) {
         const store = db.createObjectStore('SearchHistory', {
           keyPath: 'id',
@@ -77,6 +82,32 @@ const openDB = (): Promise<IDBDatabase> => {
         })
         store.createIndex('search_query', 'search_query', { unique: false })
         store.createIndex('group_id', 'group_id', { unique: false })
+      }
+
+      //PROMPT TEMPLATE TABLE
+      if (!db.objectStoreNames.contains('PromptTemplate')) {
+        const store = db.createObjectStore('PromptTemplate', {
+          keyPath: 'id',
+          autoIncrement: true,
+        })
+        store.createIndex('chat_prompt', 'chat_prompt', { unique: false })
+        store.createIndex(
+          'format_extraction_prompt',
+          'format_extraction_prompt',
+          { unique: false }
+        )
+
+        // Add initial values to prompt templates
+        store.transaction.oncomplete = () => {
+          const promptTemplateStore = db
+            .transaction('PromptTemplate', 'readwrite')
+            .objectStore('PromptTemplate')
+
+          promptTemplateStore.add({
+            chat_prompt: PERSONA_CHAT_PROMPT,
+            format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
+          })
+        }
       }
     }
 

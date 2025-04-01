@@ -6,6 +6,10 @@ import { createPersona, listPersonas } from '../backend/database/persona.ts'
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
 import { listGroups, createGroup } from '../backend/database/group.ts'
+import {
+  base64ToBlob,
+  loadPersonasFromFile,
+} from '../backend/database/logic.ts'
 
 function HomePage() {
   const inputRef = useRef(null)
@@ -87,16 +91,6 @@ function HomePage() {
     if (inputRef.current) {
       inputRef.current.click()
     }
-  }
-
-  const base64ToBlob = (base64Image) => {
-    const byteChars = atob(base64Image.split(',')[1])
-    const byteArray = new Uint8Array(byteChars.length)
-
-    for (let i = 0; i < byteChars.length; i++) {
-      byteArray[i] = byteChars.charCodeAt(i)
-    }
-    return new Blob([byteArray], { type: 'image/png' })
   }
 
   const handleCreateGroup = async () => {
@@ -396,6 +390,44 @@ function HomePage() {
           </div>
         </div>
       )}
+      <input
+        type="file"
+        accept=".json"
+        style={{ display: 'none' }}
+        id="hiddenJsonInput"
+        onChange={async (event) => {
+          const file = event.target.files?.[0]
+          if (!file) return
+
+          try {
+            await loadPersonasFromFile(file)
+            const res = await listPersonas()
+            setPersonas(res)
+          } catch (error) {
+            console.error('Error importing personas:', error)
+          } finally {
+            event.target.value = ''
+          }
+        }}
+      />
+      <button
+        type="button"
+        onClick={() => document.getElementById('hiddenJsonInput').click()}
+        style={{
+          position: 'absolute',
+          right: '32px',
+          bottom: '80px',
+          padding: '8px 12px',
+          fontSize: '16px',
+          backgroundColor: '#007bff',
+          color: 'white',
+          border: 'none',
+          borderRadius: '4px',
+          cursor: 'pointer',
+        }}
+      >
+        Import JSON
+      </button>
     </div>
   )
 }

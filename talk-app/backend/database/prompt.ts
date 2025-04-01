@@ -23,17 +23,18 @@ const createPromptTemplate = async ({
   }
 }
 
-const getPromptTemplate = async (
-  id: number
-): Promise<PromptTemplate | null> => {
+const getPromptTemplate = async (): Promise<PromptTemplate | null> => {
   try {
     const db = await openDB()
     const tx = db.transaction('PromptTemplate', 'readonly')
     const store = tx.objectStore('PromptTemplate')
-    const request = store.get(id)
+    const request = store.getAll()
 
     return new Promise((resolve, reject) => {
-      request.onsuccess = () => resolve(request.result || null)
+      request.onsuccess = () => {
+        const results = request.result || []
+        resolve(results[0] || null)
+      }
       request.onerror = () => reject(request.error)
     })
   } catch (error) {
@@ -42,7 +43,9 @@ const getPromptTemplate = async (
   }
 }
 
-const updatePromptTemplate = async (data: UpdatePromptTemplateDto): Promise<boolean> => {
+const updatePromptTemplate = async (
+  data: UpdatePromptTemplateDto
+): Promise<boolean> => {
   try {
     const db = await openDB()
     const tx = db.transaction('PromptTemplate', 'readwrite')
@@ -91,12 +94,6 @@ const deletePromptTemplate = async (id: number): Promise<boolean> => {
     return false
   }
 }
-
-// Example usage of createPromptTemplate to avoid unused declaration error
-createPromptTemplate({
-  chat_prompt: 'Example chat prompt',
-  format_extraction_prompt: 'Example format extraction prompt',
-})
 
 export {
   createPromptTemplate,
