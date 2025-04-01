@@ -74,26 +74,27 @@ export interface UnPinDto {
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  idea_prompt?: string;
-  image_prompt?: string;
-  idea_model?: string;
-  image_model?: string;
-  updated_date?: string;
+  idea_model: "Gemini" | "ChatGPT";
+  image_model: "ChatGPT" | "Gemini" | "Firefly";
   language: "English" | "Japanese";
+  idea_prompt: string;
+  image_prompt: string;
+  updated_date: string;
 }
-
-export interface CreatePromptTemplateDto {
-  idea_prompt?: string;
-  image_prompt?: string;
-  idea_model?: string;
-  image_model?: string;
+export interface IdeaModelDto {
+  idea_model: "Gemini" | "ChatGPT";
 }
-
-export interface UpdatePromptTemplateDto extends PromptTemplate {
-  idea_prompt?: string;
-  image_prompt?: string;
-  idea_model?: string;
-  image_model?: string;
+export interface ImageModelDto {
+  image_model: "ChatGPT" | "Gemini" | "Firefly";
+}
+export interface IdeaPromptDto {
+  idea_prompt: string;
+}
+export interface ImagePromptDto {
+  image_prompt: string;
+}
+export interface languageDto {
+  language: "English" | "Japanese";
 }
 
 // SearchHistory Types

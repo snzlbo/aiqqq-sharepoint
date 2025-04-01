@@ -41,7 +41,7 @@ export const filterGenerations = async (filterType: string) => {
 
         return {
           ...generation,
-          banners: filteredBanners,
+          banners: filteredBanners
         };
       })
     );
@@ -59,12 +59,6 @@ export const filterGenerations = async (filterType: string) => {
     let filteredGenerations;
 
     switch (filterType) {
-      case "generated_image":
-        filteredGenerations = sortedGenerations.filter((generation) =>
-          generation.banners.some((banner) => banner.image_file !== null)
-        );
-        break;
-
       case "pinned":
       case "updated":
         filteredGenerations = sortedGenerations.filter(

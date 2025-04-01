@@ -1,15 +1,18 @@
-import { addDataWithFK, openDB } from "./base.ts";
+import { openDB, addDataWithFK } from "./base.ts";
 import type {
+  languageDto,
   PromptTemplate,
-  CreatePromptTemplateDto,
-  UpdatePromptTemplateDto,
+  IdeaModelDto,
+  ImageModelDto,
+  IdeaPromptDto,
+  ImagePromptDto
 } from "../types/types.ts";
 
-export const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
+export const addPromptTemplate = async (data) => {
   try {
     const promptData = {
       ...data,
-      created_date: new Date().toLocaleString(),
+      created_date: new Date().toLocaleString()
     };
 
     const promptId = await addDataWithFK("PromptTemplate", promptData);
@@ -19,7 +22,6 @@ export const addPromptTemplate = async (data: CreatePromptTemplateDto) => {
     console.error("Error adding prompt template:", error);
   }
 };
-
 export const getLastPromptTemplate =
   async (): Promise<PromptTemplate | null> => {
     try {
@@ -37,7 +39,7 @@ export const getLastPromptTemplate =
             resolve({
               ...lastTemplate,
               updated_date:
-                lastTemplate.updated_date || lastTemplate.created_date,
+                lastTemplate.updated_date || lastTemplate.created_date
             });
           } else {
             resolve(null);
@@ -54,39 +56,238 @@ export const getLastPromptTemplate =
     }
   };
 
-export const updatePromptTemplate = async (
-  id: number,
-  data: UpdatePromptTemplateDto
-): Promise<boolean> => {
+export const updateLastDataLanguage = async (
+  data: languageDto
+): Promise<string> => {
   try {
+    console.log("updateLastDataLanguage called with data:", data);
+    const lastTemplate = await getLastPromptTemplate();
+    if (!lastTemplate) {
+      throw new Error("No template found to update");
+    }
+
     const db = await openDB();
     const tx = db.transaction("PromptTemplate", "readwrite");
     const store = tx.objectStore("PromptTemplate");
-    const getRequest = store.get(id);
 
     return new Promise((resolve, reject) => {
+      const getRequest = store.get(lastTemplate.id);
+
       getRequest.onsuccess = () => {
         const existingData = getRequest.result;
-        if (!existingData) {
-          reject(new Error("Template not found"));
-          return;
-        }
-
-        const updatedData = {
+        const putRequest = store.put({
           ...existingData,
-          ...data,
-          created_date: existingData.created_date,
-        };
+          language: data.language,
+          updated_date: new Date().toLocaleString()
+        });
 
-        const updateRequest = store.put(updatedData);
-        updateRequest.onsuccess = () => resolve(true);
-        updateRequest.onerror = () => reject(updateRequest.error);
+        putRequest.onsuccess = () => {
+          console.log("Language update success:", putRequest.result);
+          resolve(putRequest.result.toString());
+        };
+        putRequest.onerror = () => {
+          console.error("Language update error:", putRequest.error);
+          reject(putRequest.error);
+        };
       };
+
       getRequest.onerror = () => reject(getRequest.error);
     });
   } catch (error) {
-    console.error("Error in updatePromptTemplate:", error);
-    return false;
+    console.error("Error in updateLastDataLanguage:", error);
+    throw error;
+  }
+};
+
+export const updateLastDataIdeaModel = async (
+  data: IdeaModelDto
+): Promise<string> => {
+  try {
+    console.log("updateLastDataIdeaModel called with data:", data);
+    const lastTemplate = await getLastPromptTemplate();
+    if (!lastTemplate) {
+      throw new Error("No template found to update");
+    }
+
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+
+    let model: string;
+    if (data.idea_model === "Gemini") {
+      model = "Gemini";
+    } else if (data.idea_model === "ChatGPT") {
+      model = "ChatGPT";
+    } else {
+      throw new Error("Invalid idea model selected");
+    }
+
+    return new Promise((resolve, reject) => {
+      const getRequest = store.get(lastTemplate.id);
+
+      getRequest.onsuccess = () => {
+        const existingData = getRequest.result;
+        const putRequest = store.put({
+          ...existingData,
+          idea_model: model,
+          updated_date: new Date().toLocaleString()
+        });
+
+        putRequest.onsuccess = () => {
+          console.log("Idea model update success:", putRequest.result);
+          resolve(putRequest.result.toString());
+        };
+        putRequest.onerror = () => {
+          console.error("Idea model update error:", putRequest.error);
+          reject(putRequest.error);
+        };
+      };
+
+      getRequest.onerror = () => reject(getRequest.error);
+    });
+  } catch (error) {
+    console.error("Error in updateLastDataIdeaModel:", error);
+    throw error;
+  }
+};
+
+export const updateLastDataImageModel = async (
+  data: ImageModelDto
+): Promise<string> => {
+  try {
+    console.log("updateLastDataImageModel called with data:", data);
+    const lastTemplate = await getLastPromptTemplate();
+    if (!lastTemplate) {
+      throw new Error("No template found to update");
+    }
+
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+
+    let model: string;
+    if (data.image_model === "Gemini") {
+      model = "Gemini";
+    } else if (data.image_model === "Firefly") {
+      model = "Firefly";
+    } else if (data.image_model === "ChatGPT") {
+      model = "ChatGPT";
+    } else {
+      throw new Error("Invalid image model selected");
+    }
+
+    return new Promise((resolve, reject) => {
+      const getRequest = store.get(lastTemplate.id);
+
+      getRequest.onsuccess = () => {
+        const existingData = getRequest.result;
+        const putRequest = store.put({
+          ...existingData,
+          image_model: model,
+          updated_date: new Date().toLocaleString()
+        });
+
+        putRequest.onsuccess = () => {
+          console.log("Image model update success:", putRequest.result);
+          resolve(putRequest.result.toString());
+        };
+        putRequest.onerror = () => {
+          console.error("Image model update error:", putRequest.error);
+          reject(putRequest.error);
+        };
+      };
+
+      getRequest.onerror = () => reject(getRequest.error);
+    });
+  } catch (error) {
+    console.error("Error in updateLastDataImageModel:", error);
+    throw error;
+  }
+};
+
+export const updateLastDataIdeaPrompt = async (
+  data: IdeaPromptDto
+): Promise<string> => {
+  try {
+    console.log("updateLastDataLanguage called with data:", data);
+    const lastTemplate = await getLastPromptTemplate();
+    if (!lastTemplate) {
+      throw new Error("No template found to update");
+    }
+
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+
+    return new Promise((resolve, reject) => {
+      const getRequest = store.get(lastTemplate.id);
+
+      getRequest.onsuccess = () => {
+        const existingData = getRequest.result;
+        const putRequest = store.put({
+          ...existingData,
+          idea_prompt: data.idea_prompt,
+          updated_date: new Date().toLocaleString()
+        });
+
+        putRequest.onsuccess = () => {
+          console.log("Language update success:", putRequest.result);
+          resolve(putRequest.result.toString());
+        };
+        putRequest.onerror = () => {
+          console.error("Language update error:", putRequest.error);
+          reject(putRequest.error);
+        };
+      };
+
+      getRequest.onerror = () => reject(getRequest.error);
+    });
+  } catch (error) {
+    console.error("Error in updateLastDataLanguage:", error);
+    throw error;
+  }
+};
+
+export const updateLastDataImagePrompt = async (
+  data: ImagePromptDto
+): Promise<string> => {
+  try {
+    console.log("updateLastDataLanguage called with data:", data);
+    const lastTemplate = await getLastPromptTemplate();
+    if (!lastTemplate) {
+      throw new Error("No template found to update");
+    }
+
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+
+    return new Promise((resolve, reject) => {
+      const getRequest = store.get(lastTemplate.id);
+
+      getRequest.onsuccess = () => {
+        const existingData = getRequest.result;
+        const putRequest = store.put({
+          ...existingData,
+          image_prompt: data.image_prompt,
+          updated_date: new Date().toLocaleString()
+        });
+
+        putRequest.onsuccess = () => {
+          console.log("Language update success:", putRequest.result);
+          resolve(putRequest.result.toString());
+        };
+        putRequest.onerror = () => {
+          console.error("Language update error:", putRequest.error);
+          reject(putRequest.error);
+        };
+      };
+
+      getRequest.onerror = () => reject(getRequest.error);
+    });
+  } catch (error) {
+    console.error("Error in updateLastDataLanguage:", error);
+    throw error;
   }
 };
 
@@ -144,7 +345,7 @@ export const test_data = {
   image_prompt:
     "というビジュアルを作成してください。自然光で撮影された対象物を配置してください。対象物は限られたカラーパレットを基調とした、シンプルで無駄のないデザインです。構図はシンプルでミニマルにし、対象物の特徴を引き出すようにしてください。",
 
-  idea_model: "gpt-4-turbo-preview",
-  image_model: "dall-e-3",
-  language: "English",
+  idea_model: "Gemini",
+  image_model: "ChatGPT",
+  language: "English"
 };

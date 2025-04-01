@@ -3,7 +3,7 @@ import type { ChatCompletionResponse, ChatPrompt } from "../types/types.ts";
 
 export async function getChatAnswer(
   prompt: string,
-  model: string
+  model: "gpt-4-turbo-preview" | Object
 ): Promise<string> {
   try {
     const apiKey = await loadOpenAIKey();
@@ -92,7 +92,7 @@ export async function getChatAnswer(
 
 export async function generateImage(
   prompt: string,
-  model: "dall-e-3" | "dall-e-2" | string
+  model: "dall-e-3" | "dall-e-2" | Object
 ): Promise<Blob> {
   const apiKey = await loadOpenAIKey();
 
