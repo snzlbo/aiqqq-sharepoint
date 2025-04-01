@@ -1,5 +1,5 @@
 import { openDB, addDataWithFK } from './base.ts'
-import type { Persona, CreatePersonaDto, UpdatePersonaDto } from '../types'
+import type { Persona, CreatePersonaDto, UpdatePersonaDto } from '../types/index.ts'
 import {
   DALLE_PROMPT,
   FORMAT_EXTRACTED_TEXT_PROMPT,

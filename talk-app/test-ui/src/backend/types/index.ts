@@ -75,6 +75,16 @@ export interface SearchHistory extends BaseEntity {
   search_query: string
 }
 
+export interface PromptTemplate extends BaseEntity {
+  chat_prompt: string
+  format_extraction_prompt: string
+}
+
+export interface UpdatePromptTemplateDto extends BaseEntity {
+  chat_prompt?: string
+  format_extraction_prompt?: string
+}
+
 // API Response Types
 export interface ApiResponse<T> {
   success: boolean
