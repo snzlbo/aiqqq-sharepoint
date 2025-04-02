@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { getChatAnswer } from '../backend/utils/chatApi.ts'
 import { getPersonaById } from '../backend/database/persona.ts'
+import { createChatLog } from '../backend/database/chatlog.ts'
 
 function ChatPage() {
   const { id } = useParams()
@@ -9,42 +10,70 @@ function ChatPage() {
   const [messages, setMessages] = useState([])
   const [persona, setPersona] = useState({})
   const [input, setInput] = useState('')
+  const navigate = useNavigate();
+  const [conversationId, setConversationId] = useState("");
 
   useEffect(() => {
     setIsLoading(true)
+    
+    // Fetch persona details
     getPersonaById(Number(id))
-      .then((persona) => {
-        setPersona(persona)
-      })
-      .finally(() => {
-        setIsLoading(false)
-      })
+      .then((persona) => setPersona(persona))
+      .finally(() => setIsLoading(false))
+
+    // Manage conversation ID
+    const storedConversationId = sessionStorage.getItem(`conversation_${id}`);
+    if (storedConversationId) {
+      setConversationId(storedConversationId);
+    } else {
+      const newConversationId = `conv-${id}-${Date.now()}`;
+      sessionStorage.setItem(`conversation_${id}`, newConversationId);
+      setConversationId(newConversationId);
+    }
   }, [id])
 
   const sendChat = async () => {
     if (!input.trim()) return
 
-    setMessages((prevMessages) => [
-      ...prevMessages,
-      { role: 'user', content: input },
-    ])
+    setMessages((prevMessages) => [...prevMessages, { role: 'user', content: input }])
 
     try {
       const response = await getChatAnswer(input)
-      setMessages((prevMessages) => [
-        ...prevMessages,
-        { role: 'assistant', content: response },
-      ])
+      setMessages((prevMessages) => [...prevMessages, { role: 'assistant', content: response }])
+
+      // Create ChatLog for User Input
+      await createChatLog({
+        persona_id: Number(id),
+        conversation_id: conversationId,
+        content: input,
+        prompt: input,
+        role: 'user',
+        model: 'gpt-4o',
+      })
+
+      // Create ChatLog for Assistant Response
+      await createChatLog({
+        persona_id: Number(id),
+        conversation_id: conversationId,
+        content: response,
+        prompt: input,
+        role: 'assistant',
+        model: 'gpt-4o',
+      })
     } catch (error) {
       console.error('Error in fetching chat answer:', error)
     }
-
     setInput('')
   }
 
   return (
     <>
       {loading && <>Loading...</>}
+      <div>
+        <button onClick={() => navigate(`/chatlogs`)}>
+          📜 View Chat Logs
+        </button>
+      </div>
       <div
         style={{
           minHeight: 'calc(100vh - 40px)',
@@ -88,7 +117,7 @@ function ChatPage() {
             height: '100%',
           }}
         >
-          {messages && messages.length === 0 && (
+          {messages.length === 0 && (
             <div style={{ textAlign: 'center', color: '#999' }}>
               Start chatting with the persona
             </div>
