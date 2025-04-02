@@ -44,8 +44,11 @@ export async function generateImage(
     byteArray[i] = byteChars.charCodeAt(i);
   }
 
-  const blob = new Blob([byteArray], { type: "image/png" });
-  return blob;
+  const originalBlob = new Blob([byteArray], { type: "image/png" });
+
+  const resizedBlob = await resizeImage(originalBlob, 256, 256)
+
+  return resizedBlob;
 }
 
 async function dalle3(prompt: string, model: "dall-e-3" | string, imageSize: string = "1024x1024") {
@@ -88,4 +91,38 @@ async function imagen3(prompt: string, model: "dall-e-3" | string) {
     return response.generatedImages[0]?.image?.imageBytes ?? "";
   }
   throw new Error("No image was generated!");
+}
+
+async function resizeImage(blob: Blob, width: number, height: number): Promise<Blob> {
+  const img = new Image();
+  const url = URL.createObjectURL(blob);
+  img.src = url;
+
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+  });
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) {
+    URL.revokeObjectURL(url);
+    throw new Error("Could not get canvas context");
+  }
+
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const resizedBlob: Blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((b) => {
+      if (b) resolve(b);
+      else reject(new Error("Canvas toBlob failed"));
+    }, 'image/png');
+  });
+
+  URL.revokeObjectURL(url); // Clean up memory
+  return resizedBlob;
 }

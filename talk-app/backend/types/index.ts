@@ -119,3 +119,36 @@ export interface PaginationParams {
 export interface PersonaQueryParams extends PaginationParams {
   id: string
 }
+
+// types.ts
+export interface ChatLog {
+  id: number;
+  persona_id: string;
+  created_at: string;
+  updated_at?: string;
+  conversation_id: string;
+  content: string;
+  prompt: string;
+  role: string;
+  model: string;
+  token_count?: string;
+}
+
+export interface CreateChatLogDto {
+  persona_id: string;
+  conversation_id: string;
+  content: string;
+  prompt: string;
+  role: string;
+  model: string;
+  token_count?: string;
+}
+
+export interface UpdateChatLogDto {
+  content?: string;
+  prompt?: string;
+  role?: string;
+  model?: string;
+  token_count?: string;
+  updated_at?: string;
+}

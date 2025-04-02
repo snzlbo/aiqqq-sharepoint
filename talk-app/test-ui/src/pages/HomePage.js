@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPersona, listPersonas } from '../backend/database/persona.ts'
 
+import { generateImage } from '../backend/utils/imageApi.ts'
+
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
 import { listGroups, createGroup } from '../backend/database/group.ts'
@@ -37,27 +39,37 @@ function HomePage() {
   const [selectedGroupId, setSelectedGroupId] = useState(null)
 
   const handleCreate = async () => {
-    console.log(selectedGroupId)
-    let payload = {
-      name,
+    setIsLoading(true)
+    let finalThumbFile = thumbFile
+
+    if (!thumbFile) {
+      try {
+        setStatus('Generating image...')
+        const generatedBlob = await generateImage(
+          imageGenerationPrompt || name || 'default prompt',
+          imageGenModel || 'dall-e-3'
+        )
+        finalThumbFile = generatedBlob
+        setStatus('Image generated successfully.')
+      } catch (err) {
+        setError('Failed to generate image.')
+        setIsLoading(false)
+        return
+      }
+    }
+
+    await createPersona({
+      name: name,
       other_description: otherDescription,
       profile_description: profileDescription,
       extraction_prompt: extractionPrompt,
       format_extraction_prompt: formatExtractionPrompt,
+      thumb_file: finalThumbFile,
       original_file: originalFile,
       chat_prompt: chatPrompt,
       group_id: Number(selectedGroupId) ?? null,
-    }
+    })
 
-    if (thumbFile) {
-      payload.thumb_file = thumbFile
-    } else {
-      const image = await generateImage(prompts.dalle_prompt, imageGenModel)
-      payload.thumb_file = image
-    }
-
-    setIsLoading(true)
-    await createPersona(payload)
     setIsLoading(false)
     const res = await listPersonas()
     setPersonas(res)
@@ -71,7 +83,6 @@ function HomePage() {
       reader.onload = async (e) => {
         if (typeof e.target?.result === 'string') {
           const blob = await base64ToBlob(e.target.result)
-          console.log('🚀 ~ reader.onload= ~ blob:', blob)
 
           switch (type) {
             case 'image':
