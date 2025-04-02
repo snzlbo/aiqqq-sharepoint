@@ -7,8 +7,8 @@ import {
   PERSONA_CHAT_PROMPT,
 } from '../static/prompt.ts'
 
-export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
-  await addDataWithFK(
+export const createPersona = async (data: CreatePersonaDto): Promise<number> => {
+  const id = await addDataWithFK(
     'Persona',
     {
       created_date: new Date().toISOString(),
@@ -28,6 +28,10 @@ export const createPersona = async (data: CreatePersonaDto): Promise<number> =>
     },
     { store: 'Group', key: 'group_id' }
   )
+
+  console.log(`New Persona ID: ${id}`)  // ✅ Debugging log
+  return id
+}
 
 export const getPersonaById = async (id: number): Promise<Persona | null> => {
   const db = await openDB()

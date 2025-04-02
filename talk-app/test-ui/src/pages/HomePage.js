@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPersona, listPersonas } from '../backend/database/persona.ts'
 
+import { generateImage } from '../backend/utils/imageApi.ts'
+
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
 import { listGroups, createGroup } from '../backend/database/group.ts'
@@ -38,6 +40,27 @@ function HomePage() {
   const handleCreate = async () => {
     console.log(selectedGroupId)
 
+    let finalThumbFile = thumbFile;
+
+    // If no image provided, generate one
+    if (!thumbFile) {
+      try {
+        setStatus('Generating image...');
+        const generatedBlob = await generateImage(
+          imageGenerationPrompt || name || 'default prompt',
+          imageGenModel || 'dall-e-3'
+        );
+        finalThumbFile = generatedBlob;
+        console.log("generated image ", finalThumbFile)
+        setStatus('Image generated successfully.');
+      } catch (err) {
+        console.error('Error generating image:', err);
+        setError('Failed to generate image.');
+        setIsLoading(false);
+        return;
+      }
+    }
+
     setIsLoading(true)
     await createPersona({
       name: name,
@@ -45,7 +68,7 @@ function HomePage() {
       profile_description: profileDescription,
       extraction_prompt: extractionPrompt,
       format_extraction_prompt: formatExtractionPrompt,
-      thumb_file: thumbFile,
+      thumb_file: finalThumbFile,
       original_file: originalFile,
       chat_prompt: chatPrompt,
       group_id: Number(selectedGroupId) ?? null,
