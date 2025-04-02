@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPersona, listPersonas } from '../backend/database/persona.ts'
 
-import { generateImage } from '../backend/utils/imageApi.ts'
-
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
 import { listGroups, createGroup } from '../backend/database/group.ts'
@@ -46,8 +44,8 @@ function HomePage() {
       try {
         setStatus('Generating image...')
         const generatedBlob = await generateImage(
-          imageGenerationPrompt || name || 'default prompt',
-          imageGenModel || 'dall-e-3'
+          prompts.dalle_prompt,
+          imageGenModel
         )
         finalThumbFile = generatedBlob
         setStatus('Image generated successfully.')
