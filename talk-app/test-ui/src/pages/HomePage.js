@@ -10,6 +10,8 @@ import {
   base64ToBlob,
   loadPersonasFromFile,
 } from '../backend/database/logic.ts'
+import { generateImage, image2Text } from '../backend/utils/imageApi.ts'
+import { getPromptTemplate } from '../backend/database/prompt.ts'
 
 function HomePage() {
   const inputRef = useRef(null)
@@ -22,34 +24,40 @@ function HomePage() {
   const [extractionPrompt, setExtractionPrompt] = useState(null)
   const [formatExtractionPrompt, setFormatExtractionPrompt] = useState(null)
   const [chatPrompt, setChatPrompt] = useState(null)
-  const [imageGenerationPrompt, setImageGenerationPrompt] = useState(null)
-  const [imageGenModel, setImageGenModel] = useState(null)
+  const [imageGenModel, setImageGenModel] = useState('dall-e-3')
 
   const [selectedImage, setSelectedImage] = useState(null)
-  const [selectedFile, setSelectedFile] = useState(null)
 
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const [personas, setPersonas] = useState([])
   const [groups, setGroups] = useState([])
+  const [prompts, setPrompts] = useState({})
   const [selectedGroupId, setSelectedGroupId] = useState(null)
 
   const handleCreate = async () => {
     console.log(selectedGroupId)
-
-    setIsLoading(true)
-    await createPersona({
-      name: name,
+    let payload = {
+      name,
       other_description: otherDescription,
       profile_description: profileDescription,
       extraction_prompt: extractionPrompt,
       format_extraction_prompt: formatExtractionPrompt,
-      thumb_file: thumbFile,
       original_file: originalFile,
       chat_prompt: chatPrompt,
       group_id: Number(selectedGroupId) ?? null,
-    })
+    }
+
+    if (thumbFile) {
+      payload.thumb_file = thumbFile
+    } else {
+      const image = await generateImage(prompts.dalle_prompt, imageGenModel)
+      payload.thumb_file = image
+    }
+
+    setIsLoading(true)
+    await createPersona(payload)
     setIsLoading(false)
     const res = await listPersonas()
     setPersonas(res)
@@ -60,9 +68,10 @@ function HomePage() {
     if (selectedFiles && selectedFiles[0]) {
       const reader = new FileReader()
 
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         if (typeof e.target?.result === 'string') {
-          const blob = base64ToBlob(e.target.result)
+          const blob = await base64ToBlob(e.target.result)
+          console.log('🚀 ~ reader.onload= ~ blob:', blob)
 
           switch (type) {
             case 'image':
@@ -70,9 +79,7 @@ function HomePage() {
               setThumbFile(blob)
               break
             case 'file':
-              setSelectedFile(e.target.result.name)
               setOriginalFile(blob)
-              console.log(originalFile)
               break
             default:
               console.warn('Unknown file type')
@@ -82,9 +89,6 @@ function HomePage() {
 
       reader.readAsDataURL(selectedFiles[0])
     }
-    setTimeout(() => {
-      event.target.value = ''
-    }, 1000)
   }
 
   const handleInputClick = () => {
@@ -112,10 +116,10 @@ function HomePage() {
     const fetchData = async () => {
       const res = await listPersonas()
       const groupsData = await listGroups()
-      console.log('🚀 ~ fetchData ~ groups:', groupsData)
-      console.log('🚀 ~ fetchData ~ res:', res)
+      const prompts = await getPromptTemplate()
       setPersonas(res)
       setGroups(groupsData)
+      setPrompts(prompts)
     }
     fetchData()
   }, [])
@@ -205,6 +209,25 @@ function HomePage() {
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+          <label style={{ fontWeight: 'bold' }}>Model:</label>
+          <select
+            value={imageGenModel || ''}
+            onChange={(e) => setImageGenModel(e.target.value)}
+            disabled={isLoading}
+            style={{
+              padding: '8px',
+              fontSize: '16px',
+              borderRadius: '4px',
+              border: '1px solid #ccc',
+              flexGrow: 1,
+            }}
+          >
+            <option value="">Select a Image Generation Model</option>
+            <option value="dall-e-3">DALL·E</option>
+            <option value="imagen-3.0-generate-002">Imagen 3</option>
+          </select>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontWeight: 'bold' }}>Group:</label>
           <div style={{ display: 'flex', gap: '8px' }}>
             <select
@@ -260,6 +283,31 @@ function HomePage() {
             handleFiles(event, 'file')
           }}
         />
+        <button
+          type="button"
+          onClick={async () => {
+            setIsLoading(true)
+            const prompt =
+              prompts.gemini_extract_text_prompt +
+              '\n' +
+              prompts.format_extraction_prompt
+            const desc = await image2Text(originalFile, prompt)
+            setProfileDescription(desc)
+            setIsLoading(false)
+          }}
+          style={{
+            padding: '8px 12px',
+            fontSize: '16px',
+            backgroundColor: '#28a745',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+          disabled={!originalFile}
+        >
+          {isLoading ? 'Generating...' : 'Generate Persona Profile Description'}
+        </button>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
           <label style={{ fontWeight: 'bold' }}>Profile Description:</label>
           <input

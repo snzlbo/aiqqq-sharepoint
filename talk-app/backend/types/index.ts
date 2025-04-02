@@ -20,7 +20,7 @@ export interface Persona extends BaseEntity {
   format_extraction_prompt: string
   chat_prompt: string
   img_gen_prompt: string
-  img_gen_model: string
+  img_gen_model: 'dall-e-3' | 'imagen-3.0-generate-002'
 }
 
 export interface CreatePersonaDto {
@@ -77,11 +77,13 @@ export interface SearchHistory extends BaseEntity {
 
 export interface PromptTemplate extends BaseEntity {
   chat_prompt: string
+  gemini_extract_text_prompt: string
   format_extraction_prompt: string
 }
 
 export interface UpdatePromptTemplateDto extends BaseEntity {
   chat_prompt?: string
+  gemini_extract_text_prompt?: string
   format_extraction_prompt?: string
 }
 

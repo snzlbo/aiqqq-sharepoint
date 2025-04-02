@@ -2,16 +2,21 @@ import { getPromptTemplate } from '../database/prompt.ts'
 import { createGroup, listGroups } from './group.ts'
 import { createPersona } from './persona.ts'
 
-export const base64ToBlob = (base64Image: string) => {
-  const byteChars = atob(base64Image.split(',')[1])
-  const byteArray = new Uint8Array(byteChars.length)
+export const base64ToBlob = async (base64Image: string): Promise<Blob> => {
+  return new Promise((resolve, reject) => {
+    try {
+      const byteChars = atob(base64Image.split(',')[1])
+      const byteArray = new Uint8Array(byteChars.length)
 
-  for (let i = 0; i < byteChars.length; i++) {
-    byteArray[i] = byteChars.charCodeAt(i)
-  }
-  return new Blob([byteArray], { type: 'image/png' })
+      for (let i = 0; i < byteChars.length; i++) {
+        byteArray[i] = byteChars.charCodeAt(i)
+      }
+      resolve(new Blob([byteArray], { type: 'image/png' }))
+    } catch (error) {
+      reject('Error converting base64 to Blob')
+    }
+  })
 }
-
 export const loadPersonasFromFile = async (file: File): Promise<void> => {
   if (!(file instanceof Blob)) {
     console.error('Expected a File or Blob object')
@@ -40,6 +45,7 @@ export const loadPersonasFromFile = async (file: File): Promise<void> => {
             } else {
               group_id = selectedGroupId
             }
+            const thumb_file = await base64ToBlob(persona.profile_image_base64)
             const id = await createPersona({
               other_description: persona.description,
               group_id,
@@ -47,7 +53,7 @@ export const loadPersonasFromFile = async (file: File): Promise<void> => {
               name: persona.name,
               profile_description: persona.profile_description,
               original_file: persona.id,
-              thumb_file: base64ToBlob(persona.profile_image_base64),
+              thumb_file,
               format_extraction_prompt: prompts?.format_extraction_prompt,
               chat_prompt: prompts?.chat_prompt,
             })

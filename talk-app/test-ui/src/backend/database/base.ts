@@ -1,6 +1,8 @@
 import {
   PERSONA_CHAT_PROMPT,
   FORMAT_EXTRACTED_TEXT_PROMPT,
+  GEMINI_EXTRACT_TEXT_PROMPT,
+  DALLE_PROMPT,
 } from '../static/prompt.ts'
 
 const DB_NAME = 'TalkMock'
@@ -91,6 +93,12 @@ const openDB = (): Promise<IDBDatabase> => {
           autoIncrement: true,
         })
         store.createIndex('chat_prompt', 'chat_prompt', { unique: false })
+        store.createIndex('dalle_prompt', 'dalle_prompt', { unique: false })
+        store.createIndex(
+          'gemini_extract_text_prompt',
+          'gemini_extract_text_prompt',
+          { unique: false }
+        )
         store.createIndex(
           'format_extraction_prompt',
           'format_extraction_prompt',
@@ -105,6 +113,8 @@ const openDB = (): Promise<IDBDatabase> => {
 
           promptTemplateStore.add({
             chat_prompt: PERSONA_CHAT_PROMPT,
+            gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
+            dalle_prompt: DALLE_PROMPT,
             format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
           })
         }
@@ -130,9 +140,7 @@ const addDataWithFK = async (
     )
 
     if (foreignKey) {
-      console.log('🚀 ~ returnnewPromise ~ foreignKey:', foreignKey)
       const fkStore = tx.objectStore(foreignKey.store)
-      console.log('🚀 ~ returnnewPromise ~ fkStore:', data)
       const fkRequest = fkStore.get(data[foreignKey.key])
 
       fkRequest.onsuccess = () => {
