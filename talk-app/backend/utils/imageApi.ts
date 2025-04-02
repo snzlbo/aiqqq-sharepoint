@@ -3,7 +3,7 @@ import { GoogleGenAI, PersonGeneration, createUserContent, createPartFromUri } f
 
 
 export async function image2Text(imageSrc: string | Blob, prompt: string) {
-  const apiKey = await loadOpenAIKey();
+  const apiKey = await loadGeminiKey();
   const ai = new GoogleGenAI({ apiKey: apiKey });
   const image = await ai.files.upload({
     file: imageSrc,
