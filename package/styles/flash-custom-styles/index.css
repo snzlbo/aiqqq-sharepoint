@@ -1,7 +1,28 @@
 @import 'components/common-components-modifier/BaseAppBar.css';
 
-@import 'components/idea.css';
+@import 'components/Generator.css';
+@import 'components/Idea.css';
+@import 'components/IdeaGroup.css';
+@import 'components/IdeaTheme.css';
+@import 'components/KeywordChip.css';
+@import 'components/KeywordSelector.css';
+@import 'components/listSettings.css';
+@import 'components/SuggestForm.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body,
+html {
+    @apply font-medium;
+    font-family: 'Zen Kaku Gothic New', serif;
+}
+
+body {
+    @apply relative;
+}
+
+main {
+    @apply mx-auto max-w-[1344px];
+}

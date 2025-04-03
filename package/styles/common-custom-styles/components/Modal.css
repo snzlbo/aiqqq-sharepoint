@@ -1,23 +1,50 @@
 @layer components {
     .Modal {
-        @apply fixed z-50 box-border flex items-center justify-center backdrop-blur-default w-full h-full top-0 left-0;
-        padding: 64px 1.75rem 0;
+        @apply fixed z-50 box-border flex items-center justify-center backdrop-blur-default w-full h-full top-0 left-0 box-border py-[64px] px-7;
         animation-duration: 600ms;
         animation-timing-function: var(--easeOutExpo);
         animation-fill-mode: both;
         animation-iteration-count: 1;
+
+        &:where(.scroll-locked *) {
+            padding-right: calc(28px + var(--scrollbar-width));
+        }
 
         .overlay {
             @apply absolute z-0 bg-grayscale-1000/30 w-full h-full top-0 left-0;
         }
 
         .content {
-            @apply relative z-10 bg-grayscale-0 rounded-lg;
-            width: min(100%, 600px);
+            @apply relative z-10 bg-grayscale-0 rounded-2xl;
+            width: min(100%, 480px);
             animation-duration: 600ms;
             animation-timing-function: var(--easeOutExpo);
             animation-fill-mode: both;
             animation-iteration-count: 1;
+            box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+
+            .close {
+                @apply absolute right-[10px] top-[10px] rounded-full duration-1200 ease-outExpo;
+                transition-property: background-color;
+
+                @media (hover: hover) {
+                    &:hover {
+                        @apply bg-hoverColor duration-600;
+                    }
+                }
+            }
+
+            .label {
+                @apply flex items-center justify-center text-center text-lg min-h-[108px] text-grayscale-900 py-7 px-14;
+            }
+
+            .message {
+                @apply flex flex-col items-center justify-center text-center text-[15px] leading-[1.6] p-7 text-grayscale-900;
+            }
+
+            .control {
+                @apply p-10;
+            }
         }
 
         .content--lg {
