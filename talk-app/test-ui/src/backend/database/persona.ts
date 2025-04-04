@@ -1,127 +1,123 @@
-import { openDB, addDataWithFK } from './base.ts'
-import type { Persona, CreatePersonaDto, UpdatePersonaDto } from '../types'
+import { openDB, addDataWithFK } from './base.ts';
+import type { Persona, CreatePersonaDto, UpdatePersonaDto, GroupedPersonas } from '../types';
 import {
   DALLE_PROMPT,
   FORMAT_EXTRACTED_TEXT_PROMPT,
   GEMINI_EXTRACT_TEXT_PROMPT,
   PERSONA_CHAT_PROMPT,
-} from '../static/prompt.ts'
+} from '../static/prompt.ts';
+import { listGroups, updateGroupTimestamp } from './group.ts';
+
+const getStore = async (storeName: string, mode: IDBTransactionMode = 'readonly') => {
+  const db = await openDB();
+  const tx = db.transaction(storeName, mode);
+  return tx.objectStore(storeName);
+};
+
+const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+};
 
 export const createPersona = async (data: CreatePersonaDto): Promise<number> => {
-  const id = await addDataWithFK(
-    'Persona',
-    {
-      created_date: new Date().toISOString(),
-      name: data.name,
-      profile_description: data.profile_description || '',
-      other_description: data.other_description || '',
-      original_file: data.original_file,
-      thumb_file: data.thumb_file,
-      status: data.status || 1,
-      extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
-      format_extraction_prompt:
-        data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
-      chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
-      img_gen_prompt: data.img_gen_prompt || DALLE_PROMPT,
-      img_gen_model: data.img_gen_model || 'dall-e-3',
-      group_id: data.group_id || 'Unknown Group',
-    },
-    { store: 'Group', key: 'group_id' }
-  )
+  const personaData = {
+    created_date: new Date().toISOString(),
+    name: data.name,
+    profile_description: data.profile_description || '',
+    other_description: data.other_description || '',
+    original_file: data.original_file,
+    thumb_file: data.thumb_file,
+    status: data.status || 1,
+    extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
+    format_extraction_prompt: data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
+    chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
+    img_gen_prompt: data.img_gen_prompt || DALLE_PROMPT,
+    img_gen_model: data.img_gen_model || 'dall-e-3',
+    group_id: data.group_id || null,
+  };
 
-  console.log(`New Persona ID: ${id}`)  // ✅ Debugging log
-  return id
-}
+  const id = await addDataWithFK('Persona', personaData, { store: 'Group', key: 'group_id' });
+  console.log(`New Persona ID: ${id}`);
+  return id;
+};
 
 export const getPersonaById = async (id: number): Promise<Persona | null> => {
-  const db = await openDB()
-  const req = db.transaction('Persona').objectStore('Persona').get(id)
-  return await new Promise((resolve, reject) => {
-    req.onsuccess = () => resolve(req.result || null)
-    req.onerror = () => reject(req.error)
-  })
-}
+  const store = await getStore('Persona');
+  return (await handleRequest(store.get(id))) || null;
+};
 
-export const updatePersona = async (
-  id: number,
-  data: UpdatePersonaDto
-): Promise<boolean> => {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('Persona', 'readwrite')
-    const store = tx.objectStore('Persona')
-    const getRequest = store.get(id)
-    getRequest.onsuccess = () => {
-      const updated = {
-        ...getRequest.result,
-        ...data,
-        updated_at: new Date().toISOString,
-      }
-      const putRequest = store.put(updated)
-      putRequest.onsuccess = () => resolve(true)
-      putRequest.onerror = () => reject(putRequest.error)
-    }
-    getRequest.onerror = () => reject(getRequest.error)
-  })
-}
+export const updatePersona = async (id: number, data: UpdatePersonaDto): Promise<boolean> => {
+  const store = await getStore('Persona', 'readwrite');
+  const existingPersona = await handleRequest(store.get(id));
+
+  if (!existingPersona) {
+    throw new Error('Persona not found');
+  }
+
+  const updatedPersona = {
+    ...existingPersona,
+    ...data,
+    updated_at: new Date().toISOString(),
+  };
+
+  await handleRequest(store.put(updatedPersona));
+
+  if (updatedPersona.group_id) {
+    await updateGroupTimestamp(updatedPersona.group_id);
+  }
+
+  return true;
+};
 
 export const deletePersona = async (id: number): Promise<boolean> => {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const req = db
-      .transaction('Persona', 'readwrite')
-      .objectStore('Persona')
-      .delete(id)
-    req.onsuccess = () => resolve(true)
-    req.onerror = () => reject(req.error)
-  })
-}
+  const store = await getStore('Persona', 'readwrite');
+  await handleRequest(store.delete(id));
+  return true;
+};
 
 export const listPersonas = async (): Promise<Persona[]> => {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction('Persona', 'readonly')
-    const store = transaction.objectStore('Persona')
-    const req = store.getAll()
+  const store = await getStore('Persona');
+  return (await handleRequest(store.getAll())) || [];
+};
 
-    req.onsuccess = () => {
-      resolve(req.result || [])
-    }
-
-    req.onerror = () => {
-      reject(req.error)
-    }
-  })
-}
+export const listPersonasByGroup = async (groupId: number | null): Promise<Persona[]> => {
+  const allPersonas = await listPersonas();
+  return groupId === null
+    ? allPersonas.filter(p => !p.group_id)
+    : allPersonas.filter(p => p.group_id === groupId);
+};
 
 export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
-  try {
-    const db = await openDB()
+  const store = await getStore('Persona', 'readwrite');
+  await Promise.all(ids.map(id => handleRequest(store.delete(id))));
+  return true;
+};
 
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction('Persona', 'readwrite')
-      const store = transaction.objectStore('Persona')
+export const groupPersonas = async (): Promise<GroupedPersonas> => {
+  const [personas, groups] = await Promise.all([listPersonas(), listGroups()]);
 
-      transaction.oncomplete = () => {
-        resolve(true)
-      }
+  const grouped: GroupedPersonas = {};
 
-      transaction.onerror = () => {
-        console.error('Bulk delete transaction error:', transaction.error)
-        reject(transaction.error)
-      }
+  groups.forEach(group => {
+    if (group.id !== undefined) {
+      grouped[group.id] = {
+        groupName: group.name,
+        personas: [],
+      };
+    }
+  });
 
-      ids.forEach((id) => {
-        const req = store.delete(id)
+  personas.forEach(persona => {
+    const groupId = persona.group_id;
+    const targetGroup = groupId && grouped[groupId] ? grouped[groupId] : (grouped['ungrouped'] ||= { groupName: 'Ungrouped', personas: [] });
+    targetGroup.personas.push(persona);
+  });
 
-        req.onerror = () => {
-          console.error(`Error deleting ID ${id}:`, req.error)
-          reject(req.error)
-        }
-      })
-    })
-  } catch (error) {
-    console.error('Error in bulkDeletePersonas:', error)
-    return Promise.reject(error)
-  }
-}
+  Object.values(grouped).forEach(group => {
+    group.personas.sort((a, b) => new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime());
+  });
+
+  return grouped;
+};

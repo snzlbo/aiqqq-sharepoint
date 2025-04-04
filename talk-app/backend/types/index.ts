@@ -152,3 +152,10 @@ export interface UpdateChatLogDto {
   token_count?: string;
   updated_at?: string;
 }
+
+export interface GroupedPersonas {
+  [groupId: string]: {
+    groupName: string
+    personas: Persona[]
+  }
+}
