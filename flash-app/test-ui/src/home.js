@@ -1,6 +1,6 @@
 import "./App.css";
 import { useState, useEffect, useMemo } from "react";
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   deleteGeneration,
   listGenerations
@@ -275,7 +275,6 @@ export function Home() {
 
       await generateSameIdeas(generationId);
 
-      // Update the generations list with the new generation
       await loadGenerations();
 
       setStatus("New banners generated successfully!");
@@ -382,8 +381,7 @@ export function Home() {
               backgroundColor: "#28a745",
               color: "white",
               border: "none",
-              borderRadius: "4px",
-              
+              borderRadius: "4px"
             }}
             onClick={() => {
               navigate("/expert");
@@ -611,7 +609,8 @@ export function Home() {
               >
                 <option value="all">All Generations</option>
                 <option value="pinned">Pinned</option>
-                <option value="updated">Updated (Image generated)</option>
+                <option value="updated">Updated </option>
+                <option value="image_generated">Image generated</option>
               </select>
             </div>
           </div>

@@ -18,8 +18,12 @@ export const filterGenerations = async (filterType: string) => {
         let banners = await getBannersByGenerationId(generation.id);
 
         banners = banners.sort((a, b) => {
+          if (a.image_generated && !b.image_generated) return -1;
+          if (!a.image_generated && b.image_generated) return 1;
+
           const dateA = new Date(a.updated_date).getTime();
           const dateB = new Date(b.updated_date).getTime();
+
           return dateB - dateA;
         });
 
@@ -38,6 +42,16 @@ export const filterGenerations = async (filterType: string) => {
             return updatedDate > createdDate;
           });
         }
+        if (filterType === "image_generated") {
+          filteredBanners = banners.filter((banner) => {
+            const imageFile = banner.image_generated;
+            if (imageFile) {
+              console.log("Image generated :", imageFile);
+              return true;
+            }
+            return false;
+          });
+        }
 
         return {
           ...generation,
@@ -47,6 +61,11 @@ export const filterGenerations = async (filterType: string) => {
     );
 
     const sortedGenerations = generationsWithBanners.sort((a, b) => {
+      const hasImageFileA = a.banners.some((banner) => banner.image_generated);
+      const hasImageFileB = b.banners.some((banner) => banner.image_generated);
+
+      if (hasImageFileA && !hasImageFileB) return -1;
+      if (!hasImageFileA && hasImageFileB) return 1;
       const latestUpdateA = Math.max(
         ...a.banners.map((banner) => new Date(banner.updated_date).getTime())
       );
@@ -65,7 +84,11 @@ export const filterGenerations = async (filterType: string) => {
           (generation) => generation.banners.length > 0
         );
         break;
-
+      case "image_generated":
+        filteredGenerations = sortedGenerations.filter((generation) =>
+          generation.banners.some((banner) => banner.image_generated)
+        );
+        break;
       case "all":
       default:
         filteredGenerations = sortedGenerations;

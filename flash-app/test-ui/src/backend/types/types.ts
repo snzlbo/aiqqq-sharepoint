@@ -36,6 +36,7 @@ export interface Banner extends BaseEntity {
   score: string;
   image_file: ArrayBuffer | Blob | null;
   updated_date: string;
+  image_generated: boolean;
 }
 
 export interface CreateBannerDto {
@@ -54,6 +55,8 @@ export interface UpdateBannerDto {
   image_prompt?: string;
   score?: string;
   image_file?: Blob | ArrayBuffer | null;
+  image_generated?: boolean;
+  updated_date?: string;
 }
 
 // Pin Types

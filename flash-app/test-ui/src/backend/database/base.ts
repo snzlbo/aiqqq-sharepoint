@@ -12,14 +12,14 @@ export const openDB = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains("Generation")) {
         const store = db.createObjectStore("Generation", {
           keyPath: "id",
-          autoIncrement: true,
+          autoIncrement: true
         });
         store.createIndex("created_date", "created_date", { unique: false });
         store.createIndex("keywords", "keywords", { unique: false });
         store.createIndex("error_message", "error_message", { unique: false });
         store.createIndex("theme", "theme", { unique: false });
         store.createIndex("idea_prompt", "idea_prompt", {
-          unique: false,
+          unique: false
         });
       }
 
@@ -27,7 +27,7 @@ export const openDB = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains("Banner")) {
         const store = db.createObjectStore("Banner", {
           keyPath: "id",
-          autoIncrement: true,
+          autoIncrement: true
         });
         store.createIndex("generation_id", "generation_id", { unique: false });
         store.createIndex("created_date", "created_date", { unique: false });
@@ -38,13 +38,16 @@ export const openDB = (): Promise<IDBDatabase> => {
         store.createIndex("image_prompt", "image_prompt", { unique: false });
         store.createIndex("score", "score", { unique: false });
         store.createIndex("image_file", "image_file", { unique: false });
+        store.createIndex("image_generated", "image_generated", {
+          unique: false
+        });
       }
 
       // Pin Table
       if (!db.objectStoreNames.contains("Pin")) {
         const store = db.createObjectStore("Pin", {
           keyPath: "id",
-          autoIncrement: true,
+          autoIncrement: true
         });
         store.createIndex("banner_id", "banner_id", { unique: false }); // Foreign Key Simulation
         store.createIndex("created_date", "created_date", { unique: false });
@@ -54,7 +57,7 @@ export const openDB = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains("PromptTemplate")) {
         const store = db.createObjectStore("PromptTemplate", {
           keyPath: "id",
-          autoIncrement: true,
+          autoIncrement: true
         });
         store.createIndex("idea_prompt", "idea_prompt", { unique: false });
         store.createIndex("image_prompt", "image_prompt", { unique: false });
@@ -68,7 +71,7 @@ export const openDB = (): Promise<IDBDatabase> => {
       if (!db.objectStoreNames.contains("SearchHistory")) {
         const store = db.createObjectStore("SearchHistory", {
           keyPath: "id",
-          autoIncrement: true,
+          autoIncrement: true
         });
         store.createIndex("search_query", "search_query", { unique: false });
         store.createIndex("created_date", "created_date", { unique: false });

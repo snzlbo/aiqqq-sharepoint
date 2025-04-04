@@ -407,6 +407,7 @@ export const generateImage = async (banner_id: GenerateImageBanner) => {
 
   const update_banner_data = {
     image_file: imageBlob,
+    image_generated: true,
     updated_date: new Date().toLocaleString()
   };
   const updated_data = await updateBanner(
