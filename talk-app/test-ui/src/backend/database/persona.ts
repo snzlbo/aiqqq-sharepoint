@@ -6,6 +6,9 @@ import {
   GEMINI_EXTRACT_TEXT_PROMPT,
   PERSONA_CHAT_PROMPT,
 } from '../static/prompt.ts'
+import { GroupedPersonas } from '../types'
+import { listGroups } from './group.ts'
+import { updateGroupTimestamp } from './group.ts';
 
 export const createPersona = async (data: CreatePersonaDto): Promise<number> => {
   const id = await addDataWithFK(
@@ -46,24 +49,38 @@ export const updatePersona = async (
   id: number,
   data: UpdatePersonaDto
 ): Promise<boolean> => {
-  const db = await openDB()
+  const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction('Persona', 'readwrite')
-    const store = tx.objectStore('Persona')
-    const getRequest = store.get(id)
-    getRequest.onsuccess = () => {
-      const updated = {
-        ...getRequest.result,
-        ...data,
-        updated_at: new Date().toISOString,
+    const tx = db.transaction('Persona', 'readwrite');
+    const store = tx.objectStore('Persona');
+    const getRequest = store.get(id);
+
+    getRequest.onsuccess = async () => {
+      const existingPersona = getRequest.result;
+      if (!existingPersona) {
+        reject(new Error('Persona not found'));
+        return;
       }
-      const putRequest = store.put(updated)
-      putRequest.onsuccess = () => resolve(true)
-      putRequest.onerror = () => reject(putRequest.error)
-    }
-    getRequest.onerror = () => reject(getRequest.error)
-  })
-}
+
+      const updated = {
+        ...existingPersona,
+        ...data,
+        updated_at: new Date().toISOString(),
+      };
+
+      const putRequest = store.put(updated);
+      putRequest.onsuccess = async () => {
+        if (updated.group_id) {
+          await updateGroupTimestamp(updated.group_id); // ✅ Ensure this line exists
+        }
+        resolve(true);
+      };
+      putRequest.onerror = () => reject(putRequest.error);
+    };
+
+    getRequest.onerror = () => reject(getRequest.error);
+  });
+};
 
 export const deletePersona = async (id: number): Promise<boolean> => {
   const db = await openDB()
@@ -93,6 +110,14 @@ export const listPersonas = async (): Promise<Persona[]> => {
     }
   })
 }
+
+export const listPersonasByGroup = async (groupId: number | null): Promise<Persona[]> => {
+  const allPersonas = await listPersonas();
+  if (groupId === null) {
+    return allPersonas.filter(p => !p.group_id);
+  }
+  return allPersonas.filter(p => p.group_id === groupId);
+};
 
 export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
   try {
@@ -125,3 +150,42 @@ export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
     return Promise.reject(error)
   }
 }
+
+export const groupPersonas = async (): Promise<GroupedPersonas> => {
+  const personas = await listPersonas();
+  const groups = await listGroups();
+
+  const grouped: GroupedPersonas = {};
+
+  groups.forEach(group => {
+    if (group.id !== undefined) {
+      grouped[group.id] = {
+        groupName: group.name,
+        personas: [],
+      };
+    }
+  });
+
+  personas.forEach(persona => {
+    const groupId = persona.group_id;
+
+    if (groupId !== null && groupId !== undefined && grouped[groupId]) {
+      grouped[groupId].personas.push(persona);
+    } else {
+      if (!grouped['ungrouped']) {
+        grouped['ungrouped'] = {
+          groupName: 'Ungrouped',
+          personas: [],
+        };
+      }
+      grouped['ungrouped'].personas.push(persona);
+    }
+  });
+
+  // ✅ Sort personas within each group by updated_at
+  Object.values(grouped).forEach(group => {
+    group.personas.sort((a, b) => new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime());
+  });
+
+  return grouped;
+};

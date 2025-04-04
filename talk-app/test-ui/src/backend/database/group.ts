@@ -60,18 +60,40 @@ export const deleteGroup = async (id: number): Promise<boolean> => {
 }
 
 export const listGroups = async (): Promise<Group[]> => {
-  const db = await openDB()
+  const db = await openDB();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction('Group', 'readonly')
-    const store = transaction.objectStore('Group')
-    const req = store.getAll()
+    const transaction = db.transaction('Group', 'readonly');
+    const store = transaction.objectStore('Group');
+    const req = store.getAll();
 
     req.onsuccess = () => {
-      resolve(req.result || [])
-    }
+      const groups = req.result || [];
+      groups.sort((a, b) => new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime()); // ✅ Ensure this line exists
+      resolve(groups);
+    };
 
-    req.onerror = () => {
-      reject(req.error)
-    }
-  })
-}
+    req.onerror = () => reject(req.error);
+  });
+};
+
+export const updateGroupTimestamp = async (groupId: number): Promise<void> => {
+  const db = await openDB();
+  const tx = db.transaction('Group', 'readwrite');
+  const store = tx.objectStore('Group');
+  const getRequest = store.get(groupId);
+
+  return new Promise((resolve, reject) => {
+    getRequest.onsuccess = () => {
+      const group = getRequest.result;
+      if (group) {
+        group.updated_at = new Date().toISOString(); // ✅ Ensure this line exists
+        const updateRequest = store.put(group);
+        updateRequest.onsuccess = () => resolve();
+        updateRequest.onerror = () => reject(updateRequest.error);
+      } else {
+        reject(new Error('Group not found'));
+      }
+    };
+    getRequest.onerror = () => reject(getRequest.error);
+  });
+};

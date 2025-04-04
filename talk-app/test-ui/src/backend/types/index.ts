@@ -151,3 +151,20 @@ export interface UpdateChatLogDto {
   token_count?: string;
   updated_at?: string;
 }
+
+export interface Group {
+  id?: number
+  name: string
+  created_date?: string
+  updated_at?: string
+}
+
+export interface CreatePersonaDto extends Omit<Persona, 'id' | 'created_date' | 'updated_at'> {}
+export interface UpdatePersonaDto extends Partial<CreatePersonaDto> {}
+
+export interface GroupedPersonas {
+  [groupId: string]: {
+    groupName: string
+    personas: Persona[]
+  }
+}
