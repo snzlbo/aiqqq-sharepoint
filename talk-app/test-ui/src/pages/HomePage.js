@@ -2,6 +2,9 @@
 import { updatePersona } from '../backend/database/persona.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPersona, groupPersonas, listPersonas } from '../backend/database/persona.ts'
+import { updatePersona } from '../backend/database/persona.ts'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPersona, groupPersonas, listPersonas } from '../backend/database/persona.ts'
 
 import { generateImage,image2Text } from '../backend/utils/imageApi.ts'
 import { listPersonasByGroup } from '../backend/database/persona.ts'
@@ -441,8 +444,36 @@ function HomePage() {
               border: 'none',
               borderRadius: '4px',
               cursor: 'pointer',
+              position: 'static',
+              padding: '8px 12px',
+              fontSize: '16px',
+              backgroundColor: '#007bff',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer',
             }}
           >
+            Import JSON
+          </button>
+
+          {groups.map((group) => {
+            const groupId = group.id;
+            const groupData = groupedPersonas[groupId];
+
+            if (!groupData || !groupData.personas.length) return null;
+
+            return (
+              <div key={groupId}>
+                <h3>{groupData.groupName}</h3>
+                <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(4, 1fr)' }}>
+                  {groupData.personas.map((persona) => (
+                    <PersonaCard key={persona.id} persona={persona} fetch={fetchData} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
             Import JSON
           </button>
 
@@ -467,6 +498,9 @@ function HomePage() {
       </div>
         
 
+      </div>
+        
+
       <input
         type="file"
         accept=".json"
@@ -488,6 +522,7 @@ function HomePage() {
         }}
       />
     </div>
+    
     
   )
 }
