@@ -42,6 +42,6 @@ export const listGroups = async (): Promise<Group[]> => {
   const groups = await handleRequest(store.getAll());
 
   return (groups || []).sort(
-    (a, b) => new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime()
+    (a, b) => new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || b.created_date).getTime()
   );
 };
