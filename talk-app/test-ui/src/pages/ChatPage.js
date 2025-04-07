@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react'
+'use client'
+
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getChatAnswer } from '../backend/utils/chatApi.ts'
+import { answer } from '../backend/utils/chatApi.ts'
 import { getPersonaById } from '../backend/database/persona.ts'
 import { createChatLog } from '../backend/database/chatlog.ts'
+import { v4 as uuidv4 } from 'uuid'
 
 function ChatPage() {
   const { id } = useParams()
@@ -10,69 +13,134 @@ function ChatPage() {
   const [messages, setMessages] = useState([])
   const [persona, setPersona] = useState({})
   const [input, setInput] = useState('')
-  const navigate = useNavigate();
-  const [conversationId, setConversationId] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false)
+  const navigate = useNavigate()
+  const [conversationId, setConversationId] = useState(uuidv4().slice(0, 7))
+  const [language, setLanguage] = useState('en')
+  const messagesEndRef = useRef(null)
+  const abortControllerRef = useRef(null)
 
   useEffect(() => {
     setIsLoading(true)
-    
-    // Fetch persona details
+
     getPersonaById(Number(id))
-      .then((persona) => setPersona(persona))
+      .then((persona) => {
+        return setPersona(persona)
+      })
       .finally(() => setIsLoading(false))
 
-    // Manage conversation ID
-    const storedConversationId = sessionStorage.getItem(`conversation_${id}`);
+    const storedConversationId = sessionStorage.getItem(`conversation_${id}`)
     if (storedConversationId) {
-      setConversationId(storedConversationId);
+      setConversationId(storedConversationId)
     } else {
-      const newConversationId = `conv-${id}-${Date.now()}`;
-      sessionStorage.setItem(`conversation_${id}`, newConversationId);
-      setConversationId(newConversationId);
+      const newConversationId = `conv-${id}-${Date.now()}`
+      sessionStorage.setItem(`conversation_${id}`, newConversationId)
+      setConversationId(newConversationId)
+    }
+
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+      }
     }
   }, [id])
 
-  const sendChat = async () => {
-    if (!input.trim()) return
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
 
-    setMessages((prevMessages) => [...prevMessages, { role: 'user', content: input }])
+  const handleLanguageChange = (e) => {
+    const newLanguage = e.target.value
+    setLanguage(newLanguage)
+    console.log('Language changed to:', newLanguage)
+  }
+
+  const stopStreaming = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+      setIsStreaming(false)
+    }
+  }
+
+  const sendChat = async () => {
+    if (!input.trim() || isStreaming) return
+
+    abortControllerRef.current = new AbortController()
+
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { role: 'user', content: input },
+    ])
+
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { role: 'assistant', content: '' },
+    ])
+
+    setIsStreaming(true)
 
     try {
-      const response = await getChatAnswer(input)
-      setMessages((prevMessages) => [...prevMessages, { role: 'assistant', content: response }])
+      const stream = await answer(language, conversationId, input, Number(id))
+      let fullResponse = ''
 
-      // Create ChatLog for User Input
-      await createChatLog({
-        persona_id: Number(id),
-        conversation_id: conversationId,
-        content: input,
-        prompt: input,
-        role: 'user',
-        model: 'gpt-4o',
-      })
+      for await (const chunk of stream) {
+        if (abortControllerRef.current?.signal.aborted) {
+          break
+        }
 
-      // Create ChatLog for Assistant Response
-      await createChatLog({
-        persona_id: Number(id),
-        conversation_id: conversationId,
-        content: response,
-        prompt: input,
-        role: 'assistant',
-        model: 'gpt-4o',
-      })
+        const updatedResponse = fullResponse + chunk
+        fullResponse = updatedResponse
+
+        setMessages((prevMessages) => {
+          const updatedMessages = [...prevMessages]
+          updatedMessages[updatedMessages.length - 1] = {
+            role: 'assistant',
+            content: updatedResponse,
+          }
+          return updatedMessages
+        })
+      }
+
+      // Only save to database if not aborted
+      if (!abortControllerRef.current?.signal.aborted) {
+        // Save the complete response to the database
+        await createChatLog({
+          persona_id: Number(id),
+          conversation_id: conversationId,
+          content: fullResponse,
+          prompt: input,
+          role: 'assistant',
+          model: 'gpt-4o',
+        })
+      }
     } catch (error) {
-      console.error('Error in fetching chat answer:', error)
+      // Only show error if not aborted
+      if (!abortControllerRef.current?.signal.aborted) {
+        console.error('Error in fetching chat answer:', error)
+        // Update the placeholder message to show the error
+        setMessages((prevMessages) => {
+          const updatedMessages = [...prevMessages]
+          updatedMessages[updatedMessages.length - 1] = {
+            role: 'assistant',
+            content: 'Sorry, there was an error generating a response.',
+          }
+          return updatedMessages
+        })
+      }
+    } finally {
+      setIsStreaming(false)
+      setInput('')
+      abortControllerRef.current = null
     }
-    setInput('')
   }
 
   return (
     <>
       {loading && <>Loading...</>}
       <div>
-        <button onClick={() => navigate(`/chatlogs`)}>
-          📜 View Chat Logs
-        </button>
+        <button onClick={() => navigate(`/chatlogs`)}>📜 View Chat Logs</button>
       </div>
       <div
         style={{
@@ -105,6 +173,14 @@ function ChatPage() {
             ⬅️ Back
           </button>
           <h1>Chat with Persona {persona?.name ?? id}</h1>
+          <select
+            value={language}
+            onChange={handleLanguageChange}
+            style={{ marginLeft: 'auto' }}
+          >
+            <option value="en">English</option>
+            <option value="ja">Japanese</option>
+          </select>
         </div>
         <div
           style={{
@@ -132,8 +208,12 @@ function ChatPage() {
             >
               <strong>{message.role === 'user' ? 'You' : 'Assistant'}:</strong>{' '}
               {message.content}
+              {index === messages.length - 1 &&
+                message.role === 'assistant' &&
+                isStreaming && <span className="cursor-blink">|</span>}
             </div>
           ))}
+          <div ref={messagesEndRef} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'row', gap: '16px' }}>
           <input
@@ -149,15 +229,48 @@ function ChatPage() {
               borderRadius: '8px',
               border: '1px solid #ccc',
             }}
+            disabled={isStreaming}
           />
-          <button
-            onClick={sendChat}
-            style={{ padding: '12px 8px', borderRadius: '8px' }}
-          >
-            Send
-          </button>
+          {isStreaming ? (
+            <button
+              onClick={stopStreaming}
+              style={{
+                padding: '12px 8px',
+                borderRadius: '8px',
+                backgroundColor: '#dc3545',
+                color: 'white',
+              }}
+            >
+              Stop
+            </button>
+          ) : (
+            <button
+              onClick={sendChat}
+              style={{
+                padding: '12px 8px',
+                borderRadius: '8px',
+              }}
+            >
+              Send
+            </button>
+          )}
         </div>
       </div>
+      <style jsx>{`
+        .cursor-blink {
+          animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+          from,
+          to {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0;
+          }
+        }
+      `}</style>
     </>
   )
 }

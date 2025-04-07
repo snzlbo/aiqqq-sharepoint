@@ -63,12 +63,31 @@ export interface Group extends BaseEntity {
 }
 export interface Chatlog extends BaseEntity {
   conversation_id: string
-  persona_id: string
+  persona_id: number
   content: string
   prompt: string
   role: string
   model: string
   token_count: string
+}
+
+export interface CreateChatLogDto {
+  persona_id: number
+  conversation_id: string
+  content: string
+  prompt: string
+  role: string
+  model: string
+  token_count?: string
+}
+
+export interface UpdateChatLogDto {
+  content?: string
+  prompt?: string
+  role?: string
+  model?: string
+  token_count?: string
+  updated_at?: string
 }
 
 export interface SearchHistory extends BaseEntity {
@@ -87,6 +106,13 @@ export interface UpdatePromptTemplateDto extends BaseEntity {
   gemini_extract_text_prompt?: string
   format_extraction_prompt?: string
   dalle_prompt?: string
+}
+
+export interface GroupedPersonas {
+  [groupId: string]: {
+    groupName: string
+    personas: Persona[]
+  }
 }
 
 // API Response Types
@@ -120,44 +146,4 @@ export interface PaginationParams {
 
 export interface PersonaQueryParams extends PaginationParams {
   id: string
-}
-
-// types.ts
-export interface ChatLog {
-  id: number;
-  persona_id: string;
-  created_at: string;
-  updated_at?: string;
-  conversation_id: string;
-  content: string;
-  prompt: string;
-  role: string;
-  model: string;
-  token_count?: string;
-}
-
-export interface CreateChatLogDto {
-  persona_id: string;
-  conversation_id: string;
-  content: string;
-  prompt: string;
-  role: string;
-  model: string;
-  token_count?: string;
-}
-
-export interface UpdateChatLogDto {
-  content?: string;
-  prompt?: string;
-  role?: string;
-  model?: string;
-  token_count?: string;
-  updated_at?: string;
-}
-
-export interface GroupedPersonas {
-  [groupId: string]: {
-    groupName: string
-    personas: Persona[]
-  }
 }
