@@ -3,7 +3,7 @@ import type {
   Banner,
   CreateBannerDto,
   UpdateBannerDto
-} from "../types/types.ts";
+} from "../types/index.ts";
 
 export const insertBanner = async (data: CreateBannerDto): Promise<number> => {
   return addDataWithFK(

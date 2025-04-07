@@ -1,4 +1,4 @@
-import type { Generation } from "../types/types.ts";
+import type { Generation } from "../types/index.ts";
 import { listGenerations } from "../database/generation.ts";
 import { listPins } from "../database/pin.ts";
 import { getBannersByGenerationId } from "../database/banner.ts";

@@ -87,6 +87,7 @@ export interface PromptTemplate extends BaseEntity {
   created_date: string;
   updated_date?: string;
 }
+
 export interface IdeaModelDto {
   idea_model: "Gemini" | "ChatGPT";
 }

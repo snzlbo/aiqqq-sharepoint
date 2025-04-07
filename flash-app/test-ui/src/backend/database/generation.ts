@@ -3,7 +3,7 @@ import type {
   Generation,
   CreateGenerationDto,
   UpdateGenerationDto
-} from "../types/types.ts";
+} from "../types/index.ts";
 import { getBannersByGenerationId } from "./banner.ts";
 
 export const insertGeneration = async (

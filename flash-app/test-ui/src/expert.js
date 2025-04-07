@@ -6,20 +6,19 @@ import {
   updateLastDataImageModel as setImageModel,
   updateLastDataIdeaPrompt as setIdeaPrompt,
   updateLastDataImagePrompt as setImagePrompt,
-  initPromptTemplate as addPromptTemplate,
-  test_data
+  initPromptTemplate as addPromptTemplate
 } from "./backend/database/prompt.ts";
-
+import { default_prompt } from "./backend/static/prompt.ts";
 export function Expert() {
   const navigate = useNavigate();
   const [selectedImageModel, setSelectedImageModel] = useState("");
   const [selectedIdeaModel, setSelectedIdeaModel] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [selectedIdeaPrompt, setSelectedIdeaPrompt] = useState(
-    test_data.idea_prompt
+    default_prompt.idea_prompt
   );
   const [selectedImagePrompt, setSelectedImagePrompt] = useState(
-    test_data.image_prompt
+    default_prompt.image_prompt
   );
 
   return (
@@ -164,7 +163,7 @@ export function Expert() {
               marginTop: "20px",
               width: "100%"
             }}
-            onClick={() => addPromptTemplate(test_data)}
+            onClick={() => addPromptTemplate(default_prompt)}
           >
             Init Prompt Template
           </button>

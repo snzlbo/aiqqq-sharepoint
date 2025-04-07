@@ -1,5 +1,5 @@
 import { openDB } from "./base.ts";
-import type { CreateSearchHistoryDto, SearchHistory } from "../types/types.ts";
+import type { CreateSearchHistoryDto, SearchHistory } from "../types/index.ts";
 
 export const insertSearchHistory = async (
   data: CreateSearchHistoryDto
@@ -10,7 +10,7 @@ export const insertSearchHistory = async (
   return new Promise((resolve, reject) => {
     const request = store.add({
       ...data,
-      created_date: new Date().toLocaleString(),
+      created_date: new Date().toLocaleString()
     });
     request.onsuccess = () => resolve(request.result as string);
     request.onerror = () => reject(request.error);
@@ -32,7 +32,7 @@ export const listSearchHistory = async (): Promise<SearchHistory[]> => {
         const cursor = request.result;
         if (cursor && histories.length < 10) {
           histories.push({
-            ...cursor.value,
+            ...cursor.value
           });
           cursor.continue();
         } else {

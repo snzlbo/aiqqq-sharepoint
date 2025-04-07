@@ -1,5 +1,5 @@
 import { loadOpenAIKey } from "./loadKey.ts";
-import type { ChatCompletionResponse, ChatPrompt } from "../types/types.ts";
+import type { ChatCompletionResponse, ChatPrompt } from "../types/index.ts";
 
 export async function getChatAnswer(
   prompt: string,

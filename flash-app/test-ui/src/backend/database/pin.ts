@@ -5,7 +5,7 @@ import type {
   Banner,
   CreatePinDto,
   UnPinDto
-} from "../types/types.ts";
+} from "../types/index.ts";
 
 export const addPin = async (bannerId: CreatePinDto) => {
   try {

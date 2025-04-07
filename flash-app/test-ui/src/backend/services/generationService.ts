@@ -22,7 +22,7 @@ import type {
   UpdateGenerationDto,
   GenerationOptions,
   GenerateImageBanner
-} from "../types/types.ts";
+} from "../types/index.ts";
 import { getLastPromptTemplate } from "../database/prompt.ts";
 
 const default_params = await getLastPromptTemplate();
