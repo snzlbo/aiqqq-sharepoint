@@ -16,7 +16,6 @@ const createPromptTemplate = async ({
     }
 
     const promptId = await addDataWithFK('PromptTemplate', promptData)
-    console.log('PromptTemplate added with ID:', promptId)
     return promptId
   } catch (error) {
     console.error('Error adding prompt template:', error)

@@ -28,6 +28,98 @@ export const getChatLogById = async (id: number): Promise<ChatLog | null> => {
   })
 }
 
+export const getChatLogsByConversationId = async (conversation_id: string) => {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('Chatlog', 'readonly');
+    const store = transaction.objectStore('Chatlog');
+    const index = store.index('conversation_id');  // Ensure an index exists
+    const req = index.getAll(conversation_id);
+
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+};
+
+export async function getChatLogsByPersonaId(personaId: number) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("TalkMock");
+
+    request.onsuccess = (event) => {
+      const db = (event.target as IDBOpenDBRequest).result;
+      const transaction = db.transaction(["Chatlog"], "readonly");
+      const store = transaction.objectStore("Chatlog");
+      const index = store.index("persona_id");
+
+      const chatLogs: Record<string, any[]> = {}; // Grouped by conversation_id
+
+      const cursorRequest = index.openCursor(IDBKeyRange.only(personaId));
+
+      cursorRequest.onsuccess = (event) => {
+        const cursor = (event.target as IDBRequest<IDBCursorWithValue>).result;
+
+        if (cursor) {
+          const log = cursor.value;
+          const conversation_id = log.conversation_id;
+
+          if (!chatLogs[conversation_id]) {
+            chatLogs[conversation_id] = [];
+          }
+          chatLogs[conversation_id].push(log);
+
+          cursor.continue();
+        } else {
+          // Sort messages within each conversation by timestamp
+          Object.keys(chatLogs).forEach((conversation_id) => {
+            chatLogs[conversation_id].sort((a, b) => a.timestamp - b.timestamp);
+          });
+
+          resolve(chatLogs);
+        }
+      };
+
+      cursorRequest.onerror = () => reject("Failed to fetch chat logs");
+    };
+
+    request.onerror = () => reject("Failed to open database");
+  });
+}
+
+
+
+export async function getLastMessages() {
+  const db = await openDB() // Ensure you have a function to open IndexedDB
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('chatlogs', 'readonly')
+    const store = tx.objectStore('chatlogs')
+    const request = store.getAll()
+
+    request.onsuccess = () => {
+      const allLogs: any[] = request.result // Now it's an array
+      const conversations: Record<string, any> = {}
+
+      allLogs.forEach(log => {
+        if (!conversations[log.conversation_id] || new Date(log.timestamp) > new Date(conversations[log.conversation_id].timestamp)) {
+          conversations[log.conversation_id] = log
+        }
+      })
+
+      resolve(
+        Object.values(conversations).map(log => ({
+          conversation_id: log.conversation_id,
+          lastMessage: log.content,
+          timestamp: log.timestamp,
+          date: log.timestamp.split('T')[0], // Extract date
+          time: log.timestamp.split('T')[1].split('.')[0], // Extract time
+        }))
+      )
+    }
+
+    request.onerror = () => reject(request.error)
+  })
+}
+
+
 export const updateChatLog = async (
   id: number,
   data: UpdateChatLogDto

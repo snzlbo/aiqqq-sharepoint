@@ -12,8 +12,8 @@ export interface Persona extends BaseEntity {
   profile_description: string
   other_description: string
 
-  original_file: ArrayBuffer
-  thumb_file: ArrayBuffer
+  original_file: Blob
+  thumb_file: Blob
 
   status: number
   extraction_prompt: string
@@ -79,12 +79,14 @@ export interface PromptTemplate extends BaseEntity {
   chat_prompt: string
   gemini_extract_text_prompt: string
   format_extraction_prompt: string
+  dalle_prompt: string
 }
 
 export interface UpdatePromptTemplateDto extends BaseEntity {
   chat_prompt?: string
   gemini_extract_text_prompt?: string
   format_extraction_prompt?: string
+  dalle_prompt?: string
 }
 
 // API Response Types

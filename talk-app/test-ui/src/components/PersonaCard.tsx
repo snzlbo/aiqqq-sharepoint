@@ -2,8 +2,17 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { deletePersona } from '../backend/database/persona.ts'
 import ProfileAvatar from './ProfileAvatar.tsx'
+import { Persona } from '../backend/types/index.ts'
 
-export function PersonaCard({ persona, fetch }) {
+export function PersonaCard({
+  persona,
+  fetch,
+  onClick,
+}: {
+  persona: Persona
+  fetch: () => Promise<void>
+  onClick?: () => void
+}) {
   const navigate = useNavigate()
   const [hover, setHover] = useState(false)
 
@@ -26,7 +35,7 @@ export function PersonaCard({ persona, fetch }) {
       }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      onClick={() => console.log('Select Persona:', persona)}
+      onClick={onClick}
     >
       <div
         style={{

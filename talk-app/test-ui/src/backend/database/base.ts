@@ -4,6 +4,7 @@ import {
   GEMINI_EXTRACT_TEXT_PROMPT,
   DALLE_PROMPT,
 } from '../static/prompt.ts'
+import { createGroup } from './group.ts'
 
 const DB_NAME = 'TalkMock'
 const DB_VERSION = 1
@@ -15,7 +16,7 @@ const openDB = (): Promise<IDBDatabase> => {
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result
 
-      //PERSONA TABLE
+      // PERSONA TABLE
       if (!db.objectStoreNames.contains('Persona')) {
         const store = db.createObjectStore('Persona', {
           keyPath: 'id',
@@ -46,7 +47,7 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('group_id', 'group_id', { unique: false })
       }
 
-      //GROUP TABLE
+      // GROUP TABLE
       if (!db.objectStoreNames.contains('Group')) {
         const store = db.createObjectStore('Group', {
           keyPath: 'id',
@@ -58,7 +59,7 @@ const openDB = (): Promise<IDBDatabase> => {
       }
 
       // CHATLOG TABLE
-      if (!db.objectStoreNames.contains('Chatlog ')) {
+      if (!db.objectStoreNames.contains('Chatlog')) {
         const store = db.createObjectStore('Chatlog', {
           keyPath: 'id',
           autoIncrement: true,
@@ -76,7 +77,7 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('token_count', 'token_count', { unique: false })
       }
 
-      //SEARCH HISTORY TABLE
+      // SEARCH HISTORY TABLE
       if (!db.objectStoreNames.contains('SearchHistory')) {
         const store = db.createObjectStore('SearchHistory', {
           keyPath: 'id',
@@ -86,12 +87,14 @@ const openDB = (): Promise<IDBDatabase> => {
         store.createIndex('group_id', 'group_id', { unique: false })
       }
 
-      //PROMPT TEMPLATE TABLE
+      // PROMPT TEMPLATE TABLE
       if (!db.objectStoreNames.contains('PromptTemplate')) {
         const store = db.createObjectStore('PromptTemplate', {
           keyPath: 'id',
           autoIncrement: true,
         })
+        store.createIndex('created_at', 'created_at', { unique: false })
+        store.createIndex('updated_at', 'updated_at', { unique: false })
         store.createIndex('chat_prompt', 'chat_prompt', { unique: false })
         store.createIndex('dalle_prompt', 'dalle_prompt', { unique: false })
         store.createIndex(
@@ -105,13 +108,12 @@ const openDB = (): Promise<IDBDatabase> => {
           { unique: false }
         )
 
-        // Add initial values to prompt templates
         store.transaction.oncomplete = () => {
           const promptTemplateStore = db
             .transaction('PromptTemplate', 'readwrite')
             .objectStore('PromptTemplate')
-
           promptTemplateStore.add({
+            created_at: new Date().toISOString(),
             chat_prompt: PERSONA_CHAT_PROMPT,
             gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
             dalle_prompt: DALLE_PROMPT,
@@ -166,18 +168,20 @@ const addDataWithFK = async (
   })
 }
 
-const getStore = async (storeName: string, mode: IDBTransactionMode = 'readonly') => {
-  const db = await openDB();
-  const tx = db.transaction(storeName, mode);
-  return tx.objectStore(storeName);
-};
+const getStore = async (
+  storeName: string,
+  mode: IDBTransactionMode = 'readonly'
+) => {
+  const db = await openDB()
+  const tx = db.transaction(storeName, mode)
+  return tx.objectStore(storeName)
+}
 
 const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
   return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-};
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
 
-export { openDB, addDataWithFK, getStore, handleRequest}
-
+export { openDB, addDataWithFK, getStore, handleRequest }
