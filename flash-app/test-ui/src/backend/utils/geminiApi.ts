@@ -16,10 +16,10 @@ const getAccessToken = async () => {
   }
 };
 
-export const getChatAnswer = async (prompt: string) => {
+export const getChatAnswer = async (prompt: string, model: string) => {
   try {
     const genAI = await getGeminiClient();
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const modelGen = genAI.getGenerativeModel({ model: model });
 
     const isIdeaGeneration = !prompt.includes("translatedIdeas");
 
@@ -29,10 +29,10 @@ export const getChatAnswer = async (prompt: string) => {
 
     const formattedPrompt = `${systemPrompt}\n\n${prompt}`;
 
-    const result = await model.generateContent([
+    const result = await modelGen.generateContent([
       {
-        text: formattedPrompt,
-      },
+        text: formattedPrompt
+      }
     ]);
 
     const response = await result.response;
@@ -66,34 +66,34 @@ export const getChatAnswer = async (prompt: string) => {
   }
 };
 
-export const generateImage = async (prompt: string) => {
+export const generateImage = async (prompt: string, model: string) => {
   try {
     const apiKey = await getAccessToken();
-    const model = "gemini-1.5-flash";
+
     const url = `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${apiKey}`;
 
     const requestBody = {
       contents: [
         {
           role: "user",
-          parts: [{ text: prompt.trim() }],
-        },
+          parts: [{ text: prompt.trim() }]
+        }
       ],
       generationConfig: {
         temperature: 0.7,
         topK: 1,
         topP: 1,
-        maxOutputTokens: 2048,
-      },
+        maxOutputTokens: 2048
+      }
     };
 
     console.log("Sending image generation request to Gemini...");
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
       },
-      body: JSON.stringify(requestBody),
+      body: JSON.stringify(requestBody)
     });
 
     if (!response.ok) {

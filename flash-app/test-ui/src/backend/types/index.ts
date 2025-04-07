@@ -21,9 +21,11 @@ export interface CreateGenerationDto {
 }
 
 export interface UpdateGenerationDto {
-  theme?: string;
-  keywords?: string[];
+  theme: string;
+  keywords: string[];
+  idea_prompt: string;
   error_message?: string;
+  updated_date?: string;
 }
 
 // Banner Types
@@ -36,6 +38,7 @@ export interface Banner extends BaseEntity {
   score: string;
   image_file: ArrayBuffer | Blob | null;
   updated_date: string;
+  image_generated: boolean;
 }
 
 export interface CreateBannerDto {
@@ -54,6 +57,8 @@ export interface UpdateBannerDto {
   image_prompt?: string;
   score?: string;
   image_file?: Blob | ArrayBuffer | null;
+  image_generated?: boolean;
+  updated_date?: string;
 }
 
 // Pin Types
@@ -74,26 +79,29 @@ export interface UnPinDto {
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  idea_prompt?: string;
-  image_prompt?: string;
-  idea_model?: string;
-  image_model?: string;
-  updated_date?: string;
+  idea_model: "Gemini" | "ChatGPT";
+  image_model: "ChatGPT" | "Gemini" | "Firefly";
   language: "English" | "Japanese";
+  idea_prompt: string;
+  image_prompt: string;
+  created_date: string;
+  updated_date?: string;
 }
 
-export interface CreatePromptTemplateDto {
-  idea_prompt?: string;
-  image_prompt?: string;
-  idea_model?: string;
-  image_model?: string;
+export interface IdeaModelDto {
+  idea_model: "Gemini" | "ChatGPT";
 }
-
-export interface UpdatePromptTemplateDto extends PromptTemplate {
-  idea_prompt?: string;
-  image_prompt?: string;
-  idea_model?: string;
-  image_model?: string;
+export interface ImageModelDto {
+  image_model: "ChatGPT" | "Gemini" | "Firefly";
+}
+export interface IdeaPromptDto {
+  idea_prompt: string;
+}
+export interface ImagePromptDto {
+  image_prompt: string;
+}
+export interface LanguageDto {
+  language: "English" | "Japanese";
 }
 
 // SearchHistory Types

@@ -2,8 +2,8 @@ import { openDB } from "./base.ts";
 import type {
   Generation,
   CreateGenerationDto,
-  UpdateGenerationDto,
-} from "../types/types.ts";
+  UpdateGenerationDto
+} from "../types/index.ts";
 import { getBannersByGenerationId } from "./banner.ts";
 
 export const insertGeneration = async (
@@ -16,7 +16,7 @@ export const insertGeneration = async (
   return new Promise((resolve, reject) => {
     const request = store.add({
       ...data,
-      created_date: new Date().toLocaleString(),
+      created_date: new Date().toLocaleString()
     });
 
     request.onsuccess = () => resolve(request.result as number);
@@ -52,6 +52,9 @@ export const listGenerations = async () => {
         let banners = await getBannersByGenerationId(generation.id);
 
         banners = banners.sort((a, b) => {
+          if (a.image_generated && !b.image_generated) return -1;
+          if (!a.image_generated && b.image_generated) return 1;
+
           const dateA = new Date(a.updated_date).getTime();
           const dateB = new Date(b.updated_date).getTime();
           return dateB - dateA;
@@ -59,7 +62,7 @@ export const listGenerations = async () => {
 
         return {
           ...generation,
-          banners,
+          banners
         };
       })
     );
@@ -69,6 +72,12 @@ export const listGenerations = async () => {
     );
 
     const sortedGenerations = generationsWithNonEmptyBanners.sort((a, b) => {
+      const hasImageFileA = a.banners.some((banner) => banner.image_generated);
+      const hasImageFileB = b.banners.some((banner) => banner.image_generated);
+
+      if (hasImageFileA && !hasImageFileB) return -1;
+      if (!hasImageFileA && hasImageFileB) return 1;
+
       const latestUpdateA = Math.max(
         ...a.banners.map((banner) => new Date(banner.updated_date).getTime())
       );

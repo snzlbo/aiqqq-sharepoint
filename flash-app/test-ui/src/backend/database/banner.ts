@@ -2,15 +2,15 @@ import { openDB, addDataWithFK } from "./base.ts";
 import type {
   Banner,
   CreateBannerDto,
-  UpdateBannerDto,
-} from "../types/types.ts";
+  UpdateBannerDto
+} from "../types/index.ts";
 
 export const insertBanner = async (data: CreateBannerDto): Promise<number> => {
   return addDataWithFK(
     "Banner",
     {
       ...data,
-      created_date: new Date().toLocaleString(),
+      created_date: new Date().toLocaleString()
     },
     { store: "Generation", key: "generation_id" }
   );
@@ -38,7 +38,7 @@ export const getBannersByGenerationId = async (
     request.onsuccess = () => {
       const banners = request.result.map((banner) => ({
         ...banner,
-        image_file: new Blob([banner.image_file], { type: "image/png" }),
+        image_file: new Blob([banner.image_file], { type: "image/png" })
       }));
       resolve(banners);
     };
@@ -55,7 +55,7 @@ export const listBanners = async () => {
     request.onsuccess = () => {
       const banners = request.result.map((banner) => ({
         ...banner,
-        image_file: new Blob([banner.image_file], { type: "image/png" }),
+        image_file: new Blob([banner.image_file], { type: "image/png" })
       }));
       resolve(banners);
     };
@@ -64,7 +64,7 @@ export const listBanners = async () => {
 };
 
 export const updateBanner = async (
-  id,
+  id: number,
   data: UpdateBannerDto
 ): Promise<boolean> => {
   const db = await openDB();
