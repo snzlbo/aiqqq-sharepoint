@@ -166,4 +166,18 @@ const addDataWithFK = async (
   })
 }
 
-export { openDB, addDataWithFK }
+const getStore = async (storeName: string, mode: IDBTransactionMode = 'readonly') => {
+  const db = await openDB();
+  const tx = db.transaction(storeName, mode);
+  return tx.objectStore(storeName);
+};
+
+const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+};
+
+export { openDB, addDataWithFK, getStore, handleRequest}
+

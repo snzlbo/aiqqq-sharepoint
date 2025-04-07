@@ -1,7 +1,10 @@
 'use client'
+import { updatePersona } from '../backend/database/persona.ts'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPersona, groupPersonas, listPersonas } from '../backend/database/persona.ts'
 
-import { useEffect, useRef, useState } from 'react'
-import { createPersona, listPersonas } from '../backend/database/persona.ts'
+import { generateImage,image2Text } from '../backend/utils/imageApi.ts'
+import { listPersonasByGroup } from '../backend/database/persona.ts'
 
 import { PersonaCard } from '../components/PersonaCard.tsx'
 import ProfileAvatar from '../components/ProfileAvatar.tsx'
@@ -10,7 +13,6 @@ import {
   base64ToBlob,
   loadPersonasFromFile,
 } from '../backend/database/logic.ts'
-import { generateImage, image2Text } from '../backend/utils/imageApi.ts'
 import { getPromptTemplate } from '../backend/database/prompt.ts'
 
 function HomePage() {
@@ -35,6 +37,30 @@ function HomePage() {
   const [groups, setGroups] = useState([])
   const [prompts, setPrompts] = useState({})
   const [selectedGroupId, setSelectedGroupId] = useState(null)
+  const [groupedPersonas, setGroupedPersonas] = useState({})
+
+  const [selectedFilterGroupId, setSelectedFilterGroupId] = useState('')
+  const [filteredPersonas, setFilteredPersonas] = useState([])
+
+
+  const fetchData = useCallback(async () => {
+    const groupsData = await listGroups();
+    const groupedData = await listPersonasByGroup();
+    const personas = await listPersonasByGroup(selectedFilterGroupId ? selectedFilterGroupId : undefined);
+    const prompts = await getPromptTemplate();
+  
+    console.log('Groups sorted by updated_at:', groupsData);
+    console.log('Grouped personas:', groupedData);
+    console.log(prompts)
+    setGroups(groupsData);
+    setGroupedPersonas(groupedData);
+    setFilteredPersonas(personas);
+    setPrompts(prompts)
+  }, [selectedFilterGroupId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleCreate = async () => {
     setIsLoading(true)
@@ -68,9 +94,9 @@ function HomePage() {
       group_id: Number(selectedGroupId) ?? null,
     })
 
+    await fetchData();
+
     setIsLoading(false)
-    const res = await listPersonas()
-    setPersonas(res)
   }
 
   const handleFiles = (event, type) => {
@@ -121,17 +147,21 @@ function HomePage() {
     }
   }
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const res = await listPersonas()
-      const groupsData = await listGroups()
-      const prompts = await getPromptTemplate()
-      setPersonas(res)
-      setGroups(groupsData)
-      setPrompts(prompts)
-    }
-    fetchData()
-  }, [])
+  // Test listPersonas
+  const testListPersonas = async () => {
+    const personas = await listPersonas('descending');
+    console.log('All personas sorted:', personas);
+    setPersonas(personas);
+  };
+
+  // Test listPersonasByGroup
+  const testListPersonasByGroup = async () => {
+    const grouped = await listPersonasByGroup(selectedFilterGroupId || undefined);
+    console.log('Grouped personas:', grouped);
+    setGroupedPersonas(grouped);
+  };
+
+
 
   return (
     <div
@@ -141,6 +171,8 @@ function HomePage() {
         gap: '2rem',
         backgroundColor: '#E7E7E7',
         minHeight: '100vh',
+        height: '100vh', 
+        overflow: 'hidden', 
       }}
     >
       <form
@@ -155,6 +187,7 @@ function HomePage() {
           flexDirection: 'column',
           gap: '16px',
           backgroundColor: '#fff',
+          overflowY: 'auto',
         }}
       >
         <div
@@ -388,65 +421,50 @@ function HomePage() {
         </button>
       </form>
 
-      {personas.length > 0 && (
-        <div
-          style={{
-            gridColumn: '2 / 4',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-          }}
-        >
-          {/* Status and Error Messages */}
-          {status && (
-            <div
-              style={{
-                padding: '15px',
-                marginBottom: '20px',
-                backgroundColor: '#e3f2fd',
-                borderRadius: '4px',
-                color: '#1565c0',
-              }}
-            >
-              {status}
-            </div>
-          )}
+      <div style={{ gridColumn: '2/5', overflowY: 'auto', padding: '16px' }}>
+        <select value={selectedFilterGroupId} onChange={(e) => setSelectedFilterGroupId(e.target.value)}>
+          <option value="">All Groups</option>
+          {groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+          <option value="null">Ungrouped</option>
+        </select>
+        <div>
 
-          {error && (
-            <div
-              style={{
-                padding: '15px',
-                marginBottom: '20px',
-                backgroundColor: '#ffebee',
-                borderRadius: '4px',
-                color: '#c62828',
-              }}
-            >
-              {error}
-            </div>
-          )}
-          <h2 style={{ marginBottom: '20px' }}>List of Personas</h2>
-          <div
-            style={{
-              display: 'grid',
-              gap: '20px',
-              gridTemplateColumns: 'repeat(4, 1fr)',
-              width: '100%',
-            }}
-          >
-            {personas.map((persona, index) => (
-              <PersonaCard
-                persona={persona}
-                key={index}
-                fetch={async () => {
-                  const res = await listPersonas()
-                  setPersonas(res)
-                }}
-              />
-            ))}
-          </div>
+          <button onClick={testListPersonas}>
+            Test List Personas
+          </button>
+          <button onClick={testListPersonasByGroup}>
+            Test List Personas By Group
+          </button>
+
+          <h2 style={{ margin: 0 }}>List of Personas</h2>
+
+          {groups.map((group) => {
+            const groupId = group.id;
+            const groupData = groupedPersonas[groupId];
+
+            if (!groupData || !groupData.personas.length) return null;
+
+            return (
+              <div key={groupId}>
+                <h3>{groupData.groupName}</h3>
+                <div
+                  style={{
+                    display: 'grid',
+                    gap: '20px',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                  }}
+                >
+                  {groupData.personas.map((persona) => (
+                    <PersonaCard key={persona.id} persona={persona} fetch={fetchData} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
-      )}
+      </div>
+        
+
       <input
         type="file"
         accept=".json"
@@ -486,6 +504,7 @@ function HomePage() {
         Import JSON
       </button>
     </div>
+    
   )
 }
 

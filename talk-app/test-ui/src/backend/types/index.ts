@@ -120,7 +120,6 @@ export interface PersonaQueryParams extends PaginationParams {
   id: string
 }
 
-
 // types.ts
 export interface ChatLog {
   id: number;
@@ -152,4 +151,11 @@ export interface UpdateChatLogDto {
   model?: string;
   token_count?: string;
   updated_at?: string;
+}
+
+export interface GroupedPersonas {
+  [groupId: string]: {
+    groupName: string
+    personas: Persona[]
+  }
 }
