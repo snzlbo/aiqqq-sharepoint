@@ -6,7 +6,7 @@ import {
   updateLastDataImageModel as setImageModel,
   updateLastDataIdeaPrompt as setIdeaPrompt,
   updateLastDataImagePrompt as setImagePrompt,
-  addPromptTemplate,
+  initPromptTemplate as addPromptTemplate,
   test_data
 } from "./backend/database/prompt.ts";
 
@@ -34,7 +34,6 @@ export function Expert() {
         backgroundColor: "#f4f4f4"
       }}
     >
-      {/* Left Side: Select Inputs & Back Button */}
       <div
         style={{
           flex: 1,
@@ -172,7 +171,6 @@ export function Expert() {
         </div>
       </div>
 
-      {/* Right Side: Textareas */}
       <div
         style={{
           flex: 2,

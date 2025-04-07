@@ -357,7 +357,7 @@ export function Home() {
       setStatus("Deleting all unpinned banners...");
 
       await deleteAllNotPinnedBanners();
-      await loadGenerations(); // Refresh the list
+      await loadGenerations();
 
       setStatus("All unpinned banners have been deleted successfully!");
     } catch (error) {

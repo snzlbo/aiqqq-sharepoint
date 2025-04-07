@@ -1,6 +1,6 @@
-import { openDB, addDataWithFK } from "./base.ts";
+import { openDB } from "./base.ts";
 import type {
-  languageDto,
+  LanguageDto,
   PromptTemplate,
   IdeaModelDto,
   ImageModelDto,
@@ -8,16 +8,28 @@ import type {
   ImagePromptDto
 } from "../types/types.ts";
 
-export const addPromptTemplate = async (data) => {
+export const initPromptTemplate = async (data: PromptTemplate) => {
   try {
     const promptData = {
       ...data,
       created_date: new Date().toLocaleString()
     };
 
-    const promptId = await addDataWithFK("PromptTemplate", promptData);
-    console.log("PromptTemplate added with ID:", promptId);
-    return promptId;
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+    const request = store.add(promptData);
+
+    return new Promise((resolve, reject) => {
+      request.onsuccess = () => {
+        console.log("Prompt template added successfully:", request.result);
+        resolve(request.result.toString());
+      };
+      request.onerror = () => {
+        console.error("Error adding prompt template:", request.error);
+        reject(request.error);
+      };
+    });
   } catch (error) {
     console.error("Error adding prompt template:", error);
   }
@@ -57,7 +69,7 @@ export const getLastPromptTemplate =
   };
 
 export const updateLastDataLanguage = async (
-  data: languageDto
+  data: LanguageDto
 ): Promise<string> => {
   try {
     console.log("updateLastDataLanguage called with data:", data);

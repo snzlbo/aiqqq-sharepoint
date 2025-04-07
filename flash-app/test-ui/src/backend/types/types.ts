@@ -21,9 +21,11 @@ export interface CreateGenerationDto {
 }
 
 export interface UpdateGenerationDto {
-  theme?: string;
-  keywords?: string[];
+  theme: string;
+  keywords: string[];
+  idea_prompt: string;
   error_message?: string;
+  updated_date?: string;
 }
 
 // Banner Types
@@ -82,7 +84,8 @@ export interface PromptTemplate extends BaseEntity {
   language: "English" | "Japanese";
   idea_prompt: string;
   image_prompt: string;
-  updated_date: string;
+  created_date: string;
+  updated_date?: string;
 }
 export interface IdeaModelDto {
   idea_model: "Gemini" | "ChatGPT";
@@ -96,7 +99,7 @@ export interface IdeaPromptDto {
 export interface ImagePromptDto {
   image_prompt: string;
 }
-export interface languageDto {
+export interface LanguageDto {
   language: "English" | "Japanese";
 }
 

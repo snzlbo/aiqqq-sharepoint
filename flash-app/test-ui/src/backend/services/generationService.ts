@@ -19,6 +19,7 @@ import {
 } from "../database/banner.ts";
 import type {
   CreateGenerationDto,
+  UpdateGenerationDto,
   GenerationOptions,
   GenerateImageBanner
 } from "../types/types.ts";
@@ -300,12 +301,12 @@ export const generateSameIdeas = async (generationId: number) => {
     }
     const idea_prompt = getIdeaPrompt(generation.theme, generation.keywords);
     console.log("idea prompt by same:", idea_prompt);
-    const newGenerationData: CreateGenerationDto = {
+    const newGenerationData: UpdateGenerationDto = {
       theme: generation.theme,
       keywords: generation.keywords,
       idea_prompt: idea_prompt,
       error_message: "",
-      created_date: new Date().toLocaleString()
+      updated_date: new Date().toLocaleString()
     };
     console.log("generation data", generation);
     const updated_generation = await updateGeneration(

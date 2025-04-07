@@ -44,9 +44,9 @@ export const filterGenerations = async (filterType: string) => {
         }
         if (filterType === "image_generated") {
           filteredBanners = banners.filter((banner) => {
-            const imageFile = banner.image_generated;
-            if (imageFile) {
-              console.log("Image generated :", imageFile);
+            const imageGenerated = banner.image_generated;
+            if (imageGenerated) {
+              console.log("Image generated :", imageGenerated);
               return true;
             }
             return false;
