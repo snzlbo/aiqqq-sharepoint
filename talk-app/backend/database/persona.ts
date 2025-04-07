@@ -50,7 +50,14 @@ export const createPersona = async (
 
 export const getPersonaById = async (id: number): Promise<Persona | null> => {
   const store = await getStore('Persona')
-  return (await handleRequest(store.get(id))) || null
+  const persona = handleRequest(store.get(id))
+    .then((resp) => {
+      return resp || null
+    })
+    .catch((err) => {
+      throw new Error('Error fetching persona: ' + err)
+    })
+  return persona
 }
 
 export const updatePersona = async (
@@ -79,6 +86,25 @@ export const deletePersona = async (id: number): Promise<boolean> => {
   const store = await getStore('Persona', 'readwrite')
   await handleRequest(store.delete(id))
   return true
+}
+
+export const duplicatePersona = async (id: number): Promise<number> => {
+  const store = await getStore('Persona', 'readwrite')
+  const existingPersona = await handleRequest(store.get(id))
+
+  if (!existingPersona) {
+    throw new Error('Persona not found')
+  }
+
+  const duplicatedPersona = {
+    ...existingPersona,
+    name: `${existingPersona.name} (Copy)`,
+    created_date: new Date().toISOString(),
+  }
+
+  delete duplicatedPersona.id
+  const newId = await handleRequest(store.add(duplicatedPersona))
+  return newId as number
 }
 
 export const listPersonas = async (

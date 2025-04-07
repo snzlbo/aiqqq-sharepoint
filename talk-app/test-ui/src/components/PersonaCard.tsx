@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { deletePersona } from '../backend/database/persona.ts'
+import { deletePersona, duplicatePersona } from '../backend/database/persona.ts'
 import ProfileAvatar from './ProfileAvatar.tsx'
 import { Persona } from '../backend/types/index.ts'
 
@@ -18,6 +18,11 @@ export function PersonaCard({
 
   const handleDeletePersona = async (id: number) => {
     await deletePersona(id)
+    await fetch()
+  }
+
+  const handleDuplicatePersona = async (id: number) => {
+    await duplicatePersona(id)
     await fetch()
   }
 
@@ -109,7 +114,7 @@ export function PersonaCard({
             }}
             onClick={(e) => {
               e.stopPropagation()
-              console.log('Duplicate Persona:', persona)
+              handleDuplicatePersona(persona.id)
             }}
           >
             📋
@@ -143,7 +148,7 @@ export function PersonaCard({
         style={{ marginTop: '16px', padding: '0 24px', paddingBottom: '24px' }}
       >
         <time style={{ fontSize: '0.875rem', color: '#666' }}>
-          {new Date(persona.created_date).toLocaleString()}
+          {new Date(persona.created_at).toLocaleString()}
         </time>
         <p style={{ marginTop: '8px' }}>{persona.other_description}</p>
       </div>
