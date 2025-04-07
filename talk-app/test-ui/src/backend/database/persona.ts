@@ -6,20 +6,8 @@ import {
   GEMINI_EXTRACT_TEXT_PROMPT,
   PERSONA_CHAT_PROMPT,
 } from '../static/prompt.ts';
-import { listGroups, updateGroupTimestamp } from './group.ts';
-
-const getStore = async (storeName: string, mode: IDBTransactionMode = 'readonly') => {
-  const db = await openDB();
-  const tx = db.transaction(storeName, mode);
-  return tx.objectStore(storeName);
-};
-
-const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-};
+import { listGroups } from './group.ts';
+import { getStore,handleRequest } from './base.ts';
 
 export const createPersona = async (data: CreatePersonaDto): Promise<number> => {
   const personaData = {
@@ -64,10 +52,6 @@ export const updatePersona = async (id: number, data: UpdatePersonaDto): Promise
 
   await handleRequest(store.put(updatedPersona));
 
-  if (updatedPersona.group_id) {
-    await updateGroupTimestamp(updatedPersona.group_id);
-  }
-
   return true;
 };
 
@@ -77,47 +61,50 @@ export const deletePersona = async (id: number): Promise<boolean> => {
   return true;
 };
 
-export const listPersonas = async (): Promise<Persona[]> => {
+export const listPersonas = async (direction: 'ascending' | 'descending' = 'descending'): Promise<Persona[]> => {
   const store = await getStore('Persona');
-  return (await handleRequest(store.getAll())) || [];
+  const allPersonas: Persona[] = (await handleRequest(store.getAll())) || [];
+
+  return allPersonas.sort((a, b) => {
+    const dateA = new Date(a.updated_at || a.created_at).getTime();
+    const dateB = new Date(b.updated_at || b.created_at).getTime();
+    return direction === 'ascending' ? dateA - dateB : dateB - dateA;
+  });
 };
 
-export const listPersonasByGroup = async (groupId: number | null): Promise<Persona[]> => {
+export const listPersonasByGroup = async (groupId?: string): Promise<GroupedPersonas> => {
   const allPersonas = await listPersonas();
-  return groupId === null
-    ? allPersonas.filter(p => !p.group_id)
-    : allPersonas.filter(p => p.group_id === groupId);
+  const groups = await listGroups();
+
+  const grouped: GroupedPersonas = {};
+
+  groups.forEach(group => {
+    grouped[group.id] = {
+      groupName: group.name,
+      personas: [],
+    };
+  });
+
+  grouped['ungrouped'] = {
+    groupName: 'Ungrouped',
+    personas: [],
+  };
+
+  allPersonas.forEach(persona => {
+    const groupKey = persona.group_id ? String(persona.group_id) : 'ungrouped';
+    if (groupId && groupKey !== groupId) return;
+    grouped[groupKey].personas.push(persona);
+  });
+
+  if (groupId) {
+    return grouped[groupId] ? { [groupId]: grouped[groupId] } : {};
+  }
+
+  return grouped;
 };
 
 export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
   const store = await getStore('Persona', 'readwrite');
   await Promise.all(ids.map(id => handleRequest(store.delete(id))));
   return true;
-};
-
-export const groupPersonas = async (): Promise<GroupedPersonas> => {
-  const [personas, groups] = await Promise.all([listPersonas(), listGroups()]);
-
-  const grouped: GroupedPersonas = {};
-
-  groups.forEach(group => {
-    if (group.id !== undefined) {
-      grouped[group.id] = {
-        groupName: group.name,
-        personas: [],
-      };
-    }
-  });
-
-  personas.forEach(persona => {
-    const groupId = persona.group_id;
-    const targetGroup = groupId && grouped[groupId] ? grouped[groupId] : (grouped['ungrouped'] ||= { groupName: 'Ungrouped', personas: [] });
-    targetGroup.personas.push(persona);
-  });
-
-  Object.values(grouped).forEach(group => {
-    group.personas.sort((a, b) => new Date(b.updated_at || 0).getTime() - new Date(a.updated_at || 0).getTime());
-  });
-
-  return grouped;
 };

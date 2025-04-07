@@ -27,7 +27,6 @@ function HomePage() {
   const [formatExtractionPrompt, setFormatExtractionPrompt] = useState(null)
   const [chatPrompt, setChatPrompt] = useState(null)
   const [imageGenModel, setImageGenModel] = useState('dall-e-3')
-  const personaId = 8;
 
   const [selectedImage, setSelectedImage] = useState(null)
 
@@ -46,8 +45,8 @@ function HomePage() {
 
   const fetchData = useCallback(async () => {
     const groupsData = await listGroups();
-    const groupedData = await groupPersonas();
-    const personas = await listPersonasByGroup(selectedFilterGroupId ? Number(selectedFilterGroupId) : null);
+    const groupedData = await listPersonasByGroup();
+    const personas = await listPersonasByGroup(selectedFilterGroupId ? selectedFilterGroupId : undefined);
     const prompts = await getPromptTemplate();
   
     console.log('Groups sorted by updated_at:', groupsData);
@@ -60,7 +59,6 @@ function HomePage() {
   }, [selectedFilterGroupId]);
 
   useEffect(() => {
-    
     fetchData();
   }, [fetchData]);
 
@@ -148,6 +146,21 @@ function HomePage() {
         })
     }
   }
+
+  // Test listPersonas
+  const testListPersonas = async () => {
+    const personas = await listPersonas('descending');
+    console.log('All personas sorted:', personas);
+    setPersonas(personas);
+  };
+
+  // Test listPersonasByGroup
+  const testListPersonasByGroup = async () => {
+    const grouped = await listPersonasByGroup(selectedFilterGroupId || undefined);
+    console.log('Grouped personas:', grouped);
+    setGroupedPersonas(grouped);
+  };
+
 
 
   return (
@@ -415,44 +428,15 @@ function HomePage() {
           <option value="null">Ungrouped</option>
         </select>
         <div>
-          <button
-            onClick={async () => {
-              if (!personaId) {
-                alert('No persona available to update.');
-                return;
-              }
 
-              await updatePersona(personaId, { name: 'amraa update persona 8 latest' });
-              await fetchData(); 
-            }}
-          >
-            Test Update Persona
+          <button onClick={testListPersonas}>
+            Test List Personas
           </button>
+          <button onClick={testListPersonasByGroup}>
+            Test List Personas By Group
+          </button>
+
           <h2 style={{ margin: 0 }}>List of Personas</h2>
-          <button
-            type="button"
-            onClick={() => document.getElementById('hiddenJsonInput').click()}
-            style={{
-              position: 'static',
-              padding: '8px 12px',
-              fontSize: '16px',
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              position: 'static',
-              padding: '8px 12px',
-              fontSize: '16px',
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer',
-            }}
-          >
-            Import JSON
-          </button>
 
           {groups.map((group) => {
             const groupId = group.id;
@@ -463,7 +447,13 @@ function HomePage() {
             return (
               <div key={groupId}>
                 <h3>{groupData.groupName}</h3>
-                <div style={{ display: 'grid', gap: '20px', gridTemplateColumns: 'repeat(4, 1fr)' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gap: '20px',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                  }}
+                >
                   {groupData.personas.map((persona) => (
                     <PersonaCard key={persona.id} persona={persona} fetch={fetchData} />
                   ))}

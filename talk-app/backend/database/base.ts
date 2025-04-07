@@ -119,6 +119,23 @@ const openDB = (): Promise<IDBDatabase> => {
           })
         }
       }
+      // Chatlog Table
+      if (!db.objectStoreNames.contains('Chatlog')) {
+        const store = db.createObjectStore('Chatlog', {
+          keyPath: 'id',
+          autoIncrement: true,
+        })
+        store.createIndex('conversation_id', 'conversation_id', { unique: false })
+        store.createIndex('persona_id', 'persona_id', { unique: false })
+        store.createIndex('user_id', 'persona_id', { unique: false })
+        store.createIndex('content', 'content', { unique: false })
+        store.createIndex('prompt', 'prompt', { unique: false })
+        store.createIndex('role', 'role', { unique: false })
+        store.createIndex('model', 'model', { unique: false })
+        store.createIndex('token_count', 'token_count', { unique: false })
+        store.createIndex('created_at', 'created_at', { unique: false })
+        // store.createIndex('updated_at', 'updated_at', { unique: false })
+      }
     }
 
     request.onsuccess = () => resolve(request.result)
@@ -166,4 +183,18 @@ const addDataWithFK = async (
   })
 }
 
-export { openDB, addDataWithFK }
+const getStore = async (storeName: string, mode: IDBTransactionMode = 'readonly') => {
+  const db = await openDB();
+  const tx = db.transaction(storeName, mode);
+  return tx.objectStore(storeName);
+};
+
+const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+};
+
+export { openDB, addDataWithFK, getStore, handleRequest}
+
