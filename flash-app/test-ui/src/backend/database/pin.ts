@@ -1,17 +1,17 @@
-import { addDataWithFK, openDB } from "./base.ts";
+import { addDataWithFK, openDB } from "./index.ts";
 import type {
   Pin,
-  CreatePinDto,
   UpdatePinDto,
-  getPinListDto
-} from "src/backend/types/types.ts";
+  Banner,
+  CreatePinDto,
+  UnPinDto
+} from "../types/index.ts";
 
-// Add a Pin with Foreign Key Check
-const addPin = async (bannerId: number) => {
+export const addPin = async (bannerId: CreatePinDto) => {
   try {
     const pinData = {
       banner_id: bannerId,
-      created_date: new Date().toISOString()
+      created_date: new Date().toLocaleString()
     };
 
     const pinId = await addDataWithFK("Pin", pinData, {
@@ -25,13 +25,8 @@ const addPin = async (bannerId: number) => {
     console.error("Error adding pin:", error);
   }
 };
-const listPin = async () => {
-  try {
-  } catch (error) {
-    console.error("Error getting pinned banner list:", error);
-  }
-};
-const getPin = async (id: number): Promise<Pin | null> => {
+
+export const getPin = async (id: number): Promise<Pin | null> => {
   try {
     const db = await openDB();
     const tx = db.transaction("Pin", "readonly");
@@ -51,7 +46,10 @@ const getPin = async (id: number): Promise<Pin | null> => {
   }
 };
 
-const updatePin = async (id: number, data: UpdatePinDto): Promise<boolean> => {
+export const updatePin = async (
+  id: number,
+  data: UpdatePinDto
+): Promise<boolean> => {
   try {
     const db = await openDB();
     const tx = db.transaction("Pin", "readwrite");
@@ -69,7 +67,7 @@ const updatePin = async (id: number, data: UpdatePinDto): Promise<boolean> => {
         const updatedData = {
           ...existingData,
           ...data,
-          created_date: existingData.created_date
+          updated_date: existingData.created_date
         };
 
         const updateRequest = store.put(updatedData);
@@ -84,12 +82,12 @@ const updatePin = async (id: number, data: UpdatePinDto): Promise<boolean> => {
   }
 };
 
-const deletePin = async (id: number): Promise<boolean> => {
+export const deletePin = async (data: UnPinDto): Promise<boolean> => {
   try {
     const db = await openDB();
     const tx = db.transaction("Pin", "readwrite");
     const store = tx.objectStore("Pin");
-    const request = store.delete(id);
+    const request = store.delete(data.pin_id);
 
     return new Promise((resolve, reject) => {
       request.onsuccess = () => resolve(true);
@@ -101,4 +99,160 @@ const deletePin = async (id: number): Promise<boolean> => {
   }
 };
 
-export { addPin, getPin, updatePin, deletePin, listPin };
+export const deleteAllPinnedBanners = async () => {
+  try {
+    const db = await openDB();
+
+    const tx = db.transaction(["Pin", "Banner"], "readwrite");
+    const pinStore = tx.objectStore("Pin");
+    const bannerStore = tx.objectStore("Banner");
+
+    const pins = await new Promise<Pin[]>((resolve, reject) => {
+      const request = pinStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    let pinned_banners_count = 0;
+    await Promise.all(
+      pins.map(async (pin) => {
+        await new Promise<void>((resolve, reject) => {
+          if (pin.banner_id) {
+            pinned_banners_count += 1;
+          }
+          const deleteBannerRequest = bannerStore.delete(pin.banner_id);
+
+          deleteBannerRequest.onsuccess = () => resolve();
+          deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          const deletePinRequest = pinStore.delete(pin.id);
+          deletePinRequest.onsuccess = () => resolve();
+          deletePinRequest.onerror = () => reject(deletePinRequest.error);
+        });
+        console.log("Delete pinned banner :", pinned_banners_count);
+        return pinned_banners_count;
+      })
+    );
+
+    return true;
+  } catch (error) {
+    console.error("Error in deleteAllPinnedBanners:", error);
+    throw error;
+  }
+};
+
+export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(["Pin", "Banner", "Generation"], "readwrite");
+    const pinStore = tx.objectStore("Pin");
+    const bannerStore = tx.objectStore("Banner");
+    const generationStore = tx.objectStore("Generation");
+
+    const pins = await new Promise<Pin[]>((resolve, reject) => {
+      const request = pinStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const pinnedBannerIds = new Set(pins.map((pin) => pin.banner_id));
+
+    const banners = await new Promise<Banner[]>((resolve, reject) => {
+      const request = bannerStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    const bannersToDelete = banners.filter(
+      (banner) => !pinnedBannerIds.has(banner.id)
+    );
+
+    const generationMap = new Map();
+    bannersToDelete.forEach((banner) => {
+      if (!generationMap.has(banner.generation_id)) {
+        generationMap.set(banner.generation_id, true);
+      }
+    });
+    let not_pinned_banners_count = 0;
+    await Promise.all(
+      bannersToDelete.map(async (banner) => {
+        await new Promise<void>((resolve, reject) => {
+          if (banner.id) {
+            not_pinned_banners_count += 1;
+          }
+          const deleteBannerRequest = bannerStore.delete(banner.id);
+          deleteBannerRequest.onsuccess = () => resolve();
+          deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
+        });
+        console.log("Delete not pinned banner :", not_pinned_banners_count);
+        return not_pinned_banners_count;
+      })
+    );
+
+    const remainingBanners = banners.filter((banner) =>
+      pinnedBannerIds.has(banner.id)
+    );
+    const generationsToKeep = new Set(
+      remainingBanners.map((banner) => banner.generation_id)
+    );
+
+    await Promise.all(
+      Array.from(generationMap.keys()).map(async (generationId) => {
+        if (!generationsToKeep.has(generationId)) {
+          return new Promise<void>((resolve, reject) => {
+            const deleteGenerationRequest =
+              generationStore.delete(generationId);
+            deleteGenerationRequest.onsuccess = () => resolve();
+            deleteGenerationRequest.onerror = () =>
+              reject(deleteGenerationRequest.error);
+          });
+        }
+      })
+    );
+
+    return true;
+  } catch (error) {
+    console.error("Error in deleteAllNotPinnedBanners:", error);
+    throw error;
+  }
+};
+
+export const listPins = async (): Promise<Banner[]> => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(["Pin", "Banner"], "readonly");
+    const pinStore = tx.objectStore("Pin");
+    const bannerStore = tx.objectStore("Banner");
+
+    const pins = await new Promise<Pin[]>((resolve, reject) => {
+      const request = pinStore.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+    const banners = await Promise.all(
+      pins.map(async (pin) => {
+        const request = bannerStore.get(pin.banner_id);
+        return new Promise<Banner>((resolve, reject) => {
+          request.onsuccess = () => {
+            const banner = request.result;
+            if (banner) {
+              banner.image_file = new Blob([banner.image_file], {
+                type: "image/png"
+              });
+              resolve({ ...banner, pin_id: pin.id });
+            } else {
+              reject(new Error("Banner not found"));
+            }
+          };
+          request.onerror = () => reject(request.error);
+        });
+      })
+    );
+
+    return banners.filter(Boolean);
+  } catch (error) {
+    console.error("error in listPins:", error);
+    throw error;
+  }
+};
