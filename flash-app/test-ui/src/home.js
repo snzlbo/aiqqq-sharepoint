@@ -10,17 +10,18 @@ import {
   deletePin,
   deleteAllPinnedBanners,
   deleteAllNotPinnedBanners,
-  listPins
+  listPins,
+  addPin
 } from "./backend/database/pin.ts";
 import {
   listSearchHistory,
   insertSearchHistory
 } from "./backend/database/searchHistory.ts";
 
-import { generateIdeas } from "./backend/Controller/generateIdeas.ts";
-import { generateImage } from "./backend/Controller/generateImage.ts";
-import { generateSameIdeas } from "./backend/Controller/generateSameIdeas.ts";
-import { filterGenerations } from "./backend/Controller/filter.ts";
+import { generateIdeas } from "./backend/controller/generateIdeas.ts";
+import { generateImage } from "./backend/controller/generateImage.ts";
+import { generateSameIdeas } from "./backend/controller/generateSameIdeas.ts";
+import { filterGenerations } from "./backend/controller/filter.ts";
 import { translate } from "./backend/utils/openaiApi.ts";
 const BannerImage = ({ banner, onDownload, onGenerate }) => {
   const imageUrl = useMemo(() => {
@@ -247,6 +248,7 @@ export function Home() {
 
   const handleUpdatePin = async (bannerId) => {
     try {
+      await addPin(bannerId);
       const existingPin = pinnedBanners.find(
         (banner) => banner.id === bannerId
       );
@@ -393,7 +395,6 @@ export function Home() {
                 onChange={(e) => handleThemeChange(e.target.value)}
                 onFocus={() => setShowSearchHistory(theme.length > 0)}
                 onBlur={() => {
-                  // Delay hiding the dropdown to allow for clicks
                   setTimeout(() => setShowSearchHistory(false), 200);
                 }}
                 disabled={isLoading}
@@ -573,19 +574,7 @@ export function Home() {
               >
                 Delete All Except Pinned
               </button>
-              <button
-                onClick={() => handleDeleteAllBanners()}
-                style={{
-                  padding: "8px 16px",
-                  backgroundColor: "#dc3520",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "4px",
-                  cursor: "pointer"
-                }}
-              >
-                Delete All Banners
-              </button>
+
               <select
                 onChange={(e) => handleFilterGenerations(e.target.value)}
                 disabled={isLoading}
@@ -600,7 +589,6 @@ export function Home() {
               >
                 <option value="all">All Generations</option>
                 <option value="pinned">Pinned</option>
-                <option value="updated">Updated </option>
                 <option value="image_generated">Image generated</option>
               </select>
             </div>

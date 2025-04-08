@@ -112,12 +112,12 @@ export const deleteAllPinnedBanners = async () => {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-    let pinned_banners_count = 0;
+    let pinnedBannersCount = 0;
     await Promise.all(
       pins.map(async (pin) => {
         await new Promise<void>((resolve, reject) => {
           if (pin.banner_id) {
-            pinned_banners_count += 1;
+            pinnedBannersCount += 1;
           }
           const deleteBannerRequest = bannerStore.delete(pin.banner_id);
 
@@ -130,8 +130,8 @@ export const deleteAllPinnedBanners = async () => {
           deletePinRequest.onsuccess = () => resolve();
           deletePinRequest.onerror = () => reject(deletePinRequest.error);
         });
-        console.log("Delete pinned banner :", pinned_banners_count);
-        return pinned_banners_count;
+        console.log("Delete pinned banner :", pinnedBannersCount);
+        return pinnedBannersCount;
       })
     );
 
@@ -173,19 +173,19 @@ export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
         generationMap.set(banner.generation_id, true);
       }
     });
-    let not_pinned_banners_count = 0;
+    let notPinnedBannersCount = 0;
     await Promise.all(
       bannersToDelete.map(async (banner) => {
         await new Promise<void>((resolve, reject) => {
           if (banner.id) {
-            not_pinned_banners_count += 1;
+            notPinnedBannersCount += 1;
           }
           const deleteBannerRequest = bannerStore.delete(banner.id);
           deleteBannerRequest.onsuccess = () => resolve();
           deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
         });
-        console.log("Delete not pinned banner :", not_pinned_banners_count);
-        return not_pinned_banners_count;
+        console.log("Delete not pinned banner :", notPinnedBannersCount);
+        return notPinnedBannersCount;
       })
     );
 

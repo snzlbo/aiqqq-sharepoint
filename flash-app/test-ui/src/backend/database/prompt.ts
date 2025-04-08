@@ -7,7 +7,7 @@ import type {
   IdeaPromptDto,
   ImagePromptDto
 } from "../types/index.ts";
-import { default_prompt } from "../static/defaultPrompt.ts";
+import { defaultPrompt } from "../static/defaultPrompt.ts";
 
 export const insertPromptTemplate = async (data: PromptTemplate) => {
   try {
@@ -36,70 +36,66 @@ export const insertPromptTemplate = async (data: PromptTemplate) => {
   }
 };
 
-export const getLastPromptTemplate =
-  async (): Promise<PromptTemplate | null> => {
-    try {
-      const db = await openDB();
-      const tx = db.transaction("PromptTemplate", "readwrite");
-      const store = tx.objectStore("PromptTemplate");
-      const index = store.index("created_date");
-      const request = index.openCursor(null, "prev");
+export const getLastPromptTemplate = async (): Promise<PromptTemplate> => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+    const index = store.index("created_date");
+    const request = index.openCursor(null, "prev");
 
-      return new Promise((resolve, reject) => {
-        request.onsuccess = async () => {
-          const cursor = request.result;
-          if (cursor) {
-            const lastTemplate = cursor.value;
-            resolve({
-              ...lastTemplate,
-              updated_date:
-                lastTemplate.updated_date || lastTemplate.created_date
-            });
-          } else {
-            const currentDate = new Date().toISOString();
+    return new Promise((resolve, reject) => {
+      request.onsuccess = async () => {
+        const cursor = request.result;
+        if (cursor) {
+          const lastTemplate = cursor.value;
+          resolve({
+            ...lastTemplate,
+            updated_date: lastTemplate.updated_date || lastTemplate.created_date
+          });
+        } else {
+          const currentDate = new Date().toISOString();
 
-            const defaultPromptTemplate: Omit<PromptTemplate, "id"> = {
-              idea_prompt: default_prompt.idea_prompt,
-              image_prompt: default_prompt.image_prompt,
-              language: default_prompt.language as "ja" | "en",
-              idea_model: default_prompt.idea_model as "VertexAI" | "OpenAI",
-              image_model: default_prompt.image_model as
-                | "VertexAI"
-                | "OpenAI"
-                | "Firefly",
-              created_date: currentDate,
-              updated_date: currentDate
+          const defaultPromptTemplate: Omit<PromptTemplate, "id"> = {
+            idea_prompt: defaultPrompt.idea_prompt,
+            image_prompt: defaultPrompt.image_prompt,
+            language: defaultPrompt.language as "ja" | "en",
+            idea_model: defaultPrompt.idea_model as "vertexai" | "openai",
+            image_model: defaultPrompt.image_model as
+              | "vertexai"
+              | "openai"
+              | "firefly",
+            created_date: currentDate,
+            updated_date: currentDate
+          };
+
+          try {
+            const addRequest = store.add(defaultPromptTemplate);
+            addRequest.onsuccess = () => {
+              const newId = addRequest.result;
+              resolve({
+                ...defaultPromptTemplate,
+                id: newId as number
+              });
             };
-
-            try {
-              const addRequest = store.add(defaultPromptTemplate);
-              addRequest.onsuccess = () => {
-                const newId = addRequest.result;
-                resolve({
-                  ...defaultPromptTemplate,
-                  id: newId as number
-                });
-              };
-              addRequest.onerror = () => {
-                console.error("Error adding default prompt:", addRequest.error);
-                resolve(null);
-              };
-            } catch (error) {
-              console.error("Error adding default prompt:", error);
-              resolve(null);
-            }
+            addRequest.onerror = () => {
+              console.error("Error adding default prompt:", addRequest.error);
+            };
+          } catch (error) {
+            console.error("Error adding default prompt:", error);
           }
-        };
-        request.onerror = () => {
-          console.error("Error in getLastPromptTemplate:", request.error);
-          reject(request.error);
-        };
-      });
-    } catch (error) {
-      console.error("Error in getLastPromptTemplate:", error);
-      throw error;
-    }
-  };
+        }
+      };
+      request.onerror = () => {
+        console.error("Error in getLastPromptTemplate:", request.error);
+        reject(request.error);
+      };
+    });
+  } catch (error) {
+    console.error("Error in getLastPromptTemplate:", error);
+    throw error;
+  }
+};
 export const updateLastDataLanguage = async (
   data: LanguageDto
 ): Promise<string> => {
@@ -158,10 +154,10 @@ export const updateLastDataIdeaModel = async (
     const store = tx.objectStore("PromptTemplate");
 
     let model: string;
-    if (data.idea_model === "VertexAI") {
-      model = "VertexAI";
-    } else if (data.idea_model === "OpenAI") {
-      model = "OpenAI";
+    if (data.idea_model === "vertexai") {
+      model = "vertexai";
+    } else if (data.idea_model === "openai") {
+      model = "openai";
     } else {
       throw new Error("Invalid idea model selected");
     }
@@ -210,12 +206,12 @@ export const updateLastDataImageModel = async (
     const store = tx.objectStore("PromptTemplate");
 
     let model: string;
-    if (data.image_model === "VertexAI") {
-      model = "VertexAI";
-    } else if (data.image_model === "Firefly") {
-      model = "Firefly";
-    } else if (data.image_model === "OpenAI") {
-      model = "OpenAI";
+    if (data.image_model === "vertexai") {
+      model = "vertexai";
+    } else if (data.image_model === "firefly") {
+      model = "firefly";
+    } else if (data.image_model === "openai") {
+      model = "openai";
     } else {
       throw new Error("Invalid image model selected");
     }

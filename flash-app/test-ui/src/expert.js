@@ -8,17 +8,17 @@ import {
   updateLastDataImagePrompt as setImagePrompt,
   insertPromptTemplate as addPromptTemplate
 } from "./backend/database/prompt.ts";
-import { default_prompt } from "./backend/static/defaultPrompt.ts";
+import { defaultPrompt } from "./backend/static/defaultPrompt.ts";
 export function Expert() {
   const navigate = useNavigate();
   const [selectedImageModel, setSelectedImageModel] = useState("");
   const [selectedIdeaModel, setSelectedIdeaModel] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState("");
   const [selectedIdeaPrompt, setSelectedIdeaPrompt] = useState(
-    default_prompt.idea_prompt
+    defaultPrompt.idea_prompt
   );
   const [selectedImagePrompt, setSelectedImagePrompt] = useState(
-    default_prompt.image_prompt
+    defaultPrompt.image_prompt
   );
 
   return (
@@ -98,9 +98,9 @@ export function Expert() {
           onChange={(e) => setSelectedImageModel(e.target.value)}
         >
           <option value="">Select Image Model</option>
-          <option value="OpenAI">OpenAI</option>
-          <option value="VertexAI">VertexAI</option>
-          <option value="Firefly">Firefly</option>
+          <option value="openai">OpenAI</option>
+          <option value="vertexai">VertexAI</option>
+          <option value="firefly">Firefly</option>
         </select>
         <button
           style={{
@@ -127,8 +127,8 @@ export function Expert() {
           onChange={(e) => setSelectedIdeaModel(e.target.value)}
         >
           <option value="">Select Idea Model</option>
-          <option value="OpenAI">OpenAI</option>
-          <option value="VertexAI">VertexAI</option>
+          <option value="openai">OpenAI</option>
+          <option value="vertexai">VertexAI</option>
         </select>
         <button
           style={{
@@ -163,7 +163,7 @@ export function Expert() {
               marginTop: "20px",
               width: "100%"
             }}
-            onClick={() => addPromptTemplate(default_prompt)}
+            onClick={() => addPromptTemplate(defaultPrompt)}
           >
             Init Prompt Template
           </button>

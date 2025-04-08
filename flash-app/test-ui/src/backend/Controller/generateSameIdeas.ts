@@ -2,25 +2,12 @@ import { getGenerationById, updateGeneration } from "../database/generation.ts";
 import { insertBanner } from "../database/banner.ts";
 import type { UpdateGenerationDto } from "../types/index.ts";
 import { getIdeaPrompt, getImagePrompt } from "../utils/index.ts";
-import { models } from "../utils/index.ts";
-import { default_params } from "../utils/index.ts";
+import { translate } from "../utils/openaiApi.ts";
+import { defaultParams, model } from "../utils/index.ts";
 
-const validIdeaModels = ["OpenAI", "VertexAI"];
-const validImageModels = ["OpenAI", "VertexAI", "Firefly"];
-
-if (!default_params) {
+if (!defaultParams) {
   throw new Error("Prompt template not found");
 }
-
-if (!validIdeaModels.includes(default_params?.idea_model)) {
-  throw new Error("Invalid idea model");
-}
-models.idea[default_params.idea_model].status = true;
-
-if (!validImageModels.includes(default_params?.image_model)) {
-  throw new Error("Invalid image model");
-}
-models.image[default_params.image_model].status = true;
 
 export const generateSameIdeas = async (generationId: number) => {
   try {
@@ -29,21 +16,21 @@ export const generateSameIdeas = async (generationId: number) => {
     if (!generation) {
       throw new Error("Generation not found");
     }
-    const idea_prompt = getIdeaPrompt(generation.theme, generation.keywords);
-    console.log("idea prompt by same:", idea_prompt);
+    const ideaPrompt = getIdeaPrompt(generation.theme, generation.keywords);
+    console.log("idea prompt by same:", ideaPrompt);
     const newGenerationData: UpdateGenerationDto = {
       theme: generation.theme,
       keywords: generation.keywords,
-      idea_prompt: idea_prompt,
+      idea_prompt: ideaPrompt,
       error_message: "",
       updated_date: new Date().toLocaleString()
     };
     console.log("generation data", generation);
-    const updated_generation = await updateGeneration(
+    const updatedGeneration = await updateGeneration(
       generationId,
       newGenerationData
     );
-    console.log("updated generation", updated_generation);
+    console.log("updated generation", updatedGeneration);
 
     if (!generation.idea_prompt) {
       throw new Error(
@@ -51,36 +38,21 @@ export const generateSameIdeas = async (generationId: number) => {
       );
     }
     let ideas;
-    if (models.idea.VertexAI.status) {
-      console.log("Gemini same idea generating...");
-      const response = await models.idea.VertexAI.handler(
-        generation.idea_prompt,
-        models.idea.VertexAI.models[0]
-      );
-      if (!response || !response.ideas || !Array.isArray(response.ideas)) {
-        console.error("Invalid Gemini response format:", response);
-        throw new Error("Invalid response format: missing ideas array");
-      }
-      ideas = response.ideas;
-    } else {
-      console.log("OpenAI same idea generating...");
-      const chatResponse = await models.idea.OpenAI.handler(
-        generation.idea_prompt,
-        models.idea.OpenAI.models[0]
-      );
+    let response;
 
-      const parsedResponse = JSON.parse(chatResponse);
-      ideas = parsedResponse.ideas;
-    }
+    response = await model[defaultParams.idea_model].generateIdea(ideaPrompt);
 
-    const image_prompt_template = getImagePrompt();
+    const parsedResponse =
+      typeof response === "string" ? JSON.parse(response) : response;
+    ideas = parsedResponse.ideas;
 
+    const imagePromptTemplate = getImagePrompt();
     let templates;
-    if (default_params?.language === "en") {
-      const translatedContent = await models.idea.OpenAI.translate(
+    if (defaultParams?.language === "en") {
+      const translatedContent = await translate(
         ideas,
-        idea_prompt,
-        image_prompt_template
+        ideaPrompt,
+        imagePromptTemplate
       );
       ideas = translatedContent?.translatedIdeas;
       templates = translatedContent?.translatedTemplates;
@@ -91,7 +63,7 @@ export const generateSameIdeas = async (generationId: number) => {
         try {
           const idea = ideas?.[index];
           const fullImagePrompt = `${
-            templates?.image_prompt_template || image_prompt_template
+            templates?.image_prompt_template || imagePromptTemplate
           } ${idea?.imagePrompt || idea.imagePrompt}`.trim();
 
           const bannerData = {
