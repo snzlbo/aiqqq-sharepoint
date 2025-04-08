@@ -1,7 +1,11 @@
 @import 'components/BaseAppBar.css';
 @import 'components/Btn.css';
 @import 'components/Modal.css';
+@import 'components/Pulldown.css';
 @import 'components/Select.css';
+
+@import 'utilities/basicTransitions.css';
+@import 'utilities/skeleton.css';
 
 @tailwind base;
 @tailwind components;
@@ -10,4 +14,12 @@
 :root {
     --easeOutExpo: cubic-bezier(0.19, 1, 0.22, 1);
     --easeOutBack: cubic-bezier(0.18, 0.89, 0.32, 1.27);
+    --scrollbar-width: 0px;
+}
+
+body {
+    &.scroll-locked {
+        @apply overflow-hidden;
+        padding-right: var(--scrollbar-width);
+    }
 }

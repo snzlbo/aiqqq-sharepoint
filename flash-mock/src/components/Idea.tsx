@@ -1,4 +1,139 @@
-function Idea() {
-    return <div>idea</div>
+import React from 'react'
+import { type IdeaType } from '../types/idea.types.ts'
+import BookmarkShape from '@components/shapes/BookmarkShape'
+import LoadingDotShape from '@components/shapes/LoadingDotsShape.tsx'
+import generateIcon from '@assets/images/genrate.webp'
+import { useState } from 'react'
+
+//dummy
+import DummyImage from '@assets/images/placeholder/image1.webp'
+
+function Idea({
+    id = 0,
+    generation_id = 0,
+    title = '',
+    description = '',
+    idea_prompt = '',
+    image_prompt = '',
+    pinned = false,
+    s3_url = '',
+    score = 0,
+    loaded = false,
+    hierarchy = 4,
+    order = 0,
+    edited = false,
+    onUpdate = () => {},
+    ...flipProps
+}: IdeaType) {
+    const [thumbnail, setThumbnail] = useState(s3_url)
+    const [generating, setGenerating] = useState(false)
+    const [bookmark, setBookmark] = useState(pinned)
+    const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
+
+    /**
+     * 画像生成
+     */
+    function handleGenerate(event: React.MouseEvent<HTMLButtonElement>) {
+        event.stopPropagation()
+        setGenerating(true)
+
+        //仮想のロード時間。
+        setTimeout(() => {
+            setIsShowImageAnimating(true)
+        }, 3000)
+    }
+    const handleShowImage = () => {
+        setThumbnail(DummyImage.src)
+        onUpdate(id, bookmark, DummyImage.src)
+    }
+
+    /**
+     * ブックマーク
+     */
+    function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
+        event.stopPropagation()
+        setBookmark((prev) => !prev)
+        onUpdate(id, !bookmark, thumbnail)
+    }
+
+    /**
+     * アイデア詳細展開
+     */
+    function openDetail() {
+        console.log('詳細が開きます')
+    }
+
+    return (
+        <div {...flipProps}>
+            <div
+                className={`Idea Idea--generated ${bookmark ? 'Idea--bookmarked' : ''} ${loaded ? 'Idea--loaded' : ''}`}
+            >
+                <div className="inner" onClick={openDetail}>
+                    <div className="thumbnail">
+                        {!thumbnail && (
+                            <div
+                                className={`generate ${generating && 'generate--generating'} ${isShowImageAnimating && 'fade-out'}`}
+                                onAnimationEnd={handleShowImage}
+                            >
+                                <div className="spacer">
+                                    <button
+                                        className={`btn ${generating && 'btn--generating'}`}
+                                        onClick={handleGenerate}
+                                    >
+                                        <span className="icon">
+                                            <img
+                                                loading="lazy"
+                                                src={generateIcon.src}
+                                                alt={image_prompt}
+                                                width={36}
+                                                height={36}
+                                            />
+                                        </span>
+                                        <span className="text">
+                                            {generating
+                                                ? '生成しています...'
+                                                : '画像を生成する'}
+                                        </span>
+                                        <span className="dot">
+                                            <LoadingDotShape />
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {thumbnail && (
+                            <figure className="image">
+                                <div className="clip">
+                                    <img
+                                        className={`${isShowImageAnimating && 'fade-in'}`}
+                                        loading="lazy"
+                                        src={thumbnail}
+                                        alt={image_prompt}
+                                        width={256}
+                                        height={192}
+                                    />
+                                </div>
+                            </figure>
+                        )}
+                    </div>
+                    <div className="detail">
+                        <div className="name">
+                            <h2 className="title">{title}</h2>
+                            <div className="bookmark">
+                                <button
+                                    className={`icon ${bookmark ? 'icon--bookmarked' : ''}`}
+                                    onClick={toggleBookMark}
+                                >
+                                    <BookmarkShape />
+                                </button>
+                            </div>
+                        </div>
+                        <p className="text">{description}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
 }
+
 export default Idea

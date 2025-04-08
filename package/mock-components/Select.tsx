@@ -8,30 +8,35 @@ type SelectOptionProps = {
 type SelectProps = {
     options?: SelectOptionProps[]
     onChange?: () => void
-    variant?: string
+    color?: string
+    border?: 'none' | 'gray'
     disabled?: boolean
 }
 
 const Select = ({
     options = [],
     onChange,
-    variant = 'primary',
+    color = 'primary',
+    border = 'none',
     disabled = false,
 }: SelectProps) => {
     const classNames =
-        `Select Select--${variant}` + (disabled ? ' Select--disabled' : '')
+        `Select Select--${color} Select--border-${border}` +
+        (disabled ? ' Select--disabled' : '')
     return (
-        <div className="Select">
+        <div className={classNames}>
+            {/*
             <div className="icon">
                 <SelectShape />
             </div>
-            <select
-                className={classNames}
-                onChange={onChange}
-                disabled={disabled}
-            >
-                {options?.map((option: SelectOptionProps) => {
-                    return <option value={option.value}>{option.label}</option>
+            */}
+            <select onChange={onChange} disabled={disabled}>
+                {options?.map((option: SelectOptionProps, index) => {
+                    return (
+                        <option key={index} value={option.value}>
+                            {option.label}
+                        </option>
+                    )
                 })}
                 );
             </select>

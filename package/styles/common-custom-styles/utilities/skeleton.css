@@ -1,0 +1,36 @@
+@layer components {
+    .skeleton {
+        @apply pointer-events-auto;
+        animation-name: fadeIn;
+        animation-duration: 600ms;
+        animation-iteration-count: 1;
+        animation-fill-mode: both;
+    }
+
+    .blinking-skeleton {
+        @apply bg-grayscale-100 pointer-events-none;
+
+        &:where(.generating *) {
+            animation-name: skeleton;
+            animation-duration: 2000ms;
+            animation-iteration-count: infinite;
+            animation-timing-function: linear;
+        }
+    }
+
+    .inline-placeholder {
+        @apply rounded-sm w-full h-[1em];
+    }
+
+    @keyframes skeleton {
+        0% {
+            opacity: 0.25;
+        }
+        50% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 0.25;
+        }
+    }
+}

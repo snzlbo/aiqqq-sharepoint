@@ -1,6 +1,10 @@
 import QuestionShape from 'package/mock-components/shapes/QuestionShape.tsx'
 import SettingShape from 'package/mock-components/shapes/SettingShape.tsx'
-import { faqOpened, settingOpened } from '@store/modalStore.ts'
+import {
+    BackfaceScrollingDisabled,
+    faqOpened,
+    settingOpened,
+} from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 
 const AppBarNavigation = () => {
@@ -8,10 +12,12 @@ const AppBarNavigation = () => {
     const isSettingOpened = useStore(settingOpened)
     const faqOpen = () => {
         faqOpened.set(!isFaqOpened)
+        BackfaceScrollingDisabled.set(true)
     }
 
     const settingOpen = () => {
         settingOpened.set(!isSettingOpened)
+        BackfaceScrollingDisabled.set(true)
     }
 
     return (

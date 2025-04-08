@@ -1,0 +1,33 @@
+@layer components {
+    .PersonaDetail {
+        @apply grid h-full;
+        grid-template-columns: 1fr 2fr;
+        grid-template-rows: auto 1fr 68px;
+        grid-template-areas:
+            'header header'
+            'profile detail'
+            'control control';
+
+        .header {
+            @apply flex items-center justify-between p-2 border-b border-grayscale-125;
+            grid-area: header;
+        }
+
+        .profile {
+            @apply p-16 border-r border-grayscale-125 overflow-auto;
+            grid-area: profile;
+            overscroll-behavior: contain;
+        }
+
+        .detail {
+            @apply p-10 overflow-auto;
+            grid-area: detail;
+            overscroll-behavior: contain;
+        }
+
+        .control {
+            @apply flex items-center justify-end p-3 gap-2;
+            grid-area: control;
+        }
+    }
+}

@@ -10,4 +10,7 @@ export default defineConfig({
             configFile: '../package/styles/tailwind-talk.config.js',
         }),
     ],
+    devToolbar: {
+        enabled: false,
+    },
 })

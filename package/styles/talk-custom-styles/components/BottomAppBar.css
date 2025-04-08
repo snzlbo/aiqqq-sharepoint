@@ -1,0 +1,19 @@
+@layer components {
+    .BottomAppBar {
+        @apply sticky px-7 backdrop-blur-default bg-grayscale-125/60 transition-all ease-outExpo duration-600 py-5 bottom-0;
+        container-type: inline-size;
+        container-name: bottom-app-bar;
+
+        .content {
+            @apply relative flex justify-center gap-2;
+
+            .left {
+                @apply relative md:absolute right-0;
+            }
+        }
+    }
+
+    .BottomAppBar--close {
+        transform: translate(0, 100%);
+    }
+}

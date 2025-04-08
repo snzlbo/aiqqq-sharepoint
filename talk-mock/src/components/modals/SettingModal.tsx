@@ -1,17 +1,21 @@
 import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
-import { settingOpened } from '@store/modalStore'
+import { BackfaceScrollingDisabled, settingOpened } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 
 const SettingModal = () => {
     const isSettingOpened = useStore(settingOpened)
+
+    const onBeforeClose = () => {
+        BackfaceScrollingDisabled.set(false)
+    }
 
     const onClose = () => {
         settingOpened.set(!isSettingOpened)
     }
 
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
-        useAnimationClose(onClose)
+        useAnimationClose(onBeforeClose, onClose)
 
     return (
         <div>
@@ -21,9 +25,11 @@ const SettingModal = () => {
                     onAnimationEnd={handleAnimationEnd}
                 >
                     <button className="overlay" onClick={handleClose}></button>
-                    <div className="content">
+                    <div className="content p-10">
                         <div className="grid gap-4">
-                            <h1 className="text-lg">設定画面のモーダル</h1>
+                            <h1 className="text-lg">
+                                （仮デザイン）設定画面のモーダル
+                            </h1>
                             <p className="text-sm">
                                 この文章はダミーです。文字の大きさ、量、字間、行間等を確認するために入れています。この文章はダミーです。文字の大きさ、量、字間、行間等を確認するために入れています。この文章はダミーです。文字の大きさ100W
                             </p>
@@ -34,7 +40,7 @@ const SettingModal = () => {
                                 <Btn
                                     label="CLOSE"
                                     onClick={handleClose}
-                                    variant="primary"
+                                    color="primary"
                                 />
                             </div>
                         </div>
