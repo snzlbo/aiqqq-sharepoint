@@ -1,4 +1,4 @@
-export const default_prompt = {
+export const defaultPrompt = {
   idea_prompt: `あなたは経験豊富なクリエイティブディレクターです。次の{## ステップ}に沿ってアイデアを5つ生成してください。
 
 ## ステップ
@@ -48,7 +48,7 @@ export const default_prompt = {
   image_prompt:
     "というビジュアルを作成してください。自然光で撮影された対象物を配置してください。対象物は限られたカラーパレットを基調とした、シンプルで無駄のないデザインです。構図はシンプルでミニマルにし、対象物の特徴を引き出すようにしてください。",
 
-  idea_model: "OpenAI",
-  image_model: "OpenAI",
+  idea_model: "openai",
+  image_model: "openai",
   language: "ja"
 };

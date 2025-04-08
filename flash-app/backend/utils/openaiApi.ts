@@ -2,7 +2,7 @@ import { loadOpenAIKey } from "./loadKey.ts";
 import type { ChatCompletionResponse, ChatPrompt } from "../types/index.ts";
 export async function getChatAnswer(
   prompt: string,
-  model: "gpt-4-turbo-preview" | Object
+  model: "gpt-4o" | Object
 ): Promise<string> {
   try {
     const apiKey = await loadOpenAIKey();
@@ -132,6 +132,7 @@ export const translate = async (
 ) => {
   const ideasToTranslate = ideas.map((idea) => ({
     name: idea.name,
+    score: idea.score,
     description: idea.description,
     imagePrompt: idea.imagePrompt
   }));
@@ -146,6 +147,7 @@ Return a JSON object with the following structure:
     {
       "name": "translated or original name",
       "description": "translated or original description",
+      "score": "original score",
       "imagePrompt": "translated or original imagePrompt"
     }
     // ... more ideas
@@ -179,6 +181,7 @@ Templates:
 
   try {
     const parsedResponse = JSON.parse(chatResponse);
+    console.log("translated ideas: ", parsedResponse);
     return {
       translatedIdeas: parsedResponse.translatedIdeas,
       translatedTemplates: parsedResponse.translatedTemplates

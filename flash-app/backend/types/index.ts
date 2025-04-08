@@ -81,8 +81,8 @@ export interface UnPinDto {
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  idea_model: "OpenAI" | "VertexAI";
-  image_model: "OpenAI" | "VertexAI" | "Firefly";
+  idea_model: "openai" | "vertexai";
+  image_model: "openai" | "vertexai" | "firefly";
   language: "ja" | "en";
   idea_prompt: string;
   image_prompt: string;
@@ -91,11 +91,11 @@ export interface PromptTemplate extends BaseEntity {
 }
 
 export interface IdeaModelDto {
-  idea_model: "OpenAI" | "VertexAI";
+  idea_model: "openai" | "vertexai";
   updated_date?: string;
 }
 export interface ImageModelDto {
-  image_model: "OpenAI" | "VertexAI" | "Firefly";
+  image_model: "openai" | "vertexai" | "firefly";
   updated_date?: string;
 }
 export interface IdeaPromptDto {

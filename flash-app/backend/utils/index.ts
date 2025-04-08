@@ -1,8 +1,7 @@
 import { getLastPromptTemplate } from "../database/prompt.ts";
 import {
   getChatAnswer as openAiChatAnswer,
-  generateImage as openAiGenerateImage,
-  translate
+  generateImage as openAiGenerateImage
 } from "./openaiApi.ts";
 import {
   getChatAnswer as vertexAiChatAnswer,
@@ -10,16 +9,16 @@ import {
 } from "./geminiApi.ts";
 import { generateImage as adobeGenerateImage } from "./fireFlyApi.ts";
 
-export const default_params = await getLastPromptTemplate();
+export const defaultParams = await getLastPromptTemplate();
 
 export const getIdeaPrompt = (theme: string, keywords: string[]) => {
   const [keyword1, keyword2, keyword3] = keywords;
-  const promptTemplate = default_params?.idea_prompt || "";
+  const promptTemplate = defaultParams?.idea_prompt || "";
 
   console.log("Prompt generation inputs:", {
     theme,
     keywords: [keyword1, keyword2, keyword3],
-    templateAvailable: !!default_params?.idea_prompt
+    templateAvailable: !!defaultParams?.idea_prompt
   });
 
   const finalPrompt = promptTemplate
@@ -33,43 +32,34 @@ export const getIdeaPrompt = (theme: string, keywords: string[]) => {
 };
 
 export const getImagePrompt = () => {
-  return `${default_params?.image_prompt}`;
+  return `${defaultParams?.image_prompt}`;
 };
 
-export const models = {
-  idea: {
-    OpenAI: {
-      status: false,
-      prompt: "",
-      models: ["gpt-4-turbo-preview", "gpt-4-turbo"],
-      handler: (prompt: string, model: string) =>
-        openAiChatAnswer(prompt, model),
-      translate: (ideas: [], idea_prompt: string, image_prompt: string) =>
-        translate(ideas, idea_prompt, image_prompt)
+export const vertexaiModel = "gemini-2.0-pro-exp-02-05";
+export const openaiModel = "gpt-4o";
+export const model = {
+  openai: {
+    generateImage: (prompt: string) => {
+      return openAiGenerateImage(prompt, "dall-e-3");
     },
-    VertexAI: {
-      status: false,
-      models: ["gemini-2.0-flash", "gemini-1.5-flash"],
-      handler: (prompt: string, model: string) =>
-        vertexAiChatAnswer(prompt, model)
+    generateIdea: (prompt: string) => {
+      return openAiChatAnswer(prompt, openaiModel);
     }
   },
-  image: {
-    OpenAI: {
-      status: false,
-      models: ["dall-e-3", "dall-e-2"],
-      handler: (prompt: string, model: string) =>
-        openAiGenerateImage(prompt, model)
+  vertexai: {
+    generateImage: (prompt: string) => {
+      return vertexAiGenerateImage(prompt, "imagen-3");
     },
-    VertexAI: {
-      status: false,
-      models: ["imagen-3"],
-      handler: (prompt: string, model: string) =>
-        vertexAiGenerateImage(prompt, model)
+    generateIdea: (prompt: string) => {
+      return vertexAiChatAnswer(prompt, vertexaiModel);
+    }
+  },
+  firefly: {
+    generateImage: (prompt: string) => {
+      return adobeGenerateImage(prompt);
     },
-    Firefly: {
-      status: false,
-      handler: (prompt: string) => adobeGenerateImage(prompt)
+    generateIdea: () => {
+      throw new Error("Error in generate ideas with firefly function");
     }
   }
 };

@@ -9,24 +9,20 @@ async function retrieveAccessToken() {
       client_id: clientId,
       client_secret: clientSecret,
       scope:
-        "openid,AdobeID,session,additional_info,read_organizations,firefly_api,ff_apis",
+        "openid,AdobeID,session,additional_info,read_organizations,firefly_api,ff_apis"
     });
 
     const response = await axios.post(
       "https://ims-na1.adobelogin.com/ims/token/v3",
       data,
       {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
       }
     );
 
-    console.log("✅ Access Token Retrieved");
     return response.data.access_token;
   } catch (error: any) {
-    console.error(
-      "❌ Error retrieving access token:",
-      error.response?.data || error.message
-    );
+    console.error(error.response?.data || error.message);
     throw error;
   }
 }
@@ -39,25 +35,25 @@ export async function generateImage(prompt: string) {
       "Content-Type": "application/json",
       Accept: "application/json",
       "x-api-key": clientId,
-      Authorization: `Bearer ${accessToken}`,
+      Authorization: `Bearer ${accessToken}`
     };
 
     const data = {
-      prompt: prompt,
+      prompt: prompt
     };
 
     const config = {
       method: "post",
       url: "https://firefly-api.adobe.io/v3/images/generate",
       headers: headers,
-      data: data,
+      data: data
     };
 
     const response = await axios.request(config);
     const imageUrl = response.data.outputs[0].image.url;
 
     const imageResponse = await axios.get(imageUrl, {
-      responseType: "arraybuffer",
+      responseType: "arraybuffer"
     });
 
     const blob = new Blob([imageResponse.data], { type: "image/png" });
