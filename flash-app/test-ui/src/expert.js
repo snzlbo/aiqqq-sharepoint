@@ -6,9 +6,9 @@ import {
   updateLastDataImageModel as setImageModel,
   updateLastDataIdeaPrompt as setIdeaPrompt,
   updateLastDataImagePrompt as setImagePrompt,
-  initPromptTemplate as addPromptTemplate
+  insertPromptTemplate as addPromptTemplate
 } from "./backend/database/prompt.ts";
-import { default_prompt } from "./backend/static/prompt.ts";
+import { default_prompt } from "./backend/static/defaultPrompt.ts";
 export function Expert() {
   const navigate = useNavigate();
   const [selectedImageModel, setSelectedImageModel] = useState("");
@@ -70,8 +70,8 @@ export function Expert() {
           onChange={(e) => setSelectedLanguage(e.target.value)}
         >
           <option value="">Select Language</option>
-          <option value="English">English</option>
-          <option value="Japanese">Japanese</option>
+          <option value="en">English</option>
+          <option value="ja">Japanese</option>
         </select>
         <button
           style={{
@@ -98,8 +98,8 @@ export function Expert() {
           onChange={(e) => setSelectedImageModel(e.target.value)}
         >
           <option value="">Select Image Model</option>
-          <option value="ChatGPT">ChatGPT</option>
-          <option value="Gemini">Gemini</option>
+          <option value="OpenAI">OpenAI</option>
+          <option value="VertexAI">VertexAI</option>
           <option value="Firefly">Firefly</option>
         </select>
         <button
@@ -127,8 +127,8 @@ export function Expert() {
           onChange={(e) => setSelectedIdeaModel(e.target.value)}
         >
           <option value="">Select Idea Model</option>
-          <option value="ChatGPT">ChatGPT</option>
-          <option value="Gemini">Gemini</option>
+          <option value="OpenAI">OpenAI</option>
+          <option value="VertexAI">VertexAI</option>
         </select>
         <button
           style={{

@@ -1,6 +1,5 @@
 import { loadOpenAIKey } from "./loadKey.ts";
 import type { ChatCompletionResponse, ChatPrompt } from "../types/index.ts";
-
 export async function getChatAnswer(
   prompt: string,
   model: "gpt-4-turbo-preview" | Object
@@ -125,3 +124,67 @@ export async function generateImage(
   const blob = new Blob([byteArray], { type: "image/png" });
   return blob;
 }
+
+export const translate = async (
+  ideas: any[],
+  idea_prompt: string,
+  image_prompt: string
+) => {
+  const ideasToTranslate = ideas.map((idea) => ({
+    name: idea.name,
+    description: idea.description,
+    imagePrompt: idea.imagePrompt
+  }));
+
+  const prompt = `Translate the following content to English if not already in the expected language.
+
+Return a JSON object with the following structure:
+
+\`\`\`json
+{
+  "translatedIdeas": [
+    {
+      "name": "translated or original name",
+      "description": "translated or original description",
+      "imagePrompt": "translated or original imagePrompt"
+    }
+    // ... more ideas
+  ],
+  "translatedTemplates": {
+    "idea_prompt": "translated or original idea_prompt",
+    "image_prompt_template": "translated or original image_prompt_template"
+  }
+}
+\`\`\`
+
+Rules:
+- If texts are already in English, return them as they are without modifying formatting.
+- If they are in a different language, translate them to English.
+- If the language is English, replace "出力は全て日本語です" with "出力はすべて英語です". Otherwise, keep it unchanged.
+- Do not make any other modifications beyond translation.
+
+Here is the content to translate:
+
+Ideas:
+${JSON.stringify(ideasToTranslate, null, 2)}
+
+Templates:
+- idea_prompt: ${idea_prompt}
+- image_prompt_template: ${image_prompt}`;
+  let chatResponse: any;
+
+  console.log("Openai translating...");
+  const model = "gpt-4o";
+  chatResponse = await getChatAnswer(prompt, model);
+
+  try {
+    const parsedResponse = JSON.parse(chatResponse);
+    return {
+      translatedIdeas: parsedResponse.translatedIdeas,
+      translatedTemplates: parsedResponse.translatedTemplates
+    };
+  } catch (error) {
+    console.error("Failed to parse JSON response:", chatResponse, error);
+    return null;
+  }
+};

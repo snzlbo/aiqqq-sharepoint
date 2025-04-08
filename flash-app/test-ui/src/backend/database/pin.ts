@@ -1,4 +1,4 @@
-import { addDataWithFK, openDB } from "./base.ts";
+import { addDataWithFK, openDB } from "./index.ts";
 import type {
   Pin,
   UpdatePinDto,
@@ -67,7 +67,7 @@ export const updatePin = async (
         const updatedData = {
           ...existingData,
           ...data,
-          created_date: existingData.created_date
+          updated_date: existingData.created_date
         };
 
         const updateRequest = store.put(updatedData);
@@ -82,7 +82,7 @@ export const updatePin = async (
   }
 };
 
-export const unPin = async (data: UnPinDto): Promise<boolean> => {
+export const deletePin = async (data: UnPinDto): Promise<boolean> => {
   try {
     const db = await openDB();
     const tx = db.transaction("Pin", "readwrite");

@@ -2,7 +2,6 @@ import type { Generation } from "../types/index.ts";
 import { listGenerations } from "../database/generation.ts";
 import { listPins } from "../database/pin.ts";
 import { getBannersByGenerationId } from "../database/banner.ts";
-
 export const filterGenerations = async (filterType: string) => {
   try {
     const generations = (await listGenerations()) as Generation[];

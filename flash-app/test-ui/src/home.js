@@ -7,8 +7,7 @@ import {
 } from "./backend/database/generation.ts";
 import { deleteAllBanners } from "./backend/database/banner.ts";
 import {
-  addPin,
-  unPin,
+  deletePin,
   deleteAllPinnedBanners,
   deleteAllNotPinnedBanners,
   listPins
@@ -17,15 +16,12 @@ import {
   listSearchHistory,
   insertSearchHistory
 } from "./backend/database/searchHistory.ts";
-import {
-  generateIdeas,
-  generateSameIdeas,
-  generateImage,
-  addLanguageOption
-} from "./backend/services/generationService.ts";
-import { filterGenerations } from "./backend/services/filter.ts";
-import { getLastPromptTemplate, test_data } from "./backend/database/prompt.ts";
 
+import { generateIdeas } from "./backend/Controller/generateIdeas.ts";
+import { generateImage } from "./backend/Controller/generateImage.ts";
+import { generateSameIdeas } from "./backend/Controller/generateSameIdeas.ts";
+import { filterGenerations } from "./backend/Controller/filter.ts";
+import { translate } from "./backend/utils/openaiApi.ts";
 const BannerImage = ({ banner, onDownload, onGenerate }) => {
   const imageUrl = useMemo(() => {
     if (banner.image_file) {
@@ -220,9 +216,8 @@ export function Home() {
     }
   };
 
-  const handleAddPinByBannerId = async (bannerId) => {
+  const handleAddPinByBannerId = async () => {
     try {
-      const pinId = await addPin(bannerId);
       setStatus("Banner pinned successfully!");
       setPin(true);
       await handleShowAllPinnedBanners();
@@ -257,7 +252,7 @@ export function Home() {
       );
 
       if (existingPin) {
-        await unPin({ pin_id: existingPin.pin_id });
+        await deletePin({ pin_id: existingPin.pin_id });
         setPinnedBanners((prev) => prev.filter((b) => b.id !== bannerId));
         setStatus("Banner unpinned successfully!");
       } else {
@@ -344,10 +339,6 @@ export function Home() {
     } finally {
       setIsLoading(false);
     }
-  };
-  const handlelast = async () => {
-    const lastdata = await getLastPromptTemplate();
-    console.log("last data :　", lastdata);
   };
 
   const handleDeleteAllNotPinnedBanners = async () => {
@@ -798,7 +789,7 @@ export function Home() {
           cursor: isLoading ? "not-allowed" : "pointer"
         }}
         onClick={() => {
-          addLanguageOption();
+          translate();
         }}
       >
         translate prompt templates

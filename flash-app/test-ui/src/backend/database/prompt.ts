@@ -1,4 +1,4 @@
-import { openDB } from "./base.ts";
+import { openDB } from "./index.ts";
 import type {
   LanguageDto,
   PromptTemplate,
@@ -7,9 +7,9 @@ import type {
   IdeaPromptDto,
   ImagePromptDto
 } from "../types/index.ts";
-import { default_prompt } from "../static/prompt.ts";
+import { default_prompt } from "../static/defaultPrompt.ts";
 
-export const initPromptTemplate = async (data: PromptTemplate) => {
+export const insertPromptTemplate = async (data: PromptTemplate) => {
   try {
     const promptData = {
       ...data,
@@ -35,6 +35,7 @@ export const initPromptTemplate = async (data: PromptTemplate) => {
     console.error("Error adding prompt template:", error);
   }
 };
+
 export const getLastPromptTemplate =
   async (): Promise<PromptTemplate | null> => {
     try {
@@ -60,11 +61,11 @@ export const getLastPromptTemplate =
             const defaultPromptTemplate: Omit<PromptTemplate, "id"> = {
               idea_prompt: default_prompt.idea_prompt,
               image_prompt: default_prompt.image_prompt,
-              language: default_prompt.language as "English" | "Japanese",
-              idea_model: default_prompt.idea_model as "Gemini" | "ChatGPT",
+              language: default_prompt.language as "ja" | "en",
+              idea_model: default_prompt.idea_model as "VertexAI" | "OpenAI",
               image_model: default_prompt.image_model as
-                | "ChatGPT"
-                | "Gemini"
+                | "VertexAI"
+                | "OpenAI"
                 | "Firefly",
               created_date: currentDate,
               updated_date: currentDate
@@ -157,10 +158,10 @@ export const updateLastDataIdeaModel = async (
     const store = tx.objectStore("PromptTemplate");
 
     let model: string;
-    if (data.idea_model === "Gemini") {
-      model = "Gemini";
-    } else if (data.idea_model === "ChatGPT") {
-      model = "ChatGPT";
+    if (data.idea_model === "VertexAI") {
+      model = "VertexAI";
+    } else if (data.idea_model === "OpenAI") {
+      model = "OpenAI";
     } else {
       throw new Error("Invalid idea model selected");
     }
@@ -209,12 +210,12 @@ export const updateLastDataImageModel = async (
     const store = tx.objectStore("PromptTemplate");
 
     let model: string;
-    if (data.image_model === "Gemini") {
-      model = "Gemini";
+    if (data.image_model === "VertexAI") {
+      model = "VertexAI";
     } else if (data.image_model === "Firefly") {
       model = "Firefly";
-    } else if (data.image_model === "ChatGPT") {
-      model = "ChatGPT";
+    } else if (data.image_model === "OpenAI") {
+      model = "OpenAI";
     } else {
       throw new Error("Invalid image model selected");
     }

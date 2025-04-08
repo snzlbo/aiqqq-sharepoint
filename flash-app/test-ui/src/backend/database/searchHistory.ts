@@ -1,4 +1,4 @@
-import { openDB } from "./base.ts";
+import { openDB } from "./index.ts";
 import type { CreateSearchHistoryDto, SearchHistory } from "../types/index.ts";
 
 export const insertSearchHistory = async (

@@ -68,10 +68,12 @@ export interface Pin extends BaseEntity {
 
 export interface CreatePinDto {
   banner_id: number;
+  created_date: string;
 }
 
 export interface UpdatePinDto {
   banner_id: number;
+  updated_date: string;
 }
 export interface UnPinDto {
   pin_id: number;
@@ -79,9 +81,9 @@ export interface UnPinDto {
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  idea_model: "Gemini" | "ChatGPT";
-  image_model: "ChatGPT" | "Gemini" | "Firefly";
-  language: "English" | "Japanese";
+  idea_model: "OpenAI" | "VertexAI";
+  image_model: "OpenAI" | "VertexAI" | "Firefly";
+  language: "ja" | "en";
   idea_prompt: string;
   image_prompt: string;
   created_date: string;
@@ -89,19 +91,24 @@ export interface PromptTemplate extends BaseEntity {
 }
 
 export interface IdeaModelDto {
-  idea_model: "Gemini" | "ChatGPT";
+  idea_model: "OpenAI" | "VertexAI";
+  updated_date?: string;
 }
 export interface ImageModelDto {
-  image_model: "ChatGPT" | "Gemini" | "Firefly";
+  image_model: "OpenAI" | "VertexAI" | "Firefly";
+  updated_date?: string;
 }
 export interface IdeaPromptDto {
   idea_prompt: string;
+  updated_date?: string;
 }
 export interface ImagePromptDto {
   image_prompt: string;
+  updated_date?: string;
 }
 export interface LanguageDto {
-  language: "English" | "Japanese";
+  language: "ja" | "en";
+  updated_date?: string;
 }
 
 // SearchHistory Types
@@ -111,6 +118,7 @@ export interface SearchHistory extends BaseEntity {
 }
 export interface CreateSearchHistoryDto {
   search_query: string;
+  created_date: string;
 }
 // Generation service types
 export interface GenerationOptions {

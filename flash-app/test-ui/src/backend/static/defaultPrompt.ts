@@ -48,7 +48,7 @@ export const default_prompt = {
   image_prompt:
     "というビジュアルを作成してください。自然光で撮影された対象物を配置してください。対象物は限られたカラーパレットを基調とした、シンプルで無駄のないデザインです。構図はシンプルでミニマルにし、対象物の特徴を引き出すようにしてください。",
 
-  idea_model: "ChatGPT",
-  image_model: "ChatGPT",
-  language: "Japanese"
+  idea_model: "OpenAI",
+  image_model: "OpenAI",
+  language: "ja"
 };

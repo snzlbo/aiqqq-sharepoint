@@ -1,4 +1,4 @@
-import { openDB, addDataWithFK } from "./base.ts";
+import { openDB, addDataWithFK } from "./index.ts";
 import type {
   Banner,
   CreateBannerDto,
