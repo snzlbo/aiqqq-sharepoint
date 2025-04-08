@@ -1,9 +1,5 @@
 import { addDataWithFK, openDB } from "./base.ts";
-import type {
-  Pin,
-  CreatePinDto,
-  UpdatePinDto
-} from "src/backend/types/types.ts";
+import type { Pin, CreatePinDto, UpdatePinDto } from "../types/types.ts";
 
 // Add a Pin with Foreign Key Check
 const addPin = async (bannerId: number) => {
