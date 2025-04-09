@@ -7,7 +7,7 @@ import {
   getChatAnswer as vertexAiChatAnswer,
   generateImage as vertexAiGenerateImage
 } from "./geminiApi.ts";
-import { generateImage as adobeGenerateImage } from "./fireFlyApi.ts";
+import { generateImage as adobeGenerateImage } from "./fireflyApi.ts";
 
 export const defaultParams = await getLastPromptTemplate();
 

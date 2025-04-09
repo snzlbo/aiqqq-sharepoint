@@ -39,6 +39,7 @@ export interface Banner extends BaseEntity {
   image_file: ArrayBuffer | Blob | null;
   updated_date: string;
   image_generated: boolean;
+  pin_id?: string;
 }
 
 export interface CreateBannerDto {

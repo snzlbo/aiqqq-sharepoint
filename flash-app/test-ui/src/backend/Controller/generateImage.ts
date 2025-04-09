@@ -16,9 +16,9 @@ export const generateImage = async (banner_id: GenerateImageBanner) => {
     image_generated: true,
     updated_date: new Date().toLocaleString()
   };
-  const updated_data = await updateBanner(
+  await updateBanner(
     Number(banner_id),
     update_banner_data
   );
-  console.log("updated banner data:", updated_data);
+  // console.log("updated banner data:", updated_data);
 };

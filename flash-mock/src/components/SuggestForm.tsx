@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     themeFieldFocused,
     themeInput,
@@ -8,6 +8,10 @@ import {
 import { useStore } from '@nanostores/react'
 import ClockShape from '@components/shapes/ClockShape.tsx'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import {
+  listSearchHistory
+} from "@backend/database/searchHistory.ts";
+import type { SearchHistory } from '@backend/types'
 
 interface SuggestFormProps {
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
@@ -15,14 +19,7 @@ interface SuggestFormProps {
 }
 
 const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
-    const suggestWords = [
-        '2030年のレストラン',
-        '飲まないビタミン剤',
-        '自動車メーカーがやるべき少子化対策',
-        '10年後の保育園',
-        '子宮頸がんワクチンの接種を増やす方法',
-        '国政選挙に行きたくなるアイディア',
-    ]
+    const [searchHistories, setSearchHistories] = useState<string[]>([]);
 
     const themeFieldRef = useRef<HTMLInputElement>(null)
     const popupRef = useRef<HTMLDivElement>(null)
@@ -59,6 +56,22 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
             themeFieldRef.current.value = currentThemeInput
         }
     }, [currentThemeInput])
+    
+    useEffect(() => {
+        loadSearchHistories();
+    }, []);
+
+    const loadSearchHistories = async () => {
+        try {
+            const histories = await listSearchHistory();
+            const formatHistories = histories.map((history) => {
+                return history.search_query
+            })
+            setSearchHistories(formatHistories);
+        } catch (error) {
+            console.error("Failed to load search histories:", error);
+        }
+    };
 
     const selectSuggestWord = (word: string) => {
         if (themeFieldRef.current) {
@@ -105,7 +118,7 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                     ref={optionsRef}
                     className={`words ${isSuggestKeywordsOpen && 'words--active'}`}
                 >
-                    {suggestWords.map((word, index) => (
+                    {searchHistories.map((word, index) => (
                         <li key={index} className="word">
                             <button
                                 className="text"

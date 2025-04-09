@@ -1,11 +1,11 @@
-@import 'components/BaseAppBar.css';
-@import 'components/Btn.css';
-@import 'components/Modal.css';
-@import 'components/Pulldown.css';
-@import 'components/Select.css';
+@import './components/BaseAppBar.css';
+@import './components/Btn.css';
+@import './components/Modal.css';
+@import './components/Pulldown.css';
+@import './components/Select.css';
 
-@import 'utilities/basicTransitions.css';
-@import 'utilities/skeleton.css';
+@import './utilities/basicTransitions.css';
+@import './utilities/skeleton.css';
 
 @tailwind base;
 @tailwind components;

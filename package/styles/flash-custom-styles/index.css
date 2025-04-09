@@ -1,13 +1,13 @@
-@import 'components/common-components-modifier/BaseAppBar.css';
+@import './components/common-components-modifier/BaseAppBar.css';
 
-@import 'components/Generator.css';
-@import 'components/Idea.css';
-@import 'components/IdeaGroup.css';
-@import 'components/IdeaTheme.css';
-@import 'components/KeywordChip.css';
-@import 'components/KeywordSelector.css';
-@import 'components/listSettings.css';
-@import 'components/SuggestForm.css';
+@import './components/Generator.css';
+@import './components/Idea.css';
+@import './components/IdeaGroup.css';
+@import './components/IdeaTheme.css';
+@import './components/KeywordChip.css';
+@import './components/KeywordSelector.css';
+@import './components/listSettings.css';
+@import './components/SuggestForm.css';
 
 @tailwind base;
 @tailwind components;

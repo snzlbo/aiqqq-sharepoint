@@ -5,8 +5,11 @@ import LoadingDotShape from '@components/shapes/LoadingDotsShape.tsx'
 import generateIcon from '@assets/images/genrate.webp'
 import { useState } from 'react'
 
-//dummy
-import DummyImage from '@assets/images/placeholder/image1.webp'
+import { generateImage } from "@backend/controller/generateImage.ts";
+import {
+  addPin
+} from "@backend/database/pin.ts";
+import type { Banner } from '@backend/types/index.ts'
 
 function Idea({
     id = 0,
@@ -22,6 +25,7 @@ function Idea({
     hierarchy = 4,
     order = 0,
     edited = false,
+    image_file = null,
     onUpdate = () => {},
     ...flipProps
 }: IdeaType) {
@@ -33,25 +37,24 @@ function Idea({
     /**
      * 画像生成
      */
-    function handleGenerate(event: React.MouseEvent<HTMLButtonElement>) {
+    async function handleGenerate(event: React.MouseEvent<HTMLButtonElement>) {
         event.stopPropagation()
         setGenerating(true)
-
+    
+        await generateImage(id);
         //仮想のロード時間。
         setTimeout(() => {
             setIsShowImageAnimating(true)
         }, 3000)
     }
-    const handleShowImage = () => {
-        setThumbnail(DummyImage.src)
-        onUpdate(id, bookmark, DummyImage.src)
-    }
-
+    
     /**
      * ブックマーク
      */
-    function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
+    async function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
         event.stopPropagation()
+        await addPin(id);
+
         setBookmark((prev) => !prev)
         onUpdate(id, !bookmark, thumbnail)
     }
@@ -73,7 +76,6 @@ function Idea({
                         {!thumbnail && (
                             <div
                                 className={`generate ${generating && 'generate--generating'} ${isShowImageAnimating && 'fade-out'}`}
-                                onAnimationEnd={handleShowImage}
                             >
                                 <div className="spacer">
                                     <button

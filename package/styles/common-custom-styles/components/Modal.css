@@ -76,7 +76,7 @@
 
     @keyframes modalFadeIn {
         to {
-            @apply opacity-100 visible pointer-events-auto;
+            /* @apply opacity-100 visible pointer-events-auto; */
         }
     }
 
@@ -88,7 +88,7 @@
 
     @keyframes modalFadeOut {
         to {
-            @apply opacity-0 invisible pointer-events-none;
+            /* @apply opacity-0 invisible pointer-events-none; */
         }
     }
 
