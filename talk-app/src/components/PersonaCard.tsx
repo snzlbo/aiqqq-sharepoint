@@ -39,7 +39,7 @@ const PersonaCard = ({
             <div className="image">
                 <img
                     loading="lazy"
-                    src={thumb_file}
+                    src={thumb_file && URL.createObjectURL(thumb_file)}
                     width="200"
                     height="200"
                     alt=""
