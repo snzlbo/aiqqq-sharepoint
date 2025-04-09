@@ -1,0 +1,53 @@
+@layer components {
+    .Pulldown {
+        .toggle {
+        }
+
+        .display {
+            @apply py-2 px-4 min-w-[96px] text-sm text-center border border-grayscale-150 rounded-full;
+        }
+
+        .options {
+            @apply absolute flex flex-col z-10 min-w-[160px] max-w-[240px] top-[100%] right-0 bg-secondly rounded-2xl opacity-0 invisible duration-600 ease-outExpo pointer-events-none overflow-hidden;
+            transition-property: opacity, visibility;
+            transform: translate(0, 5px);
+            box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.15);
+            width: max-content;
+
+            .option {
+                @apply text-sm px-6 py-3 border-t border-grayscale-100 w-full text-left leading-[1.4] box-border duration-600 ease-outExpo;
+                transition-property: background-color;
+
+                &:first-child {
+                    @apply border-t-0;
+                }
+
+                @media (hover: hover) {
+                    &:hover {
+                        @apply bg-grayscale-50;
+                    }
+                }
+
+                &.option--secondly {
+                    @apply bg-grayscale-100 border-primary;
+                    @media (hover: hover) {
+                        &:hover {
+                            @apply bg-primary text-secondly;
+                        }
+                    }
+                }
+            }
+        }
+
+        @media (hover: hover) {
+            &:hover {
+            }
+        }
+    }
+
+    .Pulldown--active {
+        .options {
+            @apply opacity-100 visible pointer-events-auto;
+        }
+    }
+}

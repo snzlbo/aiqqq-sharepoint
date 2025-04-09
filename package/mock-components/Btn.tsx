@@ -3,8 +3,14 @@ import React from 'react'
 type BtnProps = {
     label?: string
     onClick?: () => void
-    size?: 'default' | 'sm'
-    color?: 'primary' | 'secondly' | 'tertiary' | 'quaternary'
+    size?: 'default' | 'full' | 'sm' | 'sm-full' | 'sm-icon'
+    color?:
+        | 'primary'
+        | 'secondly'
+        | 'tertiary'
+        | 'quaternary'
+        | 'gray'
+        | 'transparent'
     border?: 'none' | 'gray'
     icon?: React.ReactNode
     disabled?: boolean

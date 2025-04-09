@@ -10,4 +10,7 @@ export default defineConfig({
             configFile: '../package/styles/tailwind-flash.config.js',
         }),
     ],
+    devToolbar: {
+        enabled: false,
+    },
 })

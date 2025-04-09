@@ -1,11 +1,10 @@
 @layer components {
     .Btn {
-        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.6];
-        padding: 6px 20px;
+        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.6] py-[6px] px-5;
 
         svg {
             path {
-                @apply stroke-secondly transition duration-600 ease-outExpo;
+                @apply stroke-secondly transition duration-2400 ease-outExpo;
             }
         }
 
@@ -15,7 +14,7 @@
 
                 svg {
                     path {
-                        @apply stroke-primary;
+                        @apply stroke-primary duration-600;
                     }
                 }
             }
@@ -27,12 +26,30 @@
         }
 
         &:disabled {
-            opacity: 0.25;
+            @apply duration-400 opacity-40 pointer-events-none;
+
+            svg {
+                path {
+                    @apply duration-400;
+                }
+            }
         }
+    }
+
+    .Btn--full {
+        @apply w-full;
     }
 
     .Btn--sm {
         @apply h-[32px];
+    }
+
+    .Btn--sm-full {
+        @apply h-[32px]　w-full;
+    }
+
+    .Btn--sm-icon {
+        @apply h-[32px]　min-w-[0] px-3;
     }
 
     .Btn--secondly {
@@ -101,12 +118,46 @@
         }
     }
 
+    .Btn--gray {
+        @apply bg-grayscale-50 text-primary;
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-grayscale-100;
+            }
+        }
+    }
+
+    .Btn--transparent {
+        @apply bg-secondly/0 text-primary;
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-grayscale-50;
+            }
+        }
+    }
+
     .Btn--border-gray {
         @apply border border-grayscale-150;
 
         @media (hover: hover) {
             &:hover {
                 @apply border-grayscale-150/0;
+            }
+        }
+    }
+
+    .Btn--pulldown {
+        @apply bg-secondly text-primary border border-grayscale-150 duration-600 min-w-[96px];
+
+        &:active {
+            @apply duration-200;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                @apply bg-grayscale-50;
             }
         }
     }
