@@ -15,7 +15,7 @@ function ChatPage() {
   const [input, setInput] = useState('')
   const [isStreaming, setIsStreaming] = useState(false)
   const navigate = useNavigate()
-  const [conversationId, setConversationId] = useState(uuidv4().slice(0, 7))
+  const [conversationId, setConversationId] = useState()
   const [language, setLanguage] = useState('en')
   const messagesEndRef = useRef(null)
   const abortControllerRef = useRef(null)
@@ -33,9 +33,8 @@ function ChatPage() {
     if (storedConversationId) {
       setConversationId(storedConversationId)
     } else {
-      const newConversationId = `conv-${id}-${Date.now()}`
-      sessionStorage.setItem(`conversation_${id}`, newConversationId)
-      setConversationId(newConversationId)
+      sessionStorage.setItem(`conversation_${id}`, uuidv4().slice(0, 7))
+      setConversationId(uuidv4().slice(0, 7))
     }
 
     return () => {
@@ -139,9 +138,6 @@ function ChatPage() {
   return (
     <>
       {loading && <>Loading...</>}
-      <div>
-        <button onClick={() => navigate(`/chatlogs`)}>📜 View Chat Logs</button>
-      </div>
       <div
         style={{
           minHeight: 'calc(100vh - 40px)',
@@ -173,6 +169,18 @@ function ChatPage() {
             ⬅️ Back
           </button>
           <h1>Chat with Persona {persona?.name ?? id}</h1>
+          <button
+            style={{
+              padding: '8px 12px',
+              borderRadius: '8px',
+              borderColor: '#007bff',
+              height: '40px',
+              cursor: 'pointer',
+            }}
+            onClick={() => navigate(`/chatlogs/${persona.id}`)}
+          >
+            📜 Chat Logs
+          </button>
           <select
             value={language}
             onChange={handleLanguageChange}

@@ -1,6 +1,6 @@
 // chatlog.ts
 import { openDB, addDataWithFK } from './base.ts'
-import type { ChatLog, CreateChatLogDto, UpdateChatLogDto } from '../types'
+import type { Chatlog, CreateChatLogDto, UpdateChatLogDto } from '../types'
 
 export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
   await addDataWithFK(
@@ -19,7 +19,7 @@ export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
     { store: 'Persona', key: 'persona_id' }
   )
 
-export const getChatLogById = async (id: number): Promise<ChatLog | null> => {
+export const getChatLogById = async (id: number): Promise<Chatlog | null> => {
   const db = await openDB()
   return new Promise((resolve, reject) => {
     const req = db.transaction('Chatlog').objectStore('Chatlog').get(id)
@@ -30,7 +30,7 @@ export const getChatLogById = async (id: number): Promise<ChatLog | null> => {
 
 export const getChatLogsByConversationId = async (
   conversation_id: string
-): Promise<ChatLog[] | null> => {
+): Promise<Chatlog[] | null> => {
   const db = await openDB()
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('Chatlog', 'readonly')
@@ -165,7 +165,7 @@ export const deleteChatLog = async (id: number): Promise<boolean> => {
   })
 }
 
-export const listChatLogs = async (): Promise<ChatLog[]> => {
+export const listChatLogs = async (): Promise<Chatlog[]> => {
   const db = await openDB()
   return new Promise((resolve, reject) => {
     const transaction = db.transaction('Chatlog', 'readonly')

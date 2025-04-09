@@ -13,8 +13,11 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/chat/:id" element={<ChatPage />} />
-        <Route path="/chatlogs" element={<ChatLogListPage />} />
-        <Route path="/chatlog/:conversationId" element={<ChatLogDetailPage />} />
+        <Route path="/chatlogs/:id" element={<ChatLogListPage />} />
+        <Route
+          path="/chatlog/:conversationId"
+          element={<ChatLogDetailPage />}
+        />
       </Routes>
     </Router>
   )
