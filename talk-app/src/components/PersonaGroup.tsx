@@ -1,39 +1,37 @@
 import type { PersonaGroupTypes } from '../types/Persona.types.ts'
 import PersonaCard from '@components/PersonaCard.tsx'
-import { DummyPersonaData } from '@data/persona.data.ts'
-import { useEffect } from 'react'
-import { listPersonasByGroup } from 'src/server/database/persona'
+import { useEffect, useState } from 'react'
+import { listPersonas, createPersona } from 'src/server/database/persona'
+import type { Persona } from 'src/server/types/index.ts'
 
 const PersonaGroup = ({ id = '', name = 'group-name' }: PersonaGroupTypes) => {
-  useEffect(() => {
-    const fetchData = async () => {
-      const data = await listPersonasByGroup()
-      console.log('🚀 ~ fetchData ~ data:', data)
-    }
-    fetchData()
-  }, [])
-  return (
-    <section id={id} className="PersonaGroup">
-      <div className="grid gap-1">
-        <div className="label">Project</div>
-        <h1 className="group">{name}</h1>
-      </div>
-      <ul className="content">
-        <PersonaCard {...DummyPersonaData[0]} />
-        <PersonaCard {...DummyPersonaData[1]} />
-        <PersonaCard {...DummyPersonaData[2]} />
-        <PersonaCard {...DummyPersonaData[0]} />
-        <PersonaCard {...DummyPersonaData[1]} />
-        <PersonaCard {...DummyPersonaData[2]} />
-        <PersonaCard {...DummyPersonaData[0]} />
-        <PersonaCard {...DummyPersonaData[1]} />
-        <PersonaCard {...DummyPersonaData[2]} />
-        <PersonaCard {...DummyPersonaData[0]} />
-        <PersonaCard {...DummyPersonaData[1]} />
-        <PersonaCard {...DummyPersonaData[2]} />
-      </ul>
-    </section>
-  )
+    const [personas, setPersonas] = useState<Persona[]>([])
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const data = await listPersonas()
+                setPersonas(data)
+            } catch (error) {
+                console.error('Failed to fetch personas:', error)
+            }
+        }
+        fetchData()
+    }, [])
+
+    return (
+        <section id={id} className="PersonaGroup">
+            <div className="grid gap-1">
+                <div className="label">Project</div>
+                <h1 className="group">{name}</h1>
+            </div>
+            <ul className="content">
+                {personas.map((persona) => (
+                    <PersonaCard key={persona.id} {...persona} />
+                ))}
+            </ul>
+        </section>
+    )
 }
 
 export default PersonaGroup

@@ -4734,6 +4734,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"talk-app@workspace:talk-app":
+  version: 0.0.0-use.local
+  resolution: "talk-app@workspace:talk-app"
+  dependencies:
+    "@astrojs/react": "npm:^4.2.0"
+    "@astrojs/tailwind": "npm:^6.0.0"
+    "@nanostores/react": "npm:^0.8.4"
+    "@types/react": "npm:^19"
+    "@types/react-dom": "npm:^19"
+    astro: "npm:^5.2.6"
+    autoprefixer: "npm:^10.4.20"
+    nanostores: "npm:^0.11.4"
+    postcss: "npm:^8.5.2"
+    prettier: "npm:^3.5.2"
+    prettier-plugin-astro: "npm:^0.14.1"
+    react: "npm:^19.0.0"
+    react-dom: "npm:^19.0.0"
+    tailwindcss: "npm:^3"
+  languageName: unknown
+  linkType: soft
+
 "talk-mock@workspace:talk-mock":
   version: 0.0.0-use.local
   resolution: "talk-mock@workspace:talk-mock"

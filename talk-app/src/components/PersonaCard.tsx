@@ -7,22 +7,23 @@ import {
     bottomAppBarOpened,
     BackfaceScrollingDisabled,
 } from '@store/store.ts'
+import type { Persona } from 'src/server/types/index.ts'
 
 const PersonaCard = ({
     id,
     name,
-    age,
     profile_description,
     other_description,
-    original_file_path,
-    thumb_file_path,
+    original_file,
+    thumb_file,
     created_at,
     extraction_prompt,
     format_extraction_prompt,
     chat_prompt,
     status,
-    dalle_prompt,
-}: PersonaTypes) => {
+    img_gen_model,
+    img_gen_prompt,
+}: Persona) => {
     const isPersonaDetailOpened = useStore(personaDetailOpened)
     const personaDetailOpen = () => {
         console.log('ペルソナ詳細を開く')
@@ -38,7 +39,7 @@ const PersonaCard = ({
             <div className="image">
                 <img
                     loading="lazy"
-                    src={thumb_file_path}
+                    src={thumb_file}
                     width="200"
                     height="200"
                     alt=""
@@ -48,7 +49,7 @@ const PersonaCard = ({
                 <div className="profile">
                     <div className="name">
                         <span>{name}</span>
-                        <span className="age">({age})</span>
+                        {/* <span className="age">({age})</span> */}
                     </div>
                     <div className="identity">{other_description}</div>
                 </div>
