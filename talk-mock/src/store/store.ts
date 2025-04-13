@@ -3,9 +3,13 @@ import { atom } from 'nanostores'
 export type StoresType = {
     isBackfaceScrollingDisabled?: boolean
     isPersonaDetailOpened?: boolean
+    isPersonaTalkOpened?: boolean
+    isPersonaRegisterOpened?: boolean
     isBottomAppBarOpened?: boolean
+    isHomeOpened?: boolean
     isFaqOpened?: boolean
     isSettingOpened?: boolean
+    initialCurrentPersonaId?: string
     //追加予定
 }
 
@@ -13,10 +17,38 @@ export const BackfaceScrollingDisabled = atom<boolean>(false)
 
 export const personaDetailOpened = atom<boolean>(false)
 
+export const personaTalkOpened = atom<boolean>(false)
+
+export const personaRegisterOpened = atom<boolean>(false)
+
 export const bottomAppBarOpened = atom<boolean>(true)
+
+export const homeOpened = atom<boolean>(false)
+
+export const homeScrollingPosition = atom<number>(0)
+
+export const homePositionShift = atom<number>(0)
+
+export const homeCurrentGroupId = atom<string>('')
+
+export const talkStarted = atom<boolean>(false)
+
+export const talkLogChanging = atom<boolean>(false)
+
+export const talkLogRemoving = atom<boolean>(false)
+
+export const talkCtlKeyMode = atom<boolean>(false)
 
 export const faqOpened = atom<boolean>(false)
 
 export const settingOpened = atom<boolean>(false)
+
+export const currentPersonaId = atom<string>('')
+
+export const multipleSelectMode = atom<boolean>(false)
+
+export const selectedPersonaIds = atom<string[]>([])
+
+export const exportMode = atom<boolean>(false)
 
 //追加予定
