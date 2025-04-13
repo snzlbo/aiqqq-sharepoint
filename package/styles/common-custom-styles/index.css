@@ -1,10 +1,21 @@
 @import 'components/BaseAppBar.css';
 @import 'components/Btn.css';
+@import 'components/DropZone.css';
+@import 'components/IconBtn.css';
+@import 'components/KeywordToggle.css';
 @import 'components/Modal.css';
 @import 'components/Pulldown.css';
 @import 'components/Select.css';
+@import 'components/SettingScreen.css';
+@import 'components/SuggestForm.css';
+@import 'components/TermList.css';
+@import 'components/Textarea.css';
+@import 'components/TextField.css';
+@import 'components/TextLink.css';
+@import 'components/Toggle.css';
 
 @import 'utilities/basicTransitions.css';
+@import 'utilities/scrollBar.css';
 @import 'utilities/skeleton.css';
 
 @tailwind base;
@@ -18,8 +29,4 @@
 }
 
 body {
-    &.scroll-locked {
-        @apply overflow-hidden;
-        padding-right: var(--scrollbar-width);
-    }
 }

@@ -1,17 +1,21 @@
 @layer components {
     .Modal {
-        @apply fixed z-50 box-border flex items-center justify-center backdrop-blur-default w-full h-full top-0 left-0 box-border py-[64px] px-7;
+        @apply fixed z-50 box-border flex items-start justify-center bg-grayscale-1000/30 backdrop-blur-default w-full min-h-[100lvh] h-[100lvh] top-0 left-0 overflow-auto box-border;
         animation-duration: 600ms;
         animation-timing-function: var(--easeOutExpo);
         animation-fill-mode: both;
         animation-iteration-count: 1;
 
-        &:where(.scroll-locked *) {
-            padding-right: calc(28px + var(--scrollbar-width));
-        }
+        .inner {
+            @apply flex items-center justify-center relative w-full min-h-[100lvh] py-16 px-7;
 
-        .overlay {
-            @apply absolute z-0 bg-grayscale-1000/30 w-full h-full top-0 left-0;
+            &:where(.scroll-locked *) {
+                padding-right: calc(28px + var(--scrollbar-width));
+            }
+
+            .overlay {
+                @apply absolute z-0 w-full h-full top-0 left-0;
+            }
         }
 
         .content {
@@ -35,15 +39,31 @@
             }
 
             .label {
-                @apply flex items-center justify-center text-center text-lg min-h-[108px] text-grayscale-900 py-7 px-14;
+                @apply flex items-center justify-center text-center text-lg text-grayscale-900 pt-10 px-14 pb-10;
+
+                &.label--empty {
+                    @apply pb-7;
+
+                    & + .message {
+                        @apply min-h-[76px];
+                    }
+                }
+            }
+
+            .title {
+                @apply p-4 border-b border-grayscale-125 text-center font-bold;
             }
 
             .message {
-                @apply flex flex-col items-center justify-center text-center text-[15px] leading-[1.6] p-7 text-grayscale-900;
+                @apply text-center text-[15px] leading-[1.6] px-10 min-h-[36px] text-grayscale-900;
             }
 
             .control {
-                @apply p-10;
+                @apply pt-14 px-7 pb-10;
+            }
+
+            .children {
+                @apply p-[26px] px-14 pb-10;
             }
         }
 
@@ -53,6 +73,21 @@
 
         .content--bottom-fix {
             @apply rounded-b-none h-full;
+        }
+    }
+
+    .Modal--large {
+        &:where(.scroll-locked *) {
+            padding-right: calc(0 + var(--scrollbar-width));
+        }
+
+        .content {
+            @apply mx-auto;
+            width: min(100%, 800px);
+
+            .control {
+                @apply pb-0;
+            }
         }
     }
 
