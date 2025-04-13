@@ -22,7 +22,7 @@ import { useStore } from '@nanostores/react'
 import type { PersonaGroupTypes, PersonaTypes } from '../types/Persona.types.ts'
 import AppBar from '@components/AppBar'
 import BottomAppBar from '@components/BottomAppBar'
-//import ListSetting from '@components/ListSetting'
+import ListSetting from '@components/ListSetting'
 import PersonaGroup from '@components/PersonaGroup'
 import PersonaDetail from '@components/PersonaDetail'
 import PersonaTalk from '@components/PersonaTalk'
@@ -243,7 +243,7 @@ const App = ({
             >
                 <AppBar />
                 <div className="grid gap-8 px-7 pt-4 pb-16">
-                    {/*<ListSetting />*/}
+                    <ListSetting />
                     <main>
                         <div className="grid gap-16">
                             {personaGroups.map(
