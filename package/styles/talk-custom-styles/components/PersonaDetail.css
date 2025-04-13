@@ -1,33 +1,35 @@
 @layer components {
     .PersonaDetail {
-        @apply grid h-full;
-        grid-template-columns: 1fr 2fr;
+        @apply relative grid h-full bg-grayscale-50 min-h-[100svh];
         grid-template-rows: auto 1fr 68px;
         grid-template-areas:
-            'header header'
-            'profile detail'
-            'control control';
+            'header'
+            'editor'
+            'control';
 
-        .header {
-            @apply flex items-center justify-between p-2 border-b border-grayscale-125;
-            grid-area: header;
+        .close {
+            @apply fixed top-3 right-3;
         }
 
-        .profile {
-            @apply p-16 border-r border-grayscale-125 overflow-auto;
-            grid-area: profile;
-            overscroll-behavior: contain;
+        .editor {
+            grid-area: editor;
         }
+    }
 
-        .detail {
-            @apply p-10 overflow-auto;
-            grid-area: detail;
-            overscroll-behavior: contain;
-        }
+    .PersonaDetail--open {
+        animation-name: fadeIn;
+        animation-duration: 600ms;
+        animation-timing-function: var(--easeOutExpo);
+        animation-iteration-count: 1;
+        animation-fill-mode: both;
+    }
 
-        .control {
-            @apply flex items-center justify-end p-3 gap-2;
-            grid-area: control;
-        }
+    .PersonaDetail--close {
+        @apply fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden;
+        animation-name: fadeOut;
+        animation-duration: 600ms;
+        animation-timing-function: var(--easeOutExpo);
+        animation-iteration-count: 1;
+        animation-fill-mode: both;
     }
 }
