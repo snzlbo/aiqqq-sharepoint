@@ -25,7 +25,7 @@ import BottomAppBar from '@components/BottomAppBar'
 //import ListSetting from '@components/ListSetting'
 import PersonaGroup from '@components/PersonaGroup'
 import PersonaDetail from '@components/PersonaDetail'
-//import PersonaTalk from '@components/PersonaTalk'
+import PersonaTalk from '@components/PersonaTalk'
 //import PersonaRegister from '@components/PersonaRegister'
 import FaqScreen from '@components/FaqScreen'
 import SettingScreen from '@components/SettingScreen'
@@ -271,7 +271,7 @@ const App = ({
                 onDuplicate={CreatePersona}
                 onDelete={DeletePersona}
             />
-            {/*<PersonaTalk personaList={personaList} />*/}
+            <PersonaTalk personaList={personaList} />
             {/*<PersonaRegister onCreate={CreatePersona} />*/}
             <FaqScreen />
             <SettingScreen />
