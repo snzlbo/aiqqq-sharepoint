@@ -14,8 +14,8 @@ cd "$TALK_APP_DIR" || exit
 git checkout $BACKEND_BRANCH
 git pull origin $BACKEND_BRANCH
 
-# Remove all files in talk-app
-git rm -r *
+# Remove all files in talk-app except those in .mergeignore
+git ls-files | grep -v -f .mergeignore | xargs git rm
 
 # Copy all files from talk-mock to talk-app
 cp -r "$TALK_MOCK_DIR"/* "$TALK_APP_DIR"/
