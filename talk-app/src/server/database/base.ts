@@ -3,8 +3,7 @@ import {
     FORMAT_EXTRACTED_TEXT_PROMPT,
     GEMINI_EXTRACT_TEXT_PROMPT,
     DALLE_PROMPT,
-} from '../static/prompt.ts'
-import { createGroup } from './group.ts'
+} from '../../static/prompt.ts'
 
 const DB_NAME = 'TalkMock'
 const DB_VERSION = 1

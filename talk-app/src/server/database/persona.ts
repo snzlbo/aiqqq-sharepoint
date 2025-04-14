@@ -1,16 +1,16 @@
 import { openDB, addDataWithFK } from './base.ts'
 import type {
-    Persona,
+    PersonaTypes,
     CreatePersonaDto,
     UpdatePersonaDto,
-    GroupedPersonas,
-} from '../types'
+    PersonaGroupTypes,
+} from '../../types/Persona.types.ts'
 import {
     DALLE_PROMPT,
     FORMAT_EXTRACTED_TEXT_PROMPT,
     GEMINI_EXTRACT_TEXT_PROMPT,
     PERSONA_CHAT_PROMPT,
-} from '../static/prompt.ts'
+} from '../../static/prompt.ts'
 import { listGroups, updateGroup } from './group.ts'
 import { getStore, handleRequest } from './base.ts'
 
@@ -48,7 +48,7 @@ export const createPersona = async (
     return Number(id)
 }
 
-export const getPersonaById = async (id: number): Promise<Persona | null> => {
+export const getPersonaById = async (id: number): Promise<PersonaTypes | null> => {
     const store = await getStore('Persona')
     const persona = handleRequest(store.get(id))
         .then((resp) => {
@@ -109,9 +109,9 @@ export const duplicatePersona = async (id: number): Promise<number> => {
 
 export const listPersonas = async (
     direction: 'ascending' | 'descending' = 'descending'
-): Promise<Persona[]> => {
+): Promise<PersonaTypes[]> => {
     const store = await getStore('Persona')
-    const allPersonas: Persona[] = (await handleRequest(store.getAll())) || []
+    const allPersonas: PersonaTypes[] = (await handleRequest(store.getAll())) || []
 
     return allPersonas.sort((a, b) => {
         const dateA = new Date(a.updated_at || a.created_at).getTime()
@@ -122,35 +122,54 @@ export const listPersonas = async (
 
 export const listPersonasByGroup = async (
     groupId?: string
-): Promise<GroupedPersonas> => {
+): Promise<PersonaGroupTypes[]> => {
     const allPersonas = await listPersonas()
     const groups = await listGroups()
 
-    const grouped: GroupedPersonas = {}
+    const grouped: PersonaGroupTypes[] = []
 
-    groups.forEach((group) => {
-        grouped[group.id] = {
-            groupName: group.name,
-            personas: [],
+    // Create a map for quick lookup of group by id
+    const groupMap = groups.reduce(
+        (map, group) => {
+            map[group.id] = {
+                id: group.id,
+                name: group.name,
+                personaList: [],
+            }
+            return map
+        },
+        {} as { [key: string]: PersonaGroupTypes }
+    )
+
+    // Iterate through all personas and group them
+    allPersonas.forEach((persona) => {
+        const groupKey = persona.group_id ? persona.group_id : 'ungrouped'
+        if (groupId && groupKey !== groupId) return
+
+        if (!groupMap[groupKey]) {
+            groupMap[groupKey] = {
+                id: groupKey,
+                name: groupKey === 'ungrouped' ? 'Unknown Group' : '',
+                personaList: [],
+            }
+        }
+
+        groupMap[groupKey].personaList.push(persona)
+    })
+
+    // Convert the map to an array
+    Object.values(groupMap).forEach((groupedItem) => {
+        if (groupId) {
+            if (
+                groupedItem.id === groupId ||
+                (!groupedItem.id && groupId === 'ungrouped')
+            ) {
+                grouped.push(groupedItem)
+            }
+        } else {
+            grouped.push(groupedItem)
         }
     })
-
-    grouped['ungrouped'] = {
-        groupName: 'Unknown Group',
-        personas: [],
-    }
-
-    allPersonas.forEach((persona) => {
-        const groupKey = persona.group_id
-            ? String(persona.group_id)
-            : 'ungrouped'
-        if (groupId && groupKey !== groupId) return
-        grouped[groupKey].personas.push(persona)
-    })
-
-    if (groupId) {
-        return grouped[groupId] ? { [groupId]: grouped[groupId] } : {}
-    }
 
     return grouped
 }

@@ -1,4 +1,4 @@
-import { SearchHistory } from '../types/index.ts'
+import type { SearchHistory } from '../../types/SearchHistory.types.ts'
 import { addDataWithFK, openDB } from './base.ts'
 
 export const createSearchHistory = async (

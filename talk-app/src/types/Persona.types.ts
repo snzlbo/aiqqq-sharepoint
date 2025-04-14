@@ -3,7 +3,7 @@ import type { BaseEntity } from './main'
 export type PersonaStatus = 'uploading' | 'done' | 'failed'
 export type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
-export interface Persona extends BaseEntity {
+export interface PersonaTypes extends BaseEntity {
     name?: string
     profile_description: string
     other_description: string
@@ -62,7 +62,7 @@ export interface UpdatePersonaDto extends BaseEntity {
 }
 
 export interface PersonaGroupTypes {
-    id?: string
+    id?: number | 'ungrouped'
     name?: string
     personaList: Persona[]
     setPersonaList?: (personaList: Persona[]) => void

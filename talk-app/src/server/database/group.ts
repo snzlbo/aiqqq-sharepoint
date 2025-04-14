@@ -1,4 +1,4 @@
-import type { Group } from '../types/index.ts'
+import type { Group } from '../../types/Group.types.ts'
 import { addDataWithFK, openDB } from './base.ts'
 import { getStore, handleRequest } from './base.ts'
 

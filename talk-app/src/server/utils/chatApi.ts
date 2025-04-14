@@ -12,7 +12,6 @@ export const answer = async (
     question: string,
     personaId: number
 ): Promise<AsyncGenerator<string, void, unknown>> => {
-    console.log('🚀 ~ language:', language)
     const persona = await getPersonaById(personaId)
     const defaultPrompt = await getPromptTemplate()
 

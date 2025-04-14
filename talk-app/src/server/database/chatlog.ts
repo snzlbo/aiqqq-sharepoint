@@ -1,6 +1,10 @@
 // chatlog.ts
 import { openDB, addDataWithFK } from './base.ts'
-import type { Chatlog, CreateChatLogDto, UpdateChatLogDto } from '../types'
+import type {
+    Chatlog,
+    CreateChatLogDto,
+    UpdateChatLogDto,
+} from '../../types/Chatlog.types.ts'
 
 export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
     await addDataWithFK(
