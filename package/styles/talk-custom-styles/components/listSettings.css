@@ -1,5 +1,13 @@
 @layer components {
     .ListSettings {
-        @apply flex items-center justify-end gap-[18px];
+        @apply flex items-center justify-end gap-6;
+
+        .group {
+            @apply flex gap-3 items-center;
+
+            .functions {
+                @apply flex gap-[6px];
+            }
+        }
     }
 }

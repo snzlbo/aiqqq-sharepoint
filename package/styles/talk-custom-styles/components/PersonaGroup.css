@@ -11,6 +11,10 @@
 
         .group {
             @apply font-medium border-b-primary border-b-2 pb-2 text-[28px] tracking-[0.02em];
+
+            &.group--sm {
+                @apply text-lg;
+            }
         }
 
         .content {

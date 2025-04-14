@@ -1,130 +1,25 @@
 @layer components {
     .Select {
-        @apply relative;
-
-        select {
-            @apply flex items-center justify-center bg-primary text-secondly rounded-full transition-all duration-600 ease-outExpo box-border h-[36px] text-sm leading-[1.6];
-            appearance: none;
-            padding: 6px 15px 6px 36px;
-
-            @media (hover: hover) {
-                &:hover {
-                    @apply bg-grayscale-900 text-grayscale-0 cursor-pointer;
-                }
-            }
-
-            &:focus {
-                @apply outline-0;
-                box-shadow: 0 0 6px rgba(0, 0, 0, 0.08);
-            }
-        }
+        @apply relative flex gap-[14px] items-center justify-between bg-secondly min-w-[120px] text-[13px] pl-[14px] pr-[11px] py-[7px] border border-grayscale-125 rounded-[6px] duration-1200 ease-outExpo;
+        transition-property: background-color;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
 
         .icon {
-            @apply absolute z-10 pointer-events-none top-[50%] left-[15px];
-            transform: translate(0, -50%);
+            @apply block w-[20px] h-[20px];
+            transform: rotate(-90deg) translate(-1px, 0);
 
-            path {
-                @apply transition-all duration-600 stroke-secondly;
+            svg {
+                @apply w-full h-full;
+
+                path {
+                    @apply transition-all duration-600 stroke-primary;
+                }
             }
         }
 
         @media (hover: hover) {
             &:hover {
-                .icon {
-                    path {
-                    }
-                }
-            }
-        }
-    }
-
-    .Select--secondly {
-        select {
-            @apply bg-secondly text-primary;
-        }
-
-        .icon {
-            path {
-                @apply stroke-primary;
-            }
-        }
-
-        @media (hover: hover) {
-            &:hover {
-                select {
-                    @apply bg-primary text-secondly;
-                }
-
-                .icon {
-                    path {
-                        @apply stroke-secondly;
-                    }
-                }
-            }
-        }
-    }
-
-    .Select--tertiary {
-        select {
-            @apply bg-tertiary text-primary;
-        }
-
-        .icon {
-            path {
-                @apply stroke-primary;
-            }
-        }
-
-        @media (hover: hover) {
-            &:hover {
-                select {
-                    @apply bg-secondly text-primary;
-                }
-
-                .icon {
-                    path {
-                        @apply stroke-primary;
-                    }
-                }
-            }
-        }
-    }
-
-    .Select--quaternary {
-        select {
-            @apply bg-quaternary text-primary;
-        }
-
-        .icon {
-            path {
-                @apply stroke-primary;
-            }
-        }
-
-        @media (hover: hover) {
-            &:hover {
-                select {
-                    @apply bg-primary text-secondly;
-                }
-
-                .icon {
-                    path {
-                        @apply stroke-secondly;
-                    }
-                }
-            }
-        }
-    }
-
-    .Select--border-gray {
-        select {
-            @apply border border-grayscale-150;
-        }
-
-        @media (hover: hover) {
-            &:hover {
-                select {
-                }
+                @apply bg-hoverColor duration-600 cursor-pointer;
             }
         }
     }

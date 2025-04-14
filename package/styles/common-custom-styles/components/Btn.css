@@ -26,13 +26,17 @@
         }
 
         &:disabled {
-            @apply duration-400 opacity-40 pointer-events-none;
+            @apply duration-400 opacity-20 pointer-events-none;
 
             svg {
                 path {
                     @apply duration-400;
                 }
             }
+        }
+
+        &:where(.Modal .control *) {
+            @apply min-w-[148px];
         }
     }
 
@@ -41,15 +45,15 @@
     }
 
     .Btn--sm {
-        @apply h-[32px];
+        @apply text-[13px] h-[32px] min-w-[96px];
     }
 
     .Btn--sm-full {
-        @apply h-[32px]　w-full;
+        @apply text-[13px] h-[32px]　w-full;
     }
 
     .Btn--sm-icon {
-        @apply h-[32px]　min-w-[0] px-3;
+        @apply text-[13px] h-[32px]　min-w-[0] px-3;
     }
 
     .Btn--secondly {

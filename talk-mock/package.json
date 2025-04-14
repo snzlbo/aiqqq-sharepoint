@@ -25,6 +25,8 @@
         "prettier-plugin-astro": "^0.14.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
+        "react-dropzone": "^14.3.8",
+        "react-flip-toolkit": "^7.2.4",
         "tailwindcss": "^3"
     }
 }

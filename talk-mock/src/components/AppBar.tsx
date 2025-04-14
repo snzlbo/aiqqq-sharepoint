@@ -1,7 +1,7 @@
 import React from 'react'
-import BaseAppBar from 'package/mock-components/BaseAppBar.tsx'
-import Logo from '@components/ui/Logo.tsx'
-import AppBarNavigation from '@components/AppBarNavigation.tsx'
+import BaseAppBar from 'package/mock-components/BaseAppBar'
+import Logo from '@components/ui/Logo'
+import AppBarNavigation from '@components/AppBarNavigation'
 
 const AppBar = () => {
     return (
@@ -11,5 +11,4 @@ const AppBar = () => {
         />
     )
 }
-
 export default AppBar

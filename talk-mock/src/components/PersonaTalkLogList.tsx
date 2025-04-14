@@ -1,0 +1,104 @@
+import React, { useRef } from 'react'
+import { talkStarted, talkLogChanging, talkLogRemoving } from '@store/store.ts'
+import CrossShape from 'package/mock-components/shapes/CrossShape'
+import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { DummyTalkList } from '@data/talk.data.ts'
+
+const DummyTalkList1 = DummyTalkList.filter((talk) => talk.date === '2025.3.19')
+const DummyTalkList2 = DummyTalkList.filter((talk) => talk.date === '2025.3.16')
+
+interface PersonaTalkLogListProps {
+    isLogListOpen: boolean
+    setIsLogListOpen: (isLogListOpen: boolean) => void
+}
+const PersonaTalkLogList = ({
+    isLogListOpen,
+    setIsLogListOpen,
+}: PersonaTalkLogListProps) => {
+    const logListRef = useRef<HTMLDivElement>(null)
+
+    useClickOutside(logListRef, isLogListOpen, () => setIsLogListOpen(false))
+
+    const messagesChange = () => {
+        talkStarted.set(true)
+        setIsLogListOpen(false)
+        talkLogChanging.set(true)
+    }
+
+    return (
+        <div
+            ref={logListRef}
+            className={`PersonaTalkLogList ${isLogListOpen ? 'PersonaTalkLogList--open' : 'PersonaTalkLogList--close'}`}
+        >
+            <div className="container">
+                <div className="head">
+                    <div className="label">会話履歴</div>
+                    <button
+                        className="IconBtn"
+                        onClick={() => {
+                            setIsLogListOpen(false)
+                        }}
+                        onFocus={() => {
+                            /* tabキーでアクセスした場合、ドロワーを有効化する */
+                            setIsLogListOpen(true)
+                        }}
+                    >
+                        <CrossShape />
+                    </button>
+                </div>
+                <div className="logs">
+                    <div className="log">
+                        <div className="date">2025.3.19</div>
+                        <ul className="list">
+                            {DummyTalkList1.map((talk, index) => (
+                                <li className="item" key={index}>
+                                    <button
+                                        className="session"
+                                        onClick={messagesChange}
+                                        onFocus={() => {
+                                            /* tabキーでアクセスした場合、ドロワーを有効化する */
+                                            setIsLogListOpen(true)
+                                        }}
+                                    >
+                                        <span className="time">
+                                            {talk.time}
+                                        </span>
+                                        <span className="title">
+                                            {talk.title}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="log">
+                        <div className="date">2025.3.16</div>
+                        <ul className="list">
+                            {DummyTalkList2.map((talk, index) => (
+                                <li className="item" key={index}>
+                                    <button
+                                        className="session"
+                                        onClick={messagesChange}
+                                        onFocus={() => {
+                                            /* tabキーでアクセスした場合、ドロワーを有効化する */
+                                            setIsLogListOpen(true)
+                                        }}
+                                    >
+                                        <span className="time">
+                                            {talk.time}
+                                        </span>
+                                        <span className="title">
+                                            {talk.title}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default PersonaTalkLogList

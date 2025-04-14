@@ -1,0 +1,6 @@
+@layer components {
+    .AutoResizingTextarea {
+        @apply max-w-[100%] text-[inherit] outline-none overflow-auto box-content;
+        resize: none;
+    }
+}
