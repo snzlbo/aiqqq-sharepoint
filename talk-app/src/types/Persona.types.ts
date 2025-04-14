@@ -3,7 +3,6 @@ export type PersonaStatus = 'uploading' | 'done' | 'failed'
 export interface PersonaTypes {
     id?: string
     name?: string
-    age?: number //追加
     profile_description?: string
     other_description?: string
     original_file_path?: string
@@ -14,9 +13,17 @@ export interface PersonaTypes {
     chat_prompt?: string
     status?: PersonaStatus
     dalle_prompt?: string
+    group_id?: string
+    group?: string
+    is_deleting?: boolean
+    is_creating?: boolean
+    onDelete?: () => void
+    onCreated?: (id: string) => void
 }
 
 export interface PersonaGroupTypes {
     id?: string
     name?: string
+    personaList: PersonaTypes[]
+    setPersonaList?: (personaList: PersonaTypes[]) => void
 }
