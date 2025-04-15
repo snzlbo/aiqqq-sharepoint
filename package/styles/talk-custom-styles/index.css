@@ -1,5 +1,6 @@
 @import 'components/common-components-modifier/BaseAppBar.css';
 @import 'components/common-components-modifier/Btn.css';
+@import 'components/common-components-modifier/ModalProps.css';
 
 @import 'components/AutoResizingTextarea.css';
 @import 'components/BottomAppBar.css';
