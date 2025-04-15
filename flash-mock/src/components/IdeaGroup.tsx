@@ -233,7 +233,7 @@ const IdeaGroup = forwardRef(
             align: "left"
           });
 
-          slide.addText(`追跡キーワード：${groupKeywords.join("，")}`, {
+          slide.addText(`追加キーワード：${groupKeywords.join("，")}`, {
             x: textSectionX,
             y: textSectionY + 0.35,
             w: textSectionWidth - MARGIN,
