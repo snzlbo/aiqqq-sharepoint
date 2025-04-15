@@ -289,7 +289,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                             }
                             control={(handleDialogModalClose) => (
                                 <div>
-                                    <div className="flex justify-center gap-3">
+                                    <div className="buttons">
                                         <Btn
                                             label="キャンセル"
                                             color="secondly"

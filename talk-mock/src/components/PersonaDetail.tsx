@@ -225,6 +225,8 @@ const PersonaDetail = ({
                         <CrossShape />
                     </button>
 
+                    {/* 以下、モーダル要素 */}
+
                     {
                         // 編集中に閉じようとしたときのダイアログ
                         isCloseConfirmModalOpened && (
@@ -237,7 +239,7 @@ const PersonaDetail = ({
                                     </p>
                                 }
                                 control={(handleDialogModalClose) => (
-                                    <div className="flex justify-center gap-3">
+                                    <div className="buttons">
                                         <Btn
                                             label="いいえ"
                                             color="secondly"
@@ -274,7 +276,7 @@ const PersonaDetail = ({
                                     </p>
                                 }
                                 control={(handleDialogModalClose) => (
-                                    <div className="flex justify-center gap-3">
+                                    <div className="buttons">
                                         <Btn
                                             label="いいえ"
                                             color="secondly"

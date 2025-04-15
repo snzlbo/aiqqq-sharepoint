@@ -31,9 +31,9 @@ const PersonaImportModal = ({
                 <DialogModal
                     label={<div>ペルソナデータをインポートする</div>}
                     message={
-                        <div className="grid gap-8">
+                        <div className="ModalProps--personaImport">
                             {!isLoaded ? (
-                                <div className="grid gap-3">
+                                <div className="upload-step">
                                     <DropZone
                                         files={files}
                                         setFiles={setFiles}
@@ -45,24 +45,23 @@ const PersonaImportModal = ({
                                         }}
                                         preview={false}
                                     />
-                                    <p className="text-[13px]">
+                                    <p className="notes">
                                         アップロードできるファイル形式：json
                                     </p>
                                 </div>
                             ) : (
-                                <div className="grid gap-10">
-                                    <div className="grid gap-7">
+                                <div className="import-step">
+                                    <div className="top">
                                         <p className="text-left">
                                             ●●人のペルソナデータが見つかりました。
                                         </p>
-                                        <div className="overflow-auto max-h-[319px]">
-                                            <div className="grid gap-3">
+                                        <div className="personas">
+                                            <div className="list">
                                                 {CombineDummyPersonaData.map(
                                                     (persona) => (
-                                                        <div className="grid grid-cols-[48px,1fr] items-center gap-4 text-left">
-                                                            <div className="rounded-2xl overflow-hidden">
+                                                        <div className="persona">
+                                                            <div className="thumbnail">
                                                                 <img
-                                                                    className="scale-[1.5] origin-top"
                                                                     src={
                                                                         persona.original_file_path
                                                                     }
@@ -72,13 +71,13 @@ const PersonaImportModal = ({
                                                                     alt=""
                                                                 />
                                                             </div>
-                                                            <div className="grid gap-[2px]">
-                                                                <div className="text-sm whitespace-nowrap text-ellipsis overflow-hidden">
+                                                            <div className="texts">
+                                                                <div className="name">
                                                                     {
                                                                         persona.name
                                                                     }
                                                                 </div>
-                                                                <div className="text-[13px] whitespace-nowrap text-ellipsis overflow-hidden">
+                                                                <div className="other">
                                                                     {
                                                                         persona.other_description
                                                                     }
@@ -90,7 +89,7 @@ const PersonaImportModal = ({
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="grid gap-4">
+                                    <div className="bottom">
                                         <p className="text-left">
                                             所属させるグループ名を指定してください。
                                         </p>
@@ -105,7 +104,7 @@ const PersonaImportModal = ({
                         </div>
                     }
                     control={(handleDialogModalClose) => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             {files.length !== 0 && !isLoaded && (
                                 <Btn
                                     label="確定"

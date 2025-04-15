@@ -56,10 +56,18 @@
 
             .message {
                 @apply text-center text-[15px] leading-[1.6] px-10 min-h-[36px] text-grayscale-900;
+
+                .notes {
+                    @apply text-[13px];
+                }
             }
 
             .control {
                 @apply pt-14 px-7 pb-10;
+
+                .buttons {
+                    @apply flex justify-center gap-2;
+                }
             }
 
             .children {

@@ -222,7 +222,7 @@ const SettingScreen = () => {
                 <DialogModal
                     label={<div>エキスパートモード</div>}
                     message={
-                        <div className="grid gap-4">
+                        <div className="ModalProps--passwordField">
                             <p>パスワードを入力してください</p>
                             <div>
                                 <input
@@ -234,7 +234,7 @@ const SettingScreen = () => {
                                     }}
                                 />
                             </div>
-                            <p className="text-[13px]">
+                            <p className="notes">
                                 パスワードの発行は事務局にお問い合わせください。
                                 <br />
                                 sample@sample.com
@@ -243,7 +243,7 @@ const SettingScreen = () => {
                     }
                     control={(handleDialogModalClose) => (
                         <div>
-                            <div className="flex justify-center gap-3">
+                            <div className="buttons">
                                 <Btn
                                     label="確定"
                                     onClick={() => {
@@ -274,7 +274,7 @@ const SettingScreen = () => {
                     }
                     control={(handleDialogModalClose) => (
                         <div>
-                            <div className="flex justify-center gap-3">
+                            <div className="buttons">
                                 <Btn
                                     label="キャンセル"
                                     color="secondly"
