@@ -1,39 +1,59 @@
-import { type IdeaGroupType, type IdeaThemeType } from '../types/idea.types.ts'
-import { useState } from 'react'
+import { type IdeaGroupType, type IdeaThemeType } from "../types/idea.types.ts";
+import { useState, useRef } from "react";
 import {
-    themeFieldFocused,
-    themeInput,
-    suggestKeywordsOpen,
-    additionalKeywordsOpen,
-    additionalKeywordsInput,
-} from '@store/store.ts'
-import IdeaGroup from '@components/IdeaGroup'
-import Btn from 'package/mock-components/Btn.tsx'
-import { useStore } from '@nanostores/react'
+  themeFieldFocused,
+  themeInput,
+  suggestKeywordsOpen,
+  additionalKeywordsOpen,
+  additionalKeywordsInput
+} from "@store/store.ts";
+import IdeaGroup from "@components/IdeaGroup";
+import Btn from "package/mock-components/Btn.tsx";
+
 const IdeaTheme = ({ id, name, groups, isNew }: IdeaThemeType) => {
-    const [groupArray, setGroupArray] = useState<IdeaGroupType[]>(groups)
+  const [groupArray, setGroupArray] = useState<IdeaGroupType[]>(groups);
+  const groupRefs = useRef<Record<number, any>>({});
 
-    function setInput(keywords: string[]) {
-        themeFieldFocused.set(true)
-        suggestKeywordsOpen.set(false)
-        additionalKeywordsOpen.set(true)
-        themeInput.set(name)
-        additionalKeywordsInput.set(keywords)
-    }
+  function setInput(keywords: string[]) {
+    themeFieldFocused.set(true);
+    suggestKeywordsOpen.set(false);
+    additionalKeywordsOpen.set(true);
+    themeInput.set(name);
+    additionalKeywordsInput.set(keywords);
+  }
 
-    return (
-        <section className={`IdeaTheme`}>
-            <div className="head">
-                <h1 className="name">{name}</h1>
-                <Btn size="sm" color="primary" label="パワーポイント出力" />
-            </div>
-            <div className="groups">
-                {groupArray.map((group) => (
-                    <IdeaGroup key={group.id} {...group} setInput={setInput} />
-                ))}
-            </div>
-        </section>
-    )
-}
+  const downloadPpt = () => {
+    Object.entries(groupRefs.current).forEach(([groupId, groupRef]) => {
+      groupRef?.downloadPpt?.();
+    });
+  };
 
-export default IdeaTheme
+  return (
+    <section className={`IdeaTheme`}>
+      <div className="head">
+        <h1 className="name"> {name} </h1>
+        <Btn
+          size="sm"
+          color="primary"
+          label="パワーポイント出力"
+          onClick={downloadPpt}
+        />
+      </div>
+      <div className="groups">
+        {groupArray.map((group) => (
+          <IdeaGroup
+            key={group.id}
+            ref={(el) => {
+              if (el) groupRefs.current[group.id] = el;
+            }}
+            {...group}
+            setInput={setInput}
+            themeName={name}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default IdeaTheme;

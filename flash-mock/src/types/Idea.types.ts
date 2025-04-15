@@ -1,16 +1,17 @@
 export interface IdeaThemeType {
-    id: number
-    name: string
-    groups: IdeaGroupType[]
-    isNew: boolean
+  id: number;
+  name: string;
+  groups: IdeaGroupType[];
+  isNew: boolean;
 }
 
 export interface IdeaGroupType {
-    id: number
-    keywords: string[]
-    isNew: boolean
-    ideas: IdeaType[]
-    setInput?: (keyword: string[]) => void
+  id: number;
+  keywords: string[];
+  isNew: boolean;
+  ideas: IdeaType[];
+  setInput?: (keyword: string[]) => void;
+  themeName?: string;
 }
 
 export interface IdeaType {
