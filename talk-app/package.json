@@ -1,5 +1,5 @@
 {
-    "name": "talk-app",
+    "name": "talk-mock",
     "type": "module",
     "version": "0.0.1",
     "scripts": {
@@ -15,7 +15,6 @@
     "devDependencies": {
         "@astrojs/react": "^4.2.0",
         "@astrojs/tailwind": "^6.0.0",
-        "@google/genai": "^0.8.0",
         "@nanostores/react": "^0.8.4",
         "@types/react": "^19",
         "@types/react-dom": "^19",

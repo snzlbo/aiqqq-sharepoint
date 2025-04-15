@@ -1,5 +1,8 @@
 import { addDataWithFK, openDB } from './base.ts'
-import type { PromptTemplate, UpdatePromptTemplateDto } from '../../types/Prompt.types.ts'
+import type {
+    PromptTemplate,
+    UpdatePromptTemplateDto,
+} from '../../types/Prompt.types.ts'
 
 const createPromptTemplate = async ({
     chat_prompt,

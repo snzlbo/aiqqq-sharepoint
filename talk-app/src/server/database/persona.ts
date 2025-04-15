@@ -48,7 +48,9 @@ export const createPersona = async (
     return Number(id)
 }
 
-export const getPersonaById = async (id: number): Promise<PersonaTypes | null> => {
+export const getPersonaById = async (
+    id: number
+): Promise<PersonaTypes | null> => {
     const store = await getStore('Persona')
     const persona = handleRequest(store.get(id))
         .then((resp) => {
@@ -111,7 +113,8 @@ export const listPersonas = async (
     direction: 'ascending' | 'descending' = 'descending'
 ): Promise<PersonaTypes[]> => {
     const store = await getStore('Persona')
-    const allPersonas: PersonaTypes[] = (await handleRequest(store.getAll())) || []
+    const allPersonas: PersonaTypes[] =
+        (await handleRequest(store.getAll())) || []
 
     return allPersonas.sort((a, b) => {
         const dateA = new Date(a.updated_at || a.created_at).getTime()
@@ -127,8 +130,6 @@ export const listPersonasByGroup = async (
     const groups = await listGroups()
 
     const grouped: PersonaGroupTypes[] = []
-
-    // Create a map for quick lookup of group by id
     const groupMap = groups.reduce(
         (map, group) => {
             map[group.id] = {
@@ -141,7 +142,6 @@ export const listPersonasByGroup = async (
         {} as { [key: string]: PersonaGroupTypes }
     )
 
-    // Iterate through all personas and group them
     allPersonas.forEach((persona) => {
         const groupKey = persona.group_id ? persona.group_id : 'ungrouped'
         if (groupId && groupKey !== groupId) return
@@ -149,7 +149,7 @@ export const listPersonasByGroup = async (
         if (!groupMap[groupKey]) {
             groupMap[groupKey] = {
                 id: groupKey,
-                name: groupKey === 'ungrouped' ? 'Unknown Group' : '',
+                name: groupKey === 'ungrouped' ? '未設定' : '',
                 personaList: [],
             }
         }
@@ -157,7 +157,6 @@ export const listPersonasByGroup = async (
         groupMap[groupKey].personaList.push(persona)
     })
 
-    // Convert the map to an array
     Object.values(groupMap).forEach((groupedItem) => {
         if (groupId) {
             if (
