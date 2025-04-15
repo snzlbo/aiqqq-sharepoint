@@ -181,7 +181,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                 </p>
                             }
                             control={(handleDialogModalClose) => (
-                                <div className="flex justify-center gap-3">
+                                <div className="buttons">
                                     <Btn
                                         label="いいえ"
                                         color="secondly"
@@ -205,42 +205,53 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
 
                     {isExpertSettingModalOpened && (
                         <LargeModal
-                            title="エキスパートモード"
+                            title="個別会話プロンプト編集"
                             children={(handleLargeModalClose) => (
                                 <div>
-                                    <div className="grid gap-6">
-                                        <div className="grid gap-2">
-                                            <h2 className="font-bold">
-                                                全体会話プロンプト編集
-                                            </h2>
-                                            <p className="text-grayscale-600 text-sm leading-[1.6]">
-                                                チャット画面での会話の答え方や口調をチューニングできます。
-                                                <br />
-                                                すべてのペルソナの会話プロンプトが上書きされます。
-                                            </p>
-                                        </div>
-                                        <AutoResizingTextarea
-                                            value={expertPrompt}
-                                            onChange={(e) => {
-                                                setExpertPrompt(e.target.value)
-                                            }}
-                                            minHeight={0} //220
-                                            maxHeight={3000}
-                                            singleLine={false}
-                                            modifier={'Textarea'}
-                                        />
-                                    </div>
-                                    <div className="control">
-                                        <div className="flex justify-center gap-3">
-                                            <Btn
-                                                label="デフォルトに戻す"
-                                                color="secondly"
-                                                border="gray"
-                                                onClick={() => {
+                                    <div className="ModalProps--promptFieldGroup">
+                                        <p>
+                                            チャット画面での会話の答え方や口調をチューニングできます。
+                                            <br />
+                                            現在開いているペルソナの会話プロンプトのみに影響します。
+                                        </p>
+                                        <div className="ModalProps--promptField">
+                                            <AutoResizingTextarea
+                                                value={expertPrompt}
+                                                onChange={(e) => {
                                                     setExpertPrompt(
-                                                        defaultExpertPrompt
+                                                        e.target.value
                                                     )
                                                 }}
+                                                minHeight={0} //220
+                                                maxHeight={3000}
+                                                singleLine={false}
+                                                modifier={'Textarea'}
+                                            />
+                                            {expertPrompt !==
+                                                defaultExpertPrompt && (
+                                                <div className="reset">
+                                                    <Btn
+                                                        size="sm"
+                                                        label="デフォルトプロンプトに戻す"
+                                                        color="secondly"
+                                                        border="gray"
+                                                        onClick={() => {
+                                                            setExpertPrompt(
+                                                                defaultExpertPrompt
+                                                            )
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="control">
+                                        <div className="buttons">
+                                            <Btn
+                                                label="キャンセル"
+                                                color="secondly"
+                                                border="gray"
+                                                onClick={handleLargeModalClose}
                                             />
                                             <Btn
                                                 label="保存"
