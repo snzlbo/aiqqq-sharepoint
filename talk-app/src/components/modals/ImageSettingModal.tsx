@@ -33,8 +33,8 @@ const ImageSettingModal = ({
                 <DialogModal
                     label={<div>プロフィール写真変更</div>}
                     message={
-                        <div className="grid gap-8">
-                            <div className="max-w-[312px] mx-auto">
+                        <div className="ModalProps--toggleContents">
+                            <div className="toggle-switch">
                                 <KeywordToggle
                                     value={isFileMode}
                                     trueOption={{
@@ -53,7 +53,7 @@ const ImageSettingModal = ({
                             </div>
 
                             {isFileMode ? (
-                                <div className="grid gap-3">
+                                <div className="ModalProps--dropZone">
                                     <DropZone
                                         files={files}
                                         setFiles={setFiles}
@@ -66,15 +66,15 @@ const ImageSettingModal = ({
                                             maxFiles: 1,
                                         }}
                                     />
-                                    <p className="text-[13px]">
+                                    <p className="notes">
                                         形式：jpgもしくはpng
                                         <br />
                                         サイズ：XX MBまで
                                     </p>
                                 </div>
                             ) : (
-                                <div className="grid gap-4">
-                                    <div className="flex items-center justify-between">
+                                <div className="ModalProps--promptWithSettings">
+                                    <div className="setting-item">
                                         <div className="text-sm">
                                             モデル選択
                                         </div>
@@ -100,7 +100,7 @@ const ImageSettingModal = ({
                                             />
                                         </div>
                                     </div>
-                                    <div className="grid relative">
+                                    <div className="ModalProps--promptField">
                                         <AutoResizingTextarea
                                             value={prompt}
                                             onChange={(e) => {
@@ -112,7 +112,7 @@ const ImageSettingModal = ({
                                             modifier={'Textarea'}
                                         />
                                         {prompt !== defaultPrompt && (
-                                            <div className="absolute bottom-4 right-4">
+                                            <div className="reset">
                                                 <Btn
                                                     size="sm"
                                                     label="デフォルトプロンプトに戻す"
@@ -130,7 +130,7 @@ const ImageSettingModal = ({
                         </div>
                     }
                     control={(handleDialogModalClose) => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
                                 label="確定"
                                 onClick={() => {

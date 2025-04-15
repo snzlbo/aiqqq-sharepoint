@@ -1,9 +1,0 @@
-.env
-
-# Ignore directories
-node_modules/
-dist/
-src/server
-src/static
-src/types
-src/store

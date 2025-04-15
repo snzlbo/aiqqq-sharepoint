@@ -24,12 +24,12 @@ const ExpertExtractPromptSettingModal = ({
                 <LargeModal
                     title="高度な抽出の設定"
                     children={(handleLargeModalClose) => (
-                        <div className="grid gap-5">
+                        <div className="ModalProps--promptFieldGroup">
                             <p>
                                 アップロードされたファイルからの抽出の仕方を設定できます。
                             </p>
-                            <p>抽出用のプロンプト</p>
-                            <div className="grid relative">
+                            <p className="prompt-label">抽出用のプロンプト</p>
+                            <div className="ModalProps--promptField">
                                 <AutoResizingTextarea
                                     value={prompt}
                                     onChange={(e) => {
@@ -41,7 +41,7 @@ const ExpertExtractPromptSettingModal = ({
                                     modifier={'Textarea'}
                                 />
                                 {prompt !== defaultPrompt && (
-                                    <div className="absolute bottom-4 right-4">
+                                    <div className="reset">
                                         <Btn
                                             size="sm"
                                             label="デフォルトプロンプトに戻す"
@@ -54,8 +54,8 @@ const ExpertExtractPromptSettingModal = ({
                                     </div>
                                 )}
                             </div>
-                            <p>抽出用のプロンプト</p>
-                            <div className="grid relative">
+                            <p className="prompt-label">抽出用のプロンプト</p>
+                            <div className="ModalProps--promptField">
                                 <AutoResizingTextarea
                                     value={format}
                                     onChange={(e) => {
@@ -67,7 +67,7 @@ const ExpertExtractPromptSettingModal = ({
                                     modifier={'Textarea'}
                                 />
                                 {format !== defaultFormat && (
-                                    <div className="absolute bottom-4 right-4">
+                                    <div className="reset">
                                         <Btn
                                             size="sm"
                                             label="デフォルフォーマットに戻す"
@@ -81,7 +81,7 @@ const ExpertExtractPromptSettingModal = ({
                                 )}
                             </div>
                             <div className="control">
-                                <div className="flex justify-center gap-3">
+                                <div className="buttons">
                                     <Btn
                                         label="キャンセル"
                                         color="secondly"

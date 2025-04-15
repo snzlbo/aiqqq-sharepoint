@@ -160,12 +160,12 @@ const BottomAppBar = ({
                 <DialogModal
                     label={<div>ペルソナをエクスポートする</div>}
                     message={
-                        <div className="grid gap-6">
+                        <div className="ModalProps--messageWithNotes">
                             <p>
                                 選択した{selectedPersonaIds.get().length}
                                 人のペルソナをエクスポートします。
                             </p>
-                            <p className="text-[13px]">
+                            <p className="notes">
                                 ※エクスポートしたペルソナファイルは
                                 <br />
                                 ペルソナの新規作成画面から読み込むことができます。
@@ -173,7 +173,7 @@ const BottomAppBar = ({
                         </div>
                     }
                     control={(onModalClose) => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
                                 label="キャンセル"
                                 color="gray"
@@ -190,12 +190,12 @@ const BottomAppBar = ({
                 <DialogModal
                     label={<div>ペルソナをエクスポートする</div>}
                     message={
-                        <div className="grid gap-6">
+                        <div className="ModalProps--messageWithNotes">
                             <p>
                                 選択した{selectedPersonaIds.get().length}
                                 人のペルソナをエクスポートします。
                             </p>
-                            <p className="text-[13px]">
+                            <p className="notes">
                                 ※エクスポートしたペルソナファイルは
                                 <br />
                                 ペルソナの新規作成画面から読み込むことができます。
@@ -203,7 +203,7 @@ const BottomAppBar = ({
                         </div>
                     }
                     control={(onModalClose) => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
                                 label="キャンセル"
                                 color="gray"
@@ -220,7 +220,7 @@ const BottomAppBar = ({
                 <DialogModal
                     label={<div>グループを設定する</div>}
                     message={
-                        <div className="grid gap-6">
+                        <div className="ModalProps--messageWithNotes">
                             <SuggestForm
                                 onChange={(value) => {
                                     setNewGroupName(value)
@@ -231,7 +231,7 @@ const BottomAppBar = ({
                         </div>
                     }
                     control={(onModalClose) => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
                                 label={
                                     isGroupExists
@@ -258,20 +258,20 @@ const BottomAppBar = ({
                 <DialogModal
                     label={<div>ペルソナを削除する</div>}
                     message={
-                        <div className="grid gap-6">
+                        <div className="ModalProps--messageWithNotes">
                             <p>
                                 選択した{selectedPersonaIds.get().length}
                                 人のペルソナを削除します。
                                 <br />
                                 本当によろしいですか？
                             </p>
-                            <p className="text-[13px]">
+                            <p className="notes">
                                 ※削除したペルソナは復元できません。
                             </p>
                         </div>
                     }
                     control={(onModalClose) => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
                                 label="キャンセル"
                                 color="gray"

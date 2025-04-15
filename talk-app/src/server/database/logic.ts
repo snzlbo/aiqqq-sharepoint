@@ -1,4 +1,4 @@
-import { getPromptTemplate } from '../database/prompt.ts'
+import { getPromptTemplate } from './prompt.ts'
 import type { CreatePersonaDto } from '../../types/Persona.types.ts'
 import { createGroup, listGroups } from './group.ts'
 import { createPersona, getPersonaById } from './persona.ts'

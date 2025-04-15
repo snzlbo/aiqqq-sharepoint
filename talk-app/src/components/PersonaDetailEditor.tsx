@@ -59,8 +59,7 @@ const PersonaDetailEditor = ({
                                         onChange={(e) =>
                                             setDraft({
                                                 ...draft,
-                                                profile_description:
-                                                    e.target.value,
+                                                profile_description: e.target.value,
                                             })
                                         }
                                         minHeight={100}
@@ -70,15 +69,15 @@ const PersonaDetailEditor = ({
                                 </div>
                             ) : (
                                 <div>
-                                    {splitString(
-                                        value?.profile_description
-                                    ).map((string: string, index: number) => {
-                                        return string.match(/\n/) ? (
-                                            <br key={index} />
-                                        ) : (
-                                            <span key={index}>{string}</span>
-                                        )
-                                    })}
+                                    {splitString(value?.profile_description).map(
+                                        (string: string, index: number) => {
+                                            return string.match(/\n/) ? (
+                                                <br key={index} />
+                                            ) : (
+                                                <span key={index}>{string}</span>
+                                            )
+                                        }
+                                    )}
                                 </div>
                             )}
                         </div>
