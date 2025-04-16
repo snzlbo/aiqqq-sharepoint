@@ -29,7 +29,7 @@ export const homeScrollingPosition = atom<number>(0)
 
 export const homePositionShift = atom<number>(0)
 
-export const homeCurrentGroupId = atom<string>('')
+export const homeCurrentGroupId = atom<number | null>(null)
 
 export const talkStarted = atom<boolean>(false)
 
@@ -43,11 +43,11 @@ export const faqOpened = atom<boolean>(false)
 
 export const settingOpened = atom<boolean>(false)
 
-export const currentPersonaId = atom<string>('')
+export const currentPersonaId = atom<number | null>(null)
 
 export const multipleSelectMode = atom<boolean>(false)
 
-export const selectedPersonaIds = atom<string[]>([])
+export const selectedPersonaIds = atom<number[]>([])
 
 export const exportMode = atom<boolean>(false)
 

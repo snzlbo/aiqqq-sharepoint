@@ -4,7 +4,7 @@ import { getStore, handleRequest } from './base.ts'
 
 export const createGroup = async (
     name: string
-): Promise<number | undefined> => {
+): Promise<number | null> => {
     return await addDataWithFK('Group', {
         created_date: new Date().toISOString(),
         name,

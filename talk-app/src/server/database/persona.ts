@@ -124,7 +124,7 @@ export const listPersonas = async (
 }
 
 export const listPersonasByGroup = async (
-    groupId?: string
+    groupId?: number
 ): Promise<PersonaGroupTypes[]> => {
     const allPersonas = await listPersonas()
     const groups = await listGroups()
@@ -159,10 +159,7 @@ export const listPersonasByGroup = async (
 
     Object.values(groupMap).forEach((groupedItem) => {
         if (groupId) {
-            if (
-                groupedItem.id === groupId ||
-                (!groupedItem.id && groupId === 'ungrouped')
-            ) {
+            if (groupedItem.id === groupId) {
                 grouped.push(groupedItem)
             }
         } else {
