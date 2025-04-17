@@ -1,0 +1,9 @@
+@layer components {
+    .Onboarding {
+        @apply relative z-10 bg-secondly rounded-2xl overflow-hidden;
+        width: min(100%, 480px);
+
+        .slide {
+        }
+    }
+}

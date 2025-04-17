@@ -52,6 +52,7 @@ module.exports = {
         },
         transitionTimingFunction: {
             outExpo: 'cubic-bezier(0.19,1,0.22,1)',
+            outCubic: 'cubic-bezier(0.33, 1, 0.68, 1)',
             outBack: 'cubic-bezier(0.18,0.89,0.32,1.27)',
         },
         backdropBlur: {

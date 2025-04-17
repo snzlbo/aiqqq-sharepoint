@@ -5,6 +5,8 @@
 @import 'components/KeywordToggle.css';
 @import 'components/Modal.css';
 @import 'components/ModalProps.css';
+@import 'components/Onboarding.css';
+@import 'components/OnboardingSlide.css';
 @import 'components/Pulldown.css';
 @import 'components/Select.css';
 @import 'components/SettingScreen.css';
@@ -26,6 +28,7 @@
 :root {
     --easeOutExpo: cubic-bezier(0.19, 1, 0.22, 1);
     --easeOutBack: cubic-bezier(0.18, 0.89, 0.32, 1.27);
+    --easeOutCubic: cubic-bezier(0.33, 1, 0.68, 1);
     --scrollbar-width: 0px;
 }
 
