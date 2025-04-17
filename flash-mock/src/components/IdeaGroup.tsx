@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
 import { Flipper, Flipped } from 'react-flip-toolkit'
-import { filterStatus } from '@store/store.ts'
+import {
+    filterStatus,
+    ideaDetailGroupOpened,
+    ideaDetailGroupClosing,
+} from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
@@ -9,6 +13,7 @@ import { type IdeaGroupType, type IdeaType } from '../types/idea.types.ts'
 import Btn from 'package/mock-components/Btn'
 import Idea from '@components/Idea'
 import IdeaSkeleton from '@components/IdeaSkeleton'
+import { useSortIdeas } from '../hooks/useSortIdeas.ts'
 
 const ideaGroup = ({
     id,
@@ -16,6 +21,8 @@ const ideaGroup = ({
     isNew,
     ideas,
     setInput = (keyword: string[]) => {},
+    updateIdeas = () => {},
+    theme_id = 0,
 }: IdeaGroupType) => {
     const IdeaGroupRef = useRef<HTMLDivElement>(null)
     const [ideaArray, setIdeaArray] = useState<IdeaType[]>(ideas)
@@ -32,108 +39,42 @@ const ideaGroup = ({
                 return ideaArray
         }
     }, [ideaArray, isFilterState])
+    const isIdeaDetailGroupOpened = useStore(ideaDetailGroupOpened)
+    const isIdeaDetailGroupClosing = useStore(ideaDetailGroupClosing)
+
+    useEffect(() => {
+        // IdeaDetailGroup が開いていない状態で ideas が更新されたとき、ideas を ideaArrayにセットし直す
+        if (!isIdeaDetailGroupOpened) {
+            setIdeaArray(ideas)
+        }
+    }, [ideas])
+
+    useEffect(() => {
+        // IdeaDetailGroupを閉じたときに ideas を ideaArrayにセットし直す
+        if (isIdeaDetailGroupClosing) {
+            setIdeaArray(ideas)
+            ideaDetailGroupClosing.set(false)
+        }
+    }, [isIdeaDetailGroupClosing])
 
     function handleSetInput() {
         setInput(keywords)
     }
 
-    function sortIdeas(id: number, pinned: boolean, s3_url: string) {
-        setIdeaArray((prevItems: IdeaType[]) => {
-            // 更新対象のアイテムに対して新しい hierarchy を計算
-            // hierarchy:0 ... s3_urlが空ではなくpinnedがtrue（最優先）
-            // hierarchy:1 ... s3_urlが空ではなくpinnedがfalse
-            // hierarchy:2 ... s3_urlが空でpinnedがtrue
-            // hierarchy:3 ... s3_urlが空でpinnedがfalse
-            const newHierarchy =
-                s3_url.trim() !== '' ? (pinned ? 0 : 1) : pinned ? 2 : 3
+    function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
+        const sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+        setIdeaArray(sortedIdeas)
+        updateIdeas(id, sortedIdeas)
+    }
 
-            // 更新対象以外のアイテムはそのまま返す
-            const updatedItems = prevItems.map((idea: IdeaType) => {
-                if (idea.id === id) {
-                    let newOrder = idea.order // 現在のorderを初期値とする
-
-                    // ヒエラルキーが変更されている場合
-                    if (idea.hierarchy !== newHierarchy) {
-                        if (newHierarchy > idea.hierarchy) {
-                            // 降格の場合（ヒエラルキー値が大きくなる場合）
-                            // 降格先グループ内の最小の order を取得し、それより前に配置する
-                            const minOrder = prevItems
-                                .filter((item) => {
-                                    const currentHierarchy =
-                                        item.s3_url.trim() !== ''
-                                            ? item.pinned
-                                                ? 0
-                                                : 1
-                                            : item.pinned
-                                              ? 2
-                                              : 3
-                                    return (
-                                        item.id !== id &&
-                                        currentHierarchy === newHierarchy
-                                    )
-                                })
-                                .reduce(
-                                    (acc, item) =>
-                                        Math.min(acc, item.order ?? Infinity),
-                                    Infinity
-                                )
-                            newOrder = minOrder === Infinity ? 0 : minOrder - 1
-                        } else if (newHierarchy < idea.hierarchy) {
-                            // 昇格の場合（ヒエラルキー値が小さくなる場合）
-                            // 昇格先グループ内の最大の order を取得し、その末尾に配置する
-                            const maxOrder = prevItems
-                                .filter((item) => {
-                                    const currentHierarchy =
-                                        item.s3_url.trim() !== ''
-                                            ? item.pinned
-                                                ? 0
-                                                : 1
-                                            : item.pinned
-                                              ? 2
-                                              : 3
-                                    return (
-                                        item.id !== id &&
-                                        currentHierarchy === newHierarchy
-                                    )
-                                })
-                                .reduce(
-                                    (acc, item) =>
-                                        Math.max(acc, item.order ?? -Infinity),
-                                    -Infinity
-                                )
-                            newOrder = maxOrder === -Infinity ? 0 : maxOrder + 1
-                        }
-                    }
-                    return {
-                        ...idea,
-                        pinned: pinned,
-                        s3_url: s3_url,
-                        loaded: true,
-                        hierarchy: newHierarchy,
-                        order: newOrder,
-                    }
-                } else {
-                    return {
-                        ...idea,
-                        loaded: true,
-                    }
-                }
-            })
-
-            // ソート順は、① hierarchy（昇順）、② order（昇順）、③id（昇順）
-            updatedItems.sort((a, b) => {
-                if (a.hierarchy !== b.hierarchy) {
-                    return a.hierarchy - b.hierarchy
-                }
-                if ((a.order ?? 0) !== (b.order ?? 0)) {
-                    return (a.order ?? 0) - (b.order ?? 0)
-                }
-                return a.id - b.id
-            })
-
-            console.log(updatedItems)
-            return updatedItems
-        })
+    function startGenerate(idea_id: number, is_generating: boolean) {
+        // idea_id で指定したアイデアの is_generating を切り替える
+        const updateIdea = ideaArray.map((idea) =>
+            idea.id === idea_id
+                ? { ...idea, is_generating: is_generating }
+                : idea
+        )
+        updateIdeas(id, updateIdea)
     }
 
     // flipKey をリストの順序や状態に依存する値にすることで、順序変更時にアニメーションが発生する
@@ -178,7 +119,13 @@ const ideaGroup = ({
                 <Flipper className="ideas" flipKey={flipKey}>
                     {filteredItems.map((idea) => (
                         <Flipped key={idea.id} flipId={idea.id}>
-                            <Idea {...idea} onUpdate={sortIdeas} />
+                            <Idea
+                                {...idea}
+                                theme_id={theme_id}
+                                group_id={id}
+                                onUpdate={sortIdeas}
+                                onStartGenerate={startGenerate}
+                            />
                         </Flipped>
                     ))}
                     {filteredItems.length === 0 && (
@@ -194,7 +141,7 @@ const ideaGroup = ({
             {start && (
                 <div className="ideas">
                     {Array.from({ length: 5 }).map((_, index) => (
-                        <IdeaSkeleton type="generating" />
+                        <IdeaSkeleton key={index} type="generating" />
                     ))}
                 </div>
             )}

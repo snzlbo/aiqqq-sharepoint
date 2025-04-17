@@ -1,4 +1,8 @@
-import { type IdeaGroupType, type IdeaThemeType } from '../types/idea.types.ts'
+import {
+    type IdeaGroupType,
+    type IdeaThemeType,
+    type IdeaType,
+} from '../types/idea.types.ts'
 import { useState } from 'react'
 import {
     themeFieldFocused,
@@ -9,8 +13,13 @@ import {
 } from '@store/store.ts'
 import IdeaGroup from '@components/IdeaGroup'
 import Btn from 'package/mock-components/Btn.tsx'
-import { useStore } from '@nanostores/react'
-const IdeaTheme = ({ id, name, groups, isNew }: IdeaThemeType) => {
+const IdeaTheme = ({
+    id,
+    name,
+    groups,
+    isNew,
+    updateIdeas = () => {},
+}: IdeaThemeType) => {
     const [groupArray, setGroupArray] = useState<IdeaGroupType[]>(groups)
 
     function setInput(keywords: string[]) {
@@ -21,6 +30,10 @@ const IdeaTheme = ({ id, name, groups, isNew }: IdeaThemeType) => {
         additionalKeywordsInput.set(keywords)
     }
 
+    const handleUpdateIdeas = (group_id: number, ideas: IdeaType[]) => {
+        updateIdeas(id, group_id, ideas)
+    }
+
     return (
         <section className={`IdeaTheme`}>
             <div className="head">
@@ -28,8 +41,14 @@ const IdeaTheme = ({ id, name, groups, isNew }: IdeaThemeType) => {
                 <Btn size="sm" color="primary" label="パワーポイント出力" />
             </div>
             <div className="groups">
-                {groupArray.map((group) => (
-                    <IdeaGroup key={group.id} {...group} setInput={setInput} />
+                {groups.map((group) => (
+                    <IdeaGroup
+                        key={group.id}
+                        theme_id={id}
+                        {...group}
+                        setInput={setInput}
+                        updateIdeas={handleUpdateIdeas}
+                    />
                 ))}
             </div>
         </section>
