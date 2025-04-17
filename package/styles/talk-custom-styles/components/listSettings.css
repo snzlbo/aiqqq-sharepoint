@@ -7,6 +7,12 @@
 
             .functions {
                 @apply flex gap-[6px];
+
+                .group-filter {
+                    .Btn {
+                        @apply block max-w-[400px] overflow-hidden whitespace-nowrap text-ellipsis;
+                    }
+                }
             }
         }
     }
