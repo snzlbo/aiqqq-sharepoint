@@ -51,40 +51,42 @@ const ListSettings = () => {
                             {filterLabel}
                         </div>
                     </button>
-                    <div className="options">
-                        {isFilterStatus !== 'url' && (
-                            <button
-                                className="option"
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleFilterCriteria('url')
-                                }}
-                            >
-                                画像生成済で絞り込む
-                            </button>
-                        )}
-                        {isFilterStatus !== 'bookmark' && (
-                            <button
-                                className="option"
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleFilterCriteria('bookmark')
-                                }}
-                            >
-                                ブックマークで絞り込む
-                            </button>
-                        )}
-                        {isFilterStatus !== 'none' && (
-                            <button
-                                className="option option--secondly"
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleFilterCriteria('none')
-                                }}
-                            >
-                                絞り込み解除
-                            </button>
-                        )}
+                    <div className="cover">
+                        <div className="options">
+                            {isFilterStatus !== 'url' && (
+                                <button
+                                    className="option"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        handleFilterCriteria('url')
+                                    }}
+                                >
+                                    画像生成済で絞り込む
+                                </button>
+                            )}
+                            {isFilterStatus !== 'bookmark' && (
+                                <button
+                                    className="option"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        handleFilterCriteria('bookmark')
+                                    }}
+                                >
+                                    ブックマークで絞り込む
+                                </button>
+                            )}
+                            {isFilterStatus !== 'none' && (
+                                <button
+                                    className="option option--secondly"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        handleFilterCriteria('none')
+                                    }}
+                                >
+                                    絞り込み解除
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
