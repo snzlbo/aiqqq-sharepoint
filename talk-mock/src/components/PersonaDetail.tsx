@@ -12,7 +12,7 @@ import {
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import DialogModal from 'package/mock-components/DialogModal'
-import CrossShape from 'package/mock-components/shapes/CrossShape'
+import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import TrashShape from 'package/mock-components/shapes/TrashShape'
 import PersonaDetailEditor from '@components/PersonaDetailEditor'
 import BalloonShape from '@components/shapes/BalloonShape'
@@ -222,7 +222,7 @@ const PersonaDetail = ({
                     </div>
 
                     <button className="IconBtn close" onClick={handleOnClose}>
-                        <CrossShape />
+                        <LargeCrossShape />
                     </button>
 
                     {/* 以下、モーダル要素 */}

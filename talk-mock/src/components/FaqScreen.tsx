@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import { homePositionShift, settingOpened, faqOpened } from '@store/store.ts'
 import React, { useRef } from 'react'
-import CrossShape from 'package/mock-components/shapes/CrossShape'
+import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 
 const faqScreen = () => {
@@ -38,7 +38,7 @@ const faqScreen = () => {
                         </div>
 
                         <button className="IconBtn close" onClick={handleClose}>
-                            <CrossShape />
+                            <LargeCrossShape />
                         </button>
                     </div>
                 </div>

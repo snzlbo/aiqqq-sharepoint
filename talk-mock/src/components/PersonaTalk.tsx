@@ -13,7 +13,7 @@ import {
 import { useStore } from '@nanostores/react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
 import useAnimationClose from 'package/hooks/useAnimationClose'
-import CrossShape from 'package/mock-components/shapes/CrossShape'
+import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import ArrowShape from 'package/mock-components/shapes/ArrowShape'
 import PersonaTalkApp from '@components/PersonaTalkApp'
 import PersonaTalkSettings from '@components/PersonaTalkSettings'
@@ -156,7 +156,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                 className="IconBtn"
                                 onClick={() => handleOnClose('home')}
                             >
-                                <CrossShape />
+                                <LargeCrossShape />
                             </button>
                         </div>
 
