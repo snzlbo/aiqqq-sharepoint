@@ -105,10 +105,11 @@ const PersonaImportModal = ({
                     }
                     control={(handleDialogModalClose) => (
                         <div className="buttons">
-                            {files.length !== 0 && !isLoaded && (
+                            {!isLoaded && (
                                 <Btn
                                     label="確定"
                                     onClick={() => setIsLoaded(true)}
+                                    disabled={files.length === 0}
                                 />
                             )}
                             {isLoaded && (
