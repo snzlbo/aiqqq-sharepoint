@@ -16,7 +16,9 @@ import {
     faqOpened,
     settingOpened,
     currentPersonaId,
+    groupFilterWord,
     multipleSelectMode,
+    //onboardingOpened,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { PersonaGroupTypes, PersonaTypes } from '../types/Persona.types.ts'
@@ -34,6 +36,7 @@ import {
     CombineDummyPersonaData,
 } from '@data/persona.data'
 import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
+//import Onboarding from '@components/Onboarding.tsx'
 
 const App = ({
     isBackfaceScrollingDisabled = false,
@@ -45,6 +48,7 @@ const App = ({
     isFaqOpened = false,
     isSettingOpened = false,
     initialCurrentPersonaId = 'test',
+    //isOnboardingOpened = false,
 }: StoresType) => {
     let hasRunInitialEffect = false
     const [personaList, setPersonaList] = useState<PersonaTypes[]>(
@@ -57,6 +61,22 @@ const App = ({
     const [isGroupUpdating, setIsGroupUpdating] = useState(false)
     const homeOpenedStore = useStore(homeOpened)
     const homePositionShiftStore = useStore(homePositionShift)
+    const currentGroupFilterWord = useStore(groupFilterWord)
+    //const isOnboardingOpenedStore = useStore(onboardingOpened)
+    const filteredPersonaGroups = personaGroups.filter(
+        (group) =>
+            // group.name が currentGroupFilterWord と部分一致するもの
+            group.name && group.name.indexOf(currentGroupFilterWord) !== -1
+    )
+    // グループの絞り込み結果が変化したか比較するためのスナップショット
+    const [
+        currentFilteredPersonaGroupResult,
+        setCurrentFilteredPersonaGroupResult,
+    ] = useState<(string | undefined)[]>(
+        filteredPersonaGroups.map((group) => group.name)
+    )
+    const [isPersonaGroupWrapperAnimating, setIsPersonaGroupWrapperAnimating] =
+        useState(false)
 
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。
@@ -73,6 +93,7 @@ const App = ({
             faqOpened.set(isFaqOpened)
             settingOpened.set(isSettingOpened)
             currentPersonaId.set(initialCurrentPersonaId)
+            //onboardingOpened.set(isOnboardingOpened)
         }
     }, [])
 
@@ -114,6 +135,21 @@ const App = ({
             setIsGroupUpdating(false)
         }
     }, [personaList])
+
+    useEffect(() => {
+        // グループの絞り込み結果が変化したかを比較する
+        const filteredResult = filteredPersonaGroups.map((group) => group.name)
+        // 絞り込み結果が変化していない場合は無視
+        if (
+            filteredResult.toString() ===
+            currentFilteredPersonaGroupResult.toString()
+        )
+            return
+        // 絞り込み結果が変更した場合は新しい値を currentFilteredPersonaGroupResult にセット
+        setCurrentFilteredPersonaGroupResult(filteredResult)
+        // .PersonaGroupWrapper に CSSのアニメーションを与える
+        setIsPersonaGroupWrapperAnimating(true)
+    }, [filteredPersonaGroups])
 
     const checkPersonaId = (persona: PersonaTypes, keys: string[]) => {
         if (persona.id) return keys.includes(persona.id)
@@ -243,10 +279,15 @@ const App = ({
             >
                 <AppBar />
                 <div className="grid gap-8 px-7 pt-4 pb-16">
-                    <ListSetting />
+                    <ListSetting personaGroups={personaGroups} />
                     <main>
-                        <div className="grid gap-16">
-                            {personaGroups.map(
+                        <div
+                            className={`PersonaGroupWrapper ${isPersonaGroupWrapperAnimating ? 'PersonaGroupWrapper--animating' : ''}`}
+                            onAnimationEnd={() =>
+                                setIsPersonaGroupWrapperAnimating(false)
+                            }
+                        >
+                            {filteredPersonaGroups.map(
                                 (group, index) =>
                                     checkGroupId(group.id ? group.id : '') && (
                                         <PersonaGroup
@@ -275,6 +316,7 @@ const App = ({
             <PersonaRegister onCreate={CreatePersona} />
             <FaqScreen />
             <SettingScreen />
+            {/*isOnboardingOpenedStore && <Onboarding />*/}
         </div>
     )
 }
