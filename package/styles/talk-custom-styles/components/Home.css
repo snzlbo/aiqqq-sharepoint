@@ -1,6 +1,6 @@
 @layer components {
     .Home {
-        @apply relative w-full bg-grayscale-50 pb-[80px];
+        @apply relative w-full bg-blueGray-50 pb-[80px];
 
         &.open {
             animation-name: fadeIn;
