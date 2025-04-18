@@ -2,9 +2,7 @@ import type { Group } from '../../types/Group.types.ts'
 import { addDataWithFK, openDB } from './base.ts'
 import { getStore, handleRequest } from './base.ts'
 
-export const createGroup = async (
-    name: string
-): Promise<number | null> => {
+export const createGroup = async (name: string): Promise<number | null> => {
     return await addDataWithFK('Group', {
         created_date: new Date().toISOString(),
         name,

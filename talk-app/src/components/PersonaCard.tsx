@@ -16,33 +16,27 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import CheckShape from '@components/shapes/CheckShape'
 
-interface PersonaCardProps extends PersonaTypes {
-    is_deleting?: boolean
-    is_creating?: boolean
-    onDelete?: () => void
-    onCreated?: (id: number) => void
-}
-
 const PersonaCard = ({
     id,
     name,
     profile_description,
     other_description,
-    original_file,
-    thumb_file,
+    original_file_path,
+    thumb_file_path,
     created_at,
     extraction_prompt,
     format_extraction_prompt,
     chat_prompt,
     status,
-    img_gen_prompt,
+    dalle_prompt,
+    group,
     group_id,
     is_deleting = false,
     is_creating = false,
     onDelete = () => {},
     onCreated = () => {},
     ...flipProps
-}: PersonaCardProps) => {
+}: PersonaTypes) => {
     const personaCardRef = useRef<HTMLLIElement>(null)
     const [isCreating, setIsCreating] = useState(is_creating)
     const [selected, setSelected] = useState(false)
@@ -65,7 +59,7 @@ const PersonaCard = ({
 
         bottomAppBarOpened.set(false)
         homeOpened.set(false)
-        currentPersonaId.set(id)
+        currentPersonaId.set(typeof id === 'string' ? id : '')
     }
 
     const handleAnimationEnd = () => {
@@ -73,7 +67,7 @@ const PersonaCard = ({
             onDelete()
         }
         if (isCreating) {
-            onCreated(id)
+            onCreated(id ? id : '')
         }
     }
 
@@ -105,7 +99,7 @@ const PersonaCard = ({
             <div className="image">
                 <img
                     loading="lazy"
-                    src={thumb_file && URL.createObjectURL(thumb_file)}
+                    src={thumb_file_path}
                     width="200"
                     height="200"
                     alt=""

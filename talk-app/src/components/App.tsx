@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 gsap.registerPlugin(ScrollToPlugin)
@@ -16,14 +16,12 @@ import {
     faqOpened,
     settingOpened,
     currentPersonaId,
+    groupFilterWord,
     multipleSelectMode,
+    //onboardingOpened,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
-import type {
-    CreatePersonaDto,
-    PersonaGroupTypes,
-    PersonaTypes,
-} from '../types/Persona.types.ts'
+import type { PersonaGroupTypes, PersonaTypes } from '../types/Persona.types.ts'
 import AppBar from '@components/AppBar'
 import BottomAppBar from '@components/BottomAppBar'
 import ListSetting from '@components/ListSetting'
@@ -38,15 +36,7 @@ import {
     CombineDummyPersonaData,
 } from '@data/persona.data'
 import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
-import { createGroup, listGroups } from 'src/server/database/group.ts'
-import {
-    createPersona,
-    listPersonas,
-    listPersonasByGroup,
-} from 'src/server/database/persona.ts'
-import { getPromptTemplate } from 'src/server/database/prompt.ts'
-import type { Group } from 'src/types/Group.types.ts'
-import type { PromptTemplate } from 'src/types/Prompt.types.ts'
+//import Onboarding from '@components/Onboarding.tsx'
 
 const App = ({
     isBackfaceScrollingDisabled = false,
@@ -57,28 +47,36 @@ const App = ({
     isHomeOpened = false,
     isFaqOpened = false,
     isSettingOpened = false,
+    initialCurrentPersonaId = 'test',
+    //isOnboardingOpened = false,
 }: StoresType) => {
     let hasRunInitialEffect = false
-    const [personaList, setPersonaList] = useState<PersonaTypes[]>([])
-    const [personaGroups, setPersonaGroups] = useState<PersonaGroupTypes[]>([])
+    const [personaList, setPersonaList] = useState<PersonaTypes[]>(
+        CombineDummyPersonaData
+    )
+    const [personaGroups, setPersonaGroups] = useState<PersonaGroupTypes[]>(
+        DummyPersonaGroupData
+    )
     const [isCreating, setIsCreating] = useState(false)
     const [isGroupUpdating, setIsGroupUpdating] = useState(false)
-    const [groups, setGroups] = useState<Group[]>([])
-    const [prompts, setPrompts] = useState<PromptTemplate | null>(null)
     const homeOpenedStore = useStore(homeOpened)
     const homePositionShiftStore = useStore(homePositionShift)
-
-    const fetchData = useCallback(async () => {
-        const groups = await listGroups()
-        const groupedPersonas = await listPersonasByGroup(1)
-        const personas = await listPersonas()
-        const prompts = await getPromptTemplate()
-
-        setPersonaList(personas)
-        setGroups(groups)
-        setPersonaGroups(groupedPersonas)
-        setPrompts(prompts)
-    }, [])
+    const currentGroupFilterWord = useStore(groupFilterWord)
+    //const isOnboardingOpenedStore = useStore(onboardingOpened)
+    const filteredPersonaGroups = personaGroups.filter(
+        (group) =>
+            // group.name が currentGroupFilterWord と部分一致するもの
+            group.name && group.name.indexOf(currentGroupFilterWord) !== -1
+    )
+    // グループの絞り込み結果が変化したか比較するためのスナップショット
+    const [
+        currentFilteredPersonaGroupResult,
+        setCurrentFilteredPersonaGroupResult,
+    ] = useState<(string | undefined)[]>(
+        filteredPersonaGroups.map((group) => group.name)
+    )
+    const [isPersonaGroupWrapperAnimating, setIsPersonaGroupWrapperAnimating] =
+        useState(false)
 
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。
@@ -94,9 +92,9 @@ const App = ({
             homeOpened.set(isHomeOpened)
             faqOpened.set(isFaqOpened)
             settingOpened.set(isSettingOpened)
-            currentPersonaId.set(null)
+            currentPersonaId.set(initialCurrentPersonaId)
+            //onboardingOpened.set(isOnboardingOpened)
         }
-        fetchData()
     }, [])
 
     /**
@@ -138,27 +136,55 @@ const App = ({
         }
     }, [personaList])
 
-    const checkPersonaId = (persona: PersonaTypes, keys: number[]) => {
+    useEffect(() => {
+        // グループの絞り込み結果が変化したかを比較する
+        const filteredResult = filteredPersonaGroups.map((group) => group.name)
+        // 絞り込み結果が変化していない場合は無視
+        if (
+            filteredResult.toString() ===
+            currentFilteredPersonaGroupResult.toString()
+        )
+            return
+        // 絞り込み結果が変更した場合は新しい値を currentFilteredPersonaGroupResult にセット
+        setCurrentFilteredPersonaGroupResult(filteredResult)
+        // .PersonaGroupWrapper に CSSのアニメーションを与える
+        setIsPersonaGroupWrapperAnimating(true)
+    }, [filteredPersonaGroups])
+
+    const checkPersonaId = (persona: PersonaTypes, keys: string[]) => {
         if (persona.id) return keys.includes(persona.id)
     }
 
-    const checkGroupId = (group_id: number) =>
-        groups.map((group) => group.id).includes(group_id)
+    const checkGroupId = (group_id: string) => {
+        // personaList 内に group_id が割り当てられているものがあるかをチェックする。
+        // 削除アニメーション中（ is_deleting が true のとき ）はまだ personaList 内にオブジェクトとして存在しているが、これも除外する。
+        const activePersonaList = personaList.filter(
+            (persona) => !persona.is_deleting
+        )
+        const groups = activePersonaList.map((persona) =>
+            persona.group_id ? persona.group_id : ''
+        )
+        const existGroups = groups.filter((group_id, index) => {
+            return groups.indexOf(group_id) == index
+        })
+
+        return existGroups.includes(group_id)
+    }
 
     const UpdatePersonaGroup = (
-        updatingPersonas: number[],
-        group_id: number,
+        updatingPersonas: string[],
+        group_id: string,
         group: string
     ) => {
         setIsGroupUpdating(true)
 
         // グループ名が一致するグループが既に存在するかチェック
-        const groupExists = personaGroups.some(
+        const groupExists = personaGroups.filter(
             (personaGroup) => personaGroup.name === group
         )
-        if (groupExists) {
+        if (groupExists.length === 0) {
             // 一致するものがなければグループ作成
-            CreateGroup(group)
+            CreateGroup(group, group_id)
         } else {
             homeCurrentGroupId.set(group_id)
         }
@@ -186,39 +212,51 @@ const App = ({
         }
     }
 
-    const CreateGroup = async (group_name: string) => {
-        const group_id = await createGroup(group_name)
-        await fetchData()
+    const CreateGroup = (group: string, group_id: string) => {
+        const newGroup: PersonaGroupTypes = {
+            id: group_id,
+            name: group,
+            personaList: [],
+        }
+        setPersonaGroups([newGroup, ...personaGroups]) // 配列の先頭に追加
         homeCurrentGroupId.set(group_id)
     }
     const DeleteEmptyGroup = () => {
-        const newGroups = personaGroups.filter(
-            (group) => group.personaList.length > 0
+        const newGroups = personaGroups.filter((group) =>
+            checkGroupId(group.id ? group.id : '')
         )
         setPersonaGroups(newGroups)
     }
-    const CreatePersona = async (
-        persona: CreatePersonaDto,
-        group_name?: string
-    ) => {
+    const CreatePersona = (persona: PersonaTypes) => {
         // グループ名が空欄なら'未設定'を入力
+        if (!persona.group) persona.group = '未設定'
 
         // グループ名が一致するグループが既に存在するかチェック
-        const index = groups.findIndex((group) => group.id === persona.group_id)
-
-        if (index === -1 && group_name) {
-            await CreateGroup(group_name)
+        const groupExists = personaGroups.filter(
+            (personaGroup) => personaGroup.name === persona.group
+        )
+        if (groupExists.length === 0) {
+            // 一致するものがなければグループ作成
+            const group_id =
+                'Group_' + Math.random().toString(36).substring(2, 10)
+            CreateGroup(persona.group, group_id)
             // ペルソナ自体のgroup_idにも割り当て
-            persona.group_id = homeCurrentGroupId.get()
+            persona.group_id = group_id
         } else {
-            homeCurrentGroupId.set(groups[index].id ?? null)
+            homeCurrentGroupId.set(groupExists[0].id ? groupExists[0].id : '')
         }
 
         setIsCreating(true)
-        await createPersona(persona)
-        setIsCreating(false)
+        setPersonaList([
+            {
+                ...persona,
+                id: Math.random().toString(36).substring(2, 10),
+                is_creating: true,
+            },
+            ...personaList,
+        ])
     }
-    const DeletePersona = (deletingPersonas: number[]) => {
+    const DeletePersona = (deletingPersonas: string[]) => {
         setIsGroupUpdating(true)
         const newPersonaList = personaList.map((persona) =>
             checkPersonaId(persona, deletingPersonas)
@@ -241,12 +279,17 @@ const App = ({
             >
                 <AppBar />
                 <div className="grid gap-8 px-7 pt-4 pb-16">
-                    <ListSetting />
+                    <ListSetting personaGroups={personaGroups} />
                     <main>
-                        <div className="grid gap-16">
-                            {personaGroups.map(
+                        <div
+                            className={`PersonaGroupWrapper ${isPersonaGroupWrapperAnimating ? 'PersonaGroupWrapper--animating' : ''}`}
+                            onAnimationEnd={() =>
+                                setIsPersonaGroupWrapperAnimating(false)
+                            }
+                        >
+                            {filteredPersonaGroups.map(
                                 (group, index) =>
-                                    checkGroupId(group.id) && (
+                                    checkGroupId(group.id ? group.id : '') && (
                                         <PersonaGroup
                                             key={index}
                                             {...group}
@@ -273,6 +316,7 @@ const App = ({
             <PersonaRegister onCreate={CreatePersona} />
             <FaqScreen />
             <SettingScreen />
+            {/*isOnboardingOpenedStore && <Onboarding />*/}
         </div>
     )
 }

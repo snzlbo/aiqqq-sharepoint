@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Flipper, Flipped } from 'react-flip-toolkit'
-import { multipleSelectMode } from '@store/store.ts'
+import { multipleSelectMode, sortOrder } from '@store/store.ts'
 import type { PersonaGroupTypes, PersonaTypes } from '../types/Persona.types.ts'
 import PersonaCard from '@components/PersonaCard'
 import { useStore } from '@nanostores/react'
@@ -18,6 +18,15 @@ const PersonaGroup = ({
         filteredDummyPersonaData
     )
     const isMultipleSelectMode = useStore(multipleSelectMode)
+    const currentSortOrder = useStore(sortOrder)
+    const SortedPersonaList = useMemo(() => {
+        switch (currentSortOrder) {
+            case 'desc':
+                return [...filteredPersonaList].reverse()
+            default:
+                return [...filteredPersonaList] // 'asc' のとき
+        }
+    }, [filteredDummyPersonaData, currentSortOrder])
 
     useEffect(() => {
         // personaList から直接 PersonaCard をリストレンダリングすると、
@@ -56,7 +65,7 @@ const PersonaGroup = ({
             </div>
             <Flipper className="" flipKey={flipKey} spring={{ damping: 30 }}>
                 <ul className="content">
-                    {filteredPersonaList.map((persona, index) => (
+                    {SortedPersonaList.map((persona, index) => (
                         <Flipped key={persona.id} flipId={persona.id}>
                             <PersonaCard
                                 key={index}

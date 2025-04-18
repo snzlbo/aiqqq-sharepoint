@@ -136,6 +136,7 @@ const ImageSettingModal = ({
                                 onClick={() => {
                                     handleDialogModalClose()
                                 }}
+                                disabled={isFileMode && files.length === 0}
                             />
                         </div>
                     )}
