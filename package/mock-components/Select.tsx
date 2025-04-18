@@ -1,45 +1,68 @@
-import SelectShape from './shapes/SelectShape.tsx'
+import React, { useEffect, useRef, useState } from 'react'
+import { useClickOutside } from '../hooks/useClickOutside.ts'
+import ArrowShape from './shapes/ArrowShape.tsx'
 
 type SelectOptionProps = {
     label: string
     value: string
+    onSelect: () => void
 }
 
 type SelectProps = {
     options?: SelectOptionProps[]
-    onChange?: () => void
-    color?: string
-    border?: 'none' | 'gray'
-    disabled?: boolean
 }
 
-const Select = ({
-    options = [],
-    onChange,
-    color = 'primary',
-    border = 'none',
-    disabled = false,
-}: SelectProps) => {
-    const classNames =
-        `Select Select--${color} Select--border-${border}` +
-        (disabled ? ' Select--disabled' : '')
+const Select = ({ options = [] }: SelectProps) => {
+    const pulldownRef = useRef<HTMLDivElement>(null)
+    const [isFocused, setIsFocused] = useState(false)
+    const [label, setLabel] = useState('')
+
+    useClickOutside(pulldownRef, isFocused, () => setIsFocused(false))
+
+    useEffect(() => {
+        if (options?.length !== 0) {
+            setLabel(options[0].label)
+        }
+    }, [])
+
+    const optionSelect = (optionLabel: string, optionCallback: Function) => {
+        setLabel(optionLabel)
+        optionCallback()
+        setIsFocused(false)
+    }
+
     return (
-        <div className={classNames}>
-            {/*
-            <div className="icon">
-                <SelectShape />
+        <div
+            className={`Pulldown ${isFocused ? 'Pulldown--active' : ''}`}
+            ref={pulldownRef}
+        >
+            <div
+                className={`Select ${isFocused ? 'Select--active' : ''}`}
+                onClick={() => setIsFocused(!isFocused)}
+            >
+                <div>{label}</div>
+                <div className="icon">
+                    <ArrowShape />
+                </div>
             </div>
-            */}
-            <select onChange={onChange} disabled={disabled}>
-                {options?.map((option: SelectOptionProps, index) => {
-                    return (
-                        <option key={index} value={option.value}>
-                            {option.label}
-                        </option>
-                    )
-                })}
-                );
-            </select>
+            <div className="cover">
+                <div className="options">
+                    {options?.map((option: SelectOptionProps, index) => {
+                        return (
+                            <button
+                                key={index}
+                                value={option.value}
+                                className="option"
+                                onClick={() =>
+                                    optionSelect(option.label, option.onSelect)
+                                }
+                            >
+                                {option.label}
+                            </button>
+                        )
+                    })}
+                </div>
+            </div>
         </div>
     )
 }

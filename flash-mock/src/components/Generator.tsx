@@ -56,8 +56,8 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                     node.classList.contains('BaseAppBar')
             )
 
-            //テーマに文字が入力されていればテーマ入力欄のフォーカスだけを外す。
-            if (isBaseAppBar && themeInput.get().trim() !== '') {
+            //テーマ入力欄のフォーカスだけを外す。
+            if (isBaseAppBar) {
                 themeFieldFocused.set(false)
                 return
             }
@@ -138,6 +138,8 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                 </div>
             </div>
 
+            {/* 以下、モーダル要素 */}
+
             {isConfirmModalOpened && (
                 <DialogModal
                     message={
@@ -150,7 +152,7 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                         </p>
                     }
                     control={() => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
                                 label="解除しない"
                                 color="secondly"

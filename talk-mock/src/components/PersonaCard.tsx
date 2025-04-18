@@ -1,17 +1,24 @@
 import PersonShape from '@components/shapes/PersonShape'
 import BalloonShape from '@components/shapes/BalloonShape'
 import type { PersonaTypes } from '../types/Persona.types.ts'
-import { useStore } from '@nanostores/react'
 import {
     personaDetailOpened,
+    personaTalkOpened,
     bottomAppBarOpened,
-    BackfaceScrollingDisabled,
+    homeOpened,
+    homeScrollingPosition,
+    homePositionShift,
+    currentPersonaId,
+    multipleSelectMode,
+    selectedPersonaIds,
 } from '@store/store.ts'
+import { useEffect, useRef, useState } from 'react'
+import { useStore } from '@nanostores/react'
+import CheckShape from '@components/shapes/CheckShape'
 
 const PersonaCard = ({
     id,
     name,
-    age,
     profile_description,
     other_description,
     original_file_path,
@@ -22,19 +29,73 @@ const PersonaCard = ({
     chat_prompt,
     status,
     dalle_prompt,
+    group,
+    group_id,
+    is_deleting = false,
+    is_creating = false,
+    onDelete = () => {},
+    onCreated = () => {},
+    ...flipProps
 }: PersonaTypes) => {
-    const isPersonaDetailOpened = useStore(personaDetailOpened)
-    const personaDetailOpen = () => {
-        console.log('ペルソナ詳細を開く')
-        /*
-        personaDetailOpened.set(!isPersonaDetailOpened)
+    const personaCardRef = useRef<HTMLLIElement>(null)
+    const [isCreating, setIsCreating] = useState(is_creating)
+    const [selected, setSelected] = useState(false)
+    const isMultipleSelectMode = useStore(multipleSelectMode)
+
+    const personaDetailOpen = (dist: 'detail' | 'talk') => {
+        //ペルソナ詳細を閉じて一覧画面を戻ってきたときにスクロール位置を調整するために状態を取得
+        //現在のスクロール位置を取得。
+        homeScrollingPosition.set(window.scrollY)
+        homePositionShift.set(homeScrollingPosition.get())
+
+        switch (dist) {
+            case 'detail':
+                personaDetailOpened.set(true)
+                break
+            case 'talk':
+                personaTalkOpened.set(true)
+                break
+        }
+
         bottomAppBarOpened.set(false)
-        BackfaceScrollingDisabled.set(true)
-        */
+        homeOpened.set(false)
+        currentPersonaId.set(typeof id === 'string' ? id : '')
     }
 
+    const handleAnimationEnd = () => {
+        if (is_deleting) {
+            onDelete()
+        }
+        if (isCreating) {
+            onCreated(id ? id : '')
+        }
+    }
+
+    useEffect(() => {
+        // 複数選択モードがオフになったとき、この PersonaCard の selected を解除する
+        if (!isMultipleSelectMode) setSelected(false)
+    }, [isMultipleSelectMode])
+
+    useEffect(() => {
+        if (!id) return
+        //チェックしたら selectedPersonaIds にこの PersonaCard の id を追加する
+        if (selected) {
+            selectedPersonaIds.set([...selectedPersonaIds.get(), id])
+        } else {
+            const newList = selectedPersonaIds
+                .get()
+                .filter((prev) => prev !== id)
+            selectedPersonaIds.set(newList)
+        }
+    }, [selected])
+
     return (
-        <li className="PersonaCard">
+        <li
+            ref={personaCardRef}
+            className={`PersonaCard ${is_deleting ? 'PersonaCard--deleting' : ''} ${isCreating ? 'PersonaCard--creating' : ''} ${isMultipleSelectMode ? 'PersonaCard--multiple-mode' : ''}`}
+            onAnimationEnd={handleAnimationEnd}
+            {...flipProps}
+        >
             <div className="image">
                 <img
                     loading="lazy"
@@ -48,13 +109,15 @@ const PersonaCard = ({
                 <div className="profile">
                     <div className="name">
                         <span>{name}</span>
-                        <span className="age">({age})</span>
                     </div>
                     <div className="identity">{other_description}</div>
                 </div>
                 <div className="navigation">
                     <div className="item pt-3">
-                        <button className="btn" onClick={personaDetailOpen}>
+                        <button
+                            className="btn"
+                            onClick={() => personaDetailOpen('detail')}
+                        >
                             <span>
                                 <PersonShape />
                             </span>
@@ -62,7 +125,10 @@ const PersonaCard = ({
                         </button>
                     </div>
                     <div className="item">
-                        <button className="btn">
+                        <button
+                            className="btn"
+                            onClick={() => personaDetailOpen('talk')}
+                        >
                             <span>
                                 <BalloonShape />
                             </span>
@@ -71,6 +137,21 @@ const PersonaCard = ({
                     </div>
                 </div>
             </div>
+
+            {isMultipleSelectMode && (
+                <label className="selector">
+                    <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={(e) => setSelected(e.target.checked)}
+                    />
+                    <div className="marker">
+                        <div className="check">
+                            <CheckShape />
+                        </div>
+                    </div>
+                </label>
+            )}
         </li>
     )
 }

@@ -1,6 +1,11 @@
 @layer components {
     .PersonaCard {
         @apply relative bg-grayscale-0 overflow-hidden ease-outExpo rounded-[20px];
+        animation-name: fadeIn;
+        animation-duration: 900ms;
+        animation-iteration-count: 1;
+        animation-fill-mode: both;
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 
         .image {
             @apply absolute z-0 ease-outExpo duration-1200 w-auto h-full box-content rounded-[20px] overflow-hidden;
@@ -83,31 +88,128 @@
             }
         }
 
-        @media (hover: hover) {
-            &:hover {
-                @apply ease-outBack;
+        .selector {
+            @apply absolute top-0 left-0 w-full h-full;
 
-                .image {
-                    @apply blur-sm;
-                    transform: translate(-50%, 0) scale(1);
-                }
+            input[type='checkbox'] {
+                @apply absolute w-0 h-0 opacity-0;
 
-                .inner {
-                    @apply bg-grayscale-150/60;
+                &:checked {
+                    & + .marker {
+                        @apply bg-secondly/0;
 
-                    .profile {
-                        transform: translate(0, 100%);
-                    }
+                        .check {
+                            @apply bg-quaternary border-quaternary;
 
-                    .navigation {
-                        @apply pointer-events-auto;
-                        .item {
-                            @apply opacity-100;
-                            transform: none;
+                            svg {
+                                opacity: 1;
+                            }
                         }
                     }
                 }
             }
+
+            .marker {
+                @apply flex items-start justify-end w-full h-full p-[10px] bg-secondly/30 duration-600 ease-outExpo;
+                transition-property: background-color, border-color;
+
+                .check {
+                    @apply bg-secondly/70 border-[2px] border-primary rounded-full duration-600 ease-outExpo;
+                    transition-property: background-color;
+
+                    svg {
+                        @apply duration-600 ease-outExpo;
+                        opacity: 0;
+                    }
+                }
+            }
+
+            @media (hover: hover) {
+                &:hover {
+                    @apply cursor-pointer;
+
+                    .marker {
+                        @apply bg-secondly/0;
+
+                        .check {
+                            @apply bg-secondly/100 border-secondly;
+
+                            svg {
+                                opacity: 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @media (hover: hover) {
+            &:not(.PersonaCard--multiple-mode) {
+                &:hover {
+                    @apply ease-outBack;
+
+                    .image {
+                        @apply blur-sm;
+                        transform: translate(-50%, 0) scale(1);
+                    }
+
+                    .inner {
+                        @apply bg-grayscale-150/60;
+
+                        .profile {
+                            transform: translate(0, 100%);
+                        }
+
+                        .navigation {
+                            @apply pointer-events-auto;
+                            .item {
+                                @apply opacity-100;
+                                transform: none;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    .PersonaCard--deleting {
+        @apply pointer-events-none;
+        animation-name: persona-card-delete;
+        animation-duration: 800ms;
+        animation-timing-function: var(--easeOutExpo);
+    }
+
+    .PersonaCard--creating {
+        animation-name: persona-card-create;
+        animation-duration: 1600ms;
+        transform-origin: 50% 50%;
+        animation-timing-function: var(--easeOutExpo);
+    }
+
+    @keyframes persona-card-create {
+        from {
+            transform-origin: 50% 50%;
+            transform: scale(0.9);
+            opacity: 0;
+        }
+        to {
+            transform-origin: 50% 50%;
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes persona-card-delete {
+        from {
+            transform-origin: 50% 50%;
+            transform: scale(1) translate(0, 0);
+            opacity: 1;
+        }
+        to {
+            transform-origin: 50% 50%;
+            transform: scale(0.9) translate(0, 0);
+            opacity: 0;
         }
     }
 }
