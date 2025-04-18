@@ -6,14 +6,12 @@ export const Themes: IdeaThemeType[] = [
         id: 0,
         name: '2030年のレストラン',
         groups: Groups,
-        filterCriteria: 'none',
         isNew: false,
     },
     {
         id: 1,
         name: '2040年のレストラン',
         groups: Groups,
-        filterCriteria: 'none',
         isNew: false,
     },
 ]
