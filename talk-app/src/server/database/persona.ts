@@ -160,9 +160,23 @@ export const listPersonasByGroup = async (
     Object.values(groupMap).forEach((groupedItem) => {
         if (groupId) {
             if (groupedItem.id === groupId) {
+                groupedItem.personaList.sort((a, b) => {
+                    const dateA = new Date(
+                        a.updated_at ?? a.created_at
+                    ).getTime()
+                    const dateB = new Date(
+                        b.updated_at ?? b.created_at
+                    ).getTime()
+                    return dateA - dateB
+                })
                 grouped.push(groupedItem)
             }
         } else {
+            groupedItem.personaList.sort((a, b) => {
+                const dateA = new Date(a.updated_at ?? a.created_at).getTime()
+                const dateB = new Date(b.updated_at ?? a.created_at).getTime()
+                return dateA - dateB
+            })
             grouped.push(groupedItem)
         }
     })
