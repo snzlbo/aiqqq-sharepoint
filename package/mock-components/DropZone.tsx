@@ -42,9 +42,9 @@ const DropZone = ({
                 <div {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
                     <p>
-                        ここに画像をドラッグするか、
+                        ここにファイルをドラッグするか
                         <br />
-                        ファイルをアップロードしてください
+                        アップロードしてください
                     </p>
                 </div>
             )}

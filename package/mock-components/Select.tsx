@@ -45,21 +45,23 @@ const Select = ({ options = [] }: SelectProps) => {
                     <ArrowShape />
                 </div>
             </div>
-            <div className="options">
-                {options?.map((option: SelectOptionProps, index) => {
-                    return (
-                        <button
-                            key={index}
-                            value={option.value}
-                            className="option"
-                            onClick={() =>
-                                optionSelect(option.label, option.onSelect)
-                            }
-                        >
-                            {option.label}
-                        </button>
-                    )
-                })}
+            <div className="cover">
+                <div className="options">
+                    {options?.map((option: SelectOptionProps, index) => {
+                        return (
+                            <button
+                                key={index}
+                                value={option.value}
+                                className="option"
+                                onClick={() =>
+                                    optionSelect(option.label, option.onSelect)
+                                }
+                            >
+                                {option.label}
+                            </button>
+                        )
+                    })}
+                </div>
             </div>
         </div>
     )

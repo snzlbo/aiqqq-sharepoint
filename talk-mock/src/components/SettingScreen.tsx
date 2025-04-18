@@ -10,7 +10,7 @@ import {
     exportMode,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
-import CrossShape from 'package/mock-components/shapes/CrossShape'
+import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import Select from 'package/mock-components/Select'
 import Toggle from 'package/mock-components/Toggle'
 import DialogModal from 'package/mock-components/DialogModal'
@@ -211,7 +211,7 @@ const SettingScreen = () => {
                         onClick={handleClose}
                         disabled={isFaqOpened}
                     >
-                        <CrossShape />
+                        <LargeCrossShape />
                     </button>
                 </div>
             )}

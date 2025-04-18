@@ -36,29 +36,31 @@ const PersonaTalkSettings = ({
             >
                 会話設定
             </button>
-            <div className="options">
-                <button
-                    className="option"
-                    onClick={() => {
-                        setIsLogListOpen(true)
-                        setIsFocused(false)
-                    }}
-                >
-                    会話履歴
-                </button>
-                {isTalkStarted && (
-                    <button className="option" onClick={handleDelete}>
-                        会話削除
+            <div className="cover">
+                <div className="options">
+                    <button
+                        className="option"
+                        onClick={() => {
+                            setIsLogListOpen(true)
+                            setIsFocused(false)
+                        }}
+                    >
+                        会話履歴
                     </button>
-                )}
-                <button
-                    className="option"
-                    onClick={() => {
-                        setIsExpertSettingModalOpened(true)
-                    }}
-                >
-                    個別会話プロンプト設定
-                </button>
+                    {isTalkStarted && (
+                        <button className="option" onClick={handleDelete}>
+                            会話削除
+                        </button>
+                    )}
+                    <button
+                        className="option"
+                        onClick={() => {
+                            setIsExpertSettingModalOpened(true)
+                        }}
+                    >
+                        個別会話プロンプト設定
+                    </button>
+                </div>
             </div>
         </div>
     )

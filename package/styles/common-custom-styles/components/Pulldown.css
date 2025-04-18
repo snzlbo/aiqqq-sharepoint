@@ -28,8 +28,13 @@
             }
         }
 
+        .cover {
+            @apply absolute top-[100%] right-0 opacity-0 px-[10px] pb-[15px] invisible rounded-2xl z-20 duration-600 ease-outExpo pointer-events-none;
+            transform: translate(10px, 0);
+        }
+
         .options {
-            @apply absolute flex flex-col z-10 min-w-[160px] max-w-[240px] top-[100%] right-0 bg-secondly rounded-2xl opacity-0 invisible duration-600 ease-outExpo pointer-events-none overflow-hidden;
+            @apply flex flex-col min-w-[160px] max-w-[240px] bg-secondly rounded-2xl overflow-hidden;
             transition-property: opacity, visibility;
             transform: translate(0, 5px);
             box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.15);
@@ -67,7 +72,7 @@
     }
 
     .Pulldown--active {
-        .options {
+        .cover {
             @apply opacity-100 visible pointer-events-auto;
         }
     }

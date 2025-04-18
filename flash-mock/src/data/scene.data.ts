@@ -8,4 +8,18 @@ export const Scenes: Scene[] = [
         url: '/home',
         description: 'ホーム画面',
     },
+    {
+        id: '2',
+        state: 'normal',
+        name: 'アイデア詳細画面',
+        url: '/idea-detail-groups',
+        description: 'アイデア詳細モーダルが開いた状態',
+    },
+    {
+        id: '3',
+        state: 'normal',
+        name: '設定画面',
+        url: '/setting',
+        description: '設定画面',
+    },
 ]

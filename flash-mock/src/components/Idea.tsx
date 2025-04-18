@@ -1,4 +1,11 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import {
+    BackfaceScrollingDisabled,
+    ideaDetailGroupOpened,
+    currentIdeaThemeId,
+    currentIdeaGroupId,
+    currentIdeaId,
+} from '@store/store.ts'
 import { type IdeaType } from '../types/idea.types.ts'
 import BookmarkShape from '@components/shapes/BookmarkShape'
 import LoadingDotShape from '@components/shapes/LoadingDotsShape.tsx'
@@ -23,11 +30,12 @@ function Idea({
     order = 0,
     edited = false,
     onUpdate = () => {},
+    is_generating = false,
+    onStartGenerate = () => {},
+    theme_id = 0,
+    group_id = 0,
     ...flipProps
 }: IdeaType) {
-    const [thumbnail, setThumbnail] = useState(s3_url)
-    const [generating, setGenerating] = useState(false)
-    const [bookmark, setBookmark] = useState(pinned)
     const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
 
     /**
@@ -35,7 +43,7 @@ function Idea({
      */
     function handleGenerate(event: React.MouseEvent<HTMLButtonElement>) {
         event.stopPropagation()
-        setGenerating(true)
+        onStartGenerate(id, true)
 
         //仮想のロード時間。
         setTimeout(() => {
@@ -43,8 +51,7 @@ function Idea({
         }, 3000)
     }
     const handleShowImage = () => {
-        setThumbnail(DummyImage.src)
-        onUpdate(id, bookmark, DummyImage.src)
+        onUpdate(id, pinned, DummyImage.src)
     }
 
     /**
@@ -52,32 +59,35 @@ function Idea({
      */
     function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
         event.stopPropagation()
-        setBookmark((prev) => !prev)
-        onUpdate(id, !bookmark, thumbnail)
+        onUpdate(id, !pinned, s3_url)
     }
 
     /**
      * アイデア詳細展開
      */
     function openDetail() {
-        console.log('詳細が開きます')
+        currentIdeaThemeId.set(theme_id)
+        currentIdeaGroupId.set(group_id)
+        currentIdeaId.set(id)
+        BackfaceScrollingDisabled.set(true)
+        ideaDetailGroupOpened.set(true)
     }
 
     return (
         <div {...flipProps}>
             <div
-                className={`Idea Idea--generated ${bookmark ? 'Idea--bookmarked' : ''} ${loaded ? 'Idea--loaded' : ''}`}
+                className={`Idea Idea--generated ${pinned ? 'Idea--bookmarked' : ''} ${loaded ? 'Idea--loaded' : ''}`}
             >
                 <div className="inner" onClick={openDetail}>
                     <div className="thumbnail">
-                        {!thumbnail && (
+                        {!s3_url && (
                             <div
-                                className={`generate ${generating && 'generate--generating'} ${isShowImageAnimating && 'fade-out'}`}
+                                className={`generate ${is_generating && 'generate--generating'} ${isShowImageAnimating && 'fade-out'}`}
                                 onAnimationEnd={handleShowImage}
                             >
                                 <div className="spacer">
                                     <button
-                                        className={`btn ${generating && 'btn--generating'}`}
+                                        className={`btn ${is_generating && 'btn--generating'}`}
                                         onClick={handleGenerate}
                                     >
                                         <span className="icon">
@@ -90,7 +100,7 @@ function Idea({
                                             />
                                         </span>
                                         <span className="text">
-                                            {generating
+                                            {is_generating
                                                 ? '生成しています...'
                                                 : '画像を生成する'}
                                         </span>
@@ -101,13 +111,13 @@ function Idea({
                                 </div>
                             </div>
                         )}
-                        {thumbnail && (
+                        {s3_url && (
                             <figure className="image">
                                 <div className="clip">
                                     <img
                                         className={`${isShowImageAnimating && 'fade-in'}`}
                                         loading="lazy"
-                                        src={thumbnail}
+                                        src={s3_url}
                                         alt={image_prompt}
                                         width={256}
                                         height={192}
@@ -121,7 +131,7 @@ function Idea({
                             <h2 className="title">{title}</h2>
                             <div className="bookmark">
                                 <button
-                                    className={`icon ${bookmark ? 'icon--bookmarked' : ''}`}
+                                    className={`icon ${pinned ? 'icon--bookmarked' : ''}`}
                                     onClick={toggleBookMark}
                                 >
                                     <BookmarkShape />

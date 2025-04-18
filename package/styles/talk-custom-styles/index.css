@@ -1,6 +1,7 @@
 @import 'components/common-components-modifier/BaseAppBar.css';
 @import 'components/common-components-modifier/Btn.css';
 @import 'components/common-components-modifier/ModalProps.css';
+@import 'components/common-components-modifier/SuggestForm.css';
 
 @import 'components/AutoResizingTextarea.css';
 @import 'components/BottomAppBar.css';
@@ -12,6 +13,7 @@
 @import 'components/PersonaDetail.css';
 @import 'components/PersonaDetailEditor.css';
 @import 'components/PersonaGroup.css';
+@import 'components/PersonaGroupWrapper.css';
 @import 'components/PersonaProfile.css';
 @import 'components/PersonaRegister.css';
 @import 'components/PersonaTalk.css';

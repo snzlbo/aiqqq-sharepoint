@@ -20,7 +20,10 @@
 
             .item {
                 @apply grid items-center gap-[18px];
-                grid-template-columns: 80px auto;
+
+                &:has(.thumbnail) {
+                    grid-template-columns: 80px auto;
+                }
 
                 .thumbnail {
                     @apply w-20 h-20 object-cover;

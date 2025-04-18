@@ -11,7 +11,7 @@ import {
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
-import CrossShape from 'package/mock-components/shapes/CrossShape'
+import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import Btn from 'package/mock-components/Btn'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
@@ -226,7 +226,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                             </div>
                         </div>
                         <button className="IconBtn close" onClick={handleClose}>
-                            <CrossShape />
+                            <LargeCrossShape />
                         </button>
 
                         <div

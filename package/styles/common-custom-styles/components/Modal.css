@@ -6,6 +6,10 @@
         animation-fill-mode: both;
         animation-iteration-count: 1;
 
+        &:where(.scroll-locked *) {
+            padding-right: calc(0 + var(--scrollbar-width));
+        }
+
         .inner {
             @apply flex items-center justify-center relative w-full min-h-[100lvh] py-16 px-7;
 
@@ -85,10 +89,6 @@
     }
 
     .Modal--large {
-        &:where(.scroll-locked *) {
-            padding-right: calc(0 + var(--scrollbar-width));
-        }
-
         .content {
             @apply mx-auto;
             width: min(100%, 800px);
@@ -96,6 +96,12 @@
             .control {
                 @apply pb-0;
             }
+        }
+    }
+
+    .Modal--onboarding {
+        .inner {
+            @apply py-7;
         }
     }
 

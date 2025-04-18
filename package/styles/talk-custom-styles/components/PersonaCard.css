@@ -2,10 +2,10 @@
     .PersonaCard {
         @apply relative bg-grayscale-0 overflow-hidden ease-outExpo rounded-[20px];
         animation-name: fadeIn;
-        animation-duration: 1600ms;
+        animation-duration: 900ms;
         animation-iteration-count: 1;
         animation-fill-mode: both;
-        animation-timing-function: var(--easeOutExpo);
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 
         .image {
             @apply absolute z-0 ease-outExpo duration-1200 w-auto h-full box-content rounded-[20px] overflow-hidden;
@@ -177,12 +177,14 @@
         @apply pointer-events-none;
         animation-name: persona-card-delete;
         animation-duration: 800ms;
+        animation-timing-function: var(--easeOutExpo);
     }
 
     .PersonaCard--creating {
         animation-name: persona-card-create;
         animation-duration: 1600ms;
         transform-origin: 50% 50%;
+        animation-timing-function: var(--easeOutExpo);
     }
 
     @keyframes persona-card-create {
