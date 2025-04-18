@@ -1,6 +1,8 @@
+@import 'components/AnchorScrollLink.css';
 @import 'components/BaseAppBar.css';
 @import 'components/Btn.css';
 @import 'components/DropZone.css';
+@import 'components/Faq.css';
 @import 'components/IconBtn.css';
 @import 'components/KeywordToggle.css';
 @import 'components/Modal.css';
@@ -10,6 +12,7 @@
 @import 'components/Pulldown.css';
 @import 'components/Select.css';
 @import 'components/SettingScreen.css';
+@import 'components/SettingScreenProps.css';
 @import 'components/SuggestForm.css';
 @import 'components/TermList.css';
 @import 'components/Textarea.css';

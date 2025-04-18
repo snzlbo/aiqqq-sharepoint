@@ -1,23 +1,18 @@
 @layer components {
     .OnboardingSlide {
-        @apply grid w-full h-full min-h-[600px] opacity-0 duration-800 ease-outCubic;
+        @apply grid w-full h-full min-h-[600px] opacity-0 duration-400 ease-outCubic;
         transition-property: opacity;
         grid-template-rows: 1fr auto;
         grid-template-areas:
             'message'
             'control';
-        animation-duration: 1200ms;
-        animation-timing-function: var(--easeOutExpo);
-        animation-fill-mode: both;
-        animation-iteration-count: 1;
-
         .message {
             @apply text-[15px] leading-[1.6] text-center;
 
             grid-area: message;
 
             .initial-slide {
-                @apply grid gap-[52px] pt-16;
+                @apply grid gap-[48px] pt-16;
 
                 .logo {
                     @apply w-[132px] mx-auto;
@@ -38,6 +33,22 @@
 
             .heading {
                 @apply text-lg font-bold;
+            }
+
+            .require-slide {
+                @apply flex items-center justify-center h-full;
+
+                .head {
+                    @apply grid gap-[10px];
+
+                    .shape {
+                        @apply w-[54px] mx-auto;
+                    }
+                }
+
+                .texts {
+                    @apply mt-10;
+                }
             }
         }
 
@@ -123,12 +134,27 @@
         }
     }
 
+    .OnboardingSlide--require {
+        @apply min-h-[455px] duration-1200;
+
+        .message {
+            @apply pt-2;
+        }
+
+        .control {
+            .navigation {
+                @apply pb-10;
+            }
+        }
+    }
+
     .OnboardingSlide--open {
         @apply opacity-100;
-        transition-delay: 300ms;
+        transition-delay: 150ms;
     }
 
     .OnboardingSlide--close {
-        @apply absolute top-0 left-0 opacity-0 w-full h-full pointer-events-none;
+        @apply absolute top-[50%] left-0 opacity-0 w-full h-full pointer-events-none;
+        transform: translate(0, -50%);
     }
 }

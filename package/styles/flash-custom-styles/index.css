@@ -1,6 +1,7 @@
 @import 'components/common-components-modifier/BaseAppBar.css';
 @import 'components/common-components-modifier/Btn.css';
 @import 'components/common-components-modifier/Modal.css';
+@import 'components/common-components-modifier/OnboardingSlide.css';
 @import 'components/common-components-modifier/SuggestForm.css';
 
 @import 'components/Generator.css';
