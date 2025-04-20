@@ -30,6 +30,7 @@ import type {
     PersonaTypes,
 } from '../types/Persona.types.ts'
 
+import AppBar from '@components/AppBar'
 import BottomAppBar from '@components/BottomAppBar'
 import ListSetting from '@components/ListSetting'
 import PersonaGroup from '@components/PersonaGroup'
@@ -39,10 +40,6 @@ import PersonaRegister from '@components/PersonaRegister'
 import FaqScreen from '@components/FaqScreen'
 import SettingScreen from '@components/SettingScreen'
 import Onboarding from '@components/Onboarding'
-import {
-    DummyPersonaGroupData,
-    CombineDummyPersonaData,
-} from '@data/persona.data'
 import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
 import {
     createGroup,
@@ -57,7 +54,6 @@ import {
 } from 'src/server/database/persona.ts'
 import { getPromptTemplate } from 'src/server/database/prompt.ts'
 import type { Group } from '../types/Group.types.ts'
-//import Onboarding from '@components/Onboarding.tsx'
 
 const App = ({
     isBackfaceScrollingDisabled = false,

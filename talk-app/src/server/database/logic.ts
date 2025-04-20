@@ -1,5 +1,8 @@
 import { getPromptTemplate } from './prompt.ts'
-import type { CreatePersonaDto } from '../../types/Persona.types.ts'
+import type {
+    CreatePersonaDto,
+    PersonaTypes,
+} from '../../types/Persona.types.ts'
 import { createGroup, listGroups } from './group.ts'
 import { createPersona, getPersonaById } from './persona.ts'
 
@@ -39,7 +42,60 @@ export const blobToBase64 = (blob: Blob): Promise<string> => {
     })
 }
 
-export const loadPersonasFromFile = async (file: File): Promise<void> => {
+export const getPersonasFromFile = async (
+    file: File
+): Promise<CreatePersonaDto[]> => {
+    return new Promise((resolve, reject) => {
+        if (!(file instanceof Blob)) {
+            console.error('Expected a File or Blob object')
+            reject('Invalid file type')
+            return
+        }
+
+        const reader = new FileReader()
+
+        reader.onload = async () => {
+            try {
+                if (typeof reader.result === 'string') {
+                    const data = JSON.parse(reader.result)
+                    const personas: CreatePersonaDto[] = []
+                    const prompts = await getPromptTemplate()
+                    for (const persona of data.personas) {
+                        const thumb_file = await base64ToBlob(
+                            persona.profile_image_base64
+                        )
+                        const payload = {
+                            other_description: persona.description,
+                            img_gen_model: persona.model,
+                            name: persona.name,
+                            profile_description: persona.profile_description,
+                            original_file: persona.id,
+                            thumb_file,
+                            format_extraction_prompt:
+                                prompts?.format_extraction_prompt,
+                            chat_prompt: prompts?.chat_prompt,
+                            group_id: persona.group_name
+                        } as CreatePersonaDto
+                        personas.push(payload)
+                    }
+                    resolve(personas)
+                } else {
+                    reject('File content is not a string')
+                }
+            } catch (error) {
+                reject('Error parsing JSON')
+            }
+        }
+
+        reader.onerror = () => {
+            reject('Error reading the file')
+        }
+
+        reader.readAsText(file)
+    })
+}
+
+export const createPersonasFromFile = async (file: File): Promise<void> => {
     if (!(file instanceof Blob)) {
         console.error('Expected a File or Blob object')
         return
@@ -73,7 +129,7 @@ export const loadPersonasFromFile = async (file: File): Promise<void> => {
                         } as CreatePersonaDto
                         if (persona.group_name) {
                             console.log(persona.group_name)
-                            let group_id: number | undefined = undefined
+                            let group_id: number | null = null
                             const selectedGroupId = groups.findIndex(
                                 (item) => item.name === persona.group_name
                             )

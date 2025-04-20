@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import DialogModal from 'package/mock-components/DialogModal.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import DropZone, {
     type UploadImageProps,
 } from 'package/mock-components/DropZone.tsx'
 import SuggestForm from '@components/ui/SuggestForm.tsx'
-import { CombineDummyPersonaData } from '@data/persona.data.ts'
+import type { CreatePersonaDto } from '../../types/Persona.types.ts'
+import {
+    createPersonasFromFile,
+    getPersonasFromFile,
+} from 'src/server/database/logic.ts'
 
 interface PersonaImportModalProps {
     isOpened: boolean
@@ -20,10 +24,35 @@ const PersonaImportModal = ({
 }: PersonaImportModalProps) => {
     const [isLoaded, setIsLoaded] = useState(false)
     const [files, setFiles] = useState<UploadImageProps[]>([])
+    const [importedPersonas, setImportedPersonas] = useState<
+        CreatePersonaDto[]
+    >([])
+
+    const handleImport = useCallback(async (files: UploadImageProps[]) => {
+        try {
+            const personas: CreatePersonaDto[] = []
+            for (const file of files) {
+                const personasFromFile = await getPersonasFromFile(file)
+                console.log(
+                    '🚀 ~ handleImport ~ personasFromFile:',
+                    personasFromFile
+                )
+                personas.push(...personasFromFile)
+            }
+            setImportedPersonas(personas)
+        } catch (error) {
+            console.error('Error importing personas:', error)
+        }
+    }, [])
 
     useEffect(() => {
-        return () => files.forEach((file) => URL.revokeObjectURL(file.preview))
-    }, [files])
+        if (files.length) {
+            handleImport(files)
+        }
+        return () => {
+            files.forEach((file) => URL.revokeObjectURL(file.preview))
+        }
+    }, [files, handleImport])
 
     return (
         <div>
@@ -57,13 +86,19 @@ const PersonaImportModal = ({
                                         </p>
                                         <div className="personas">
                                             <div className="list">
-                                                {CombineDummyPersonaData.map(
-                                                    (persona) => (
-                                                        <div className="persona">
+                                                {importedPersonas.map(
+                                                    (persona, idx) => (
+                                                        <div
+                                                            className="persona"
+                                                            key={idx}
+                                                        >
                                                             <div className="thumbnail">
                                                                 <img
                                                                     src={
-                                                                        persona.original_file_path
+                                                                        persona.thumb_file &&
+                                                                        URL.createObjectURL(
+                                                                            persona.thumb_file as Blob
+                                                                        )
                                                                     }
                                                                     loading="lazy"
                                                                     width="48"
@@ -122,7 +157,10 @@ const PersonaImportModal = ({
                             {isLoaded && (
                                 <Btn
                                     label="インポート"
-                                    onClick={() => {
+                                    onClick={async () => {
+                                        for (const file of files) {
+                                            await createPersonasFromFile(file)
+                                        }
                                         handleDialogModalClose()
                                     }}
                                 />

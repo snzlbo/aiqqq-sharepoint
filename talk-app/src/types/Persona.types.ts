@@ -58,5 +58,4 @@ export interface PersonaGroupTypes {
     id: number | 'ungrouped'
     name?: string
     personaList: PersonaTypes[]
-    fetch: () => Promise<void>
 }
