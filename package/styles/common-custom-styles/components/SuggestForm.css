@@ -21,7 +21,7 @@
         }
 
         .popup {
-            @apply absolute top-[-3px] left-[-3px] rounded-[22px] bg-grayscale-50 border-[3px] border-secondly overflow-hidden opacity-0 invisible ease-outExpo z-20;
+            @apply absolute top-[-3px] left-[-3px] rounded-[22px] bg-blueGray-50 border-[3px] border-secondly overflow-hidden opacity-0 invisible ease-outExpo z-20;
             transition-property: opacity, visibility;
             transition-duration: 600ms, 0ms;
             width: calc(100% + 6px);

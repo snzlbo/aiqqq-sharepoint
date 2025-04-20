@@ -31,6 +31,8 @@ const SettingScreen = () => {
 
         if (!faqOpened.get()) {
             homeOpened.set(true)
+        } else {
+            window.scrollTo(0, 0)
         }
     }
 

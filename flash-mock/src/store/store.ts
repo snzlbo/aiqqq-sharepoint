@@ -8,7 +8,10 @@ export type StoresType = {
     isIdeaDetailGroupOpened?: boolean
     isFaqOpened?: boolean
     isSettingOpened?: boolean
+    isOnboardingOpened?: boolean
+    isShowOptionalOnboarding?: boolean
     //追加予定
+    isNoContent?: boolean //モックでコンテンツなしの状態を確認するためのみ使用します
 }
 
 export const BackfaceScrollingDisabled = atom<boolean>(false)
@@ -46,6 +49,10 @@ export const currentIdeaId = atom<number>(0)
 export const faqOpened = atom<boolean>(false)
 
 export const settingOpened = atom<boolean>(false)
+
+export const onboardingOpened = atom<boolean>(false)
+
+export const showOptionalOnboarding = atom<boolean>(true)
 
 export const exportMode = atom<boolean>(false)
 

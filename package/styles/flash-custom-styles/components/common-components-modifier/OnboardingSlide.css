@@ -1,0 +1,11 @@
+@layer components {
+    .OnboardingSlide {
+        .message {
+            .initial-slide {
+                .logo {
+                    @apply w-[140px];
+                }
+            }
+        }
+    }
+}

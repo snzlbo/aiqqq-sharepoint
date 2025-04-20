@@ -6,7 +6,7 @@ import {
     additionalKeywordsOpen,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
-import ClockShape from '@components/shapes/ClockShape.tsx'
+import ClockShape from '@components/shapes/ClockShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
 
 interface SuggestFormProps {
@@ -88,10 +88,10 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
             </button>
             <div
                 ref={popupRef}
-                className={`popup ${isThemeFieldFocused && 'popup--active'} ${!isSuggestKeywordsOpen && 'popup--down'}`}
+                className={`popup ${isThemeFieldFocused && 'popup--active'} ${(!isSuggestKeywordsOpen || currentThemeInput.trim() !== '') && 'popup--down'}`}
             >
                 <input
-                    className={`${!isSuggestKeywordsOpen && 'current'}`}
+                    className={`${(!isSuggestKeywordsOpen || currentThemeInput.trim() !== '') && 'current'}`}
                     ref={themeFieldRef}
                     onChange={onChange}
                     onFocus={onFocus}
@@ -103,7 +103,7 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                 />
                 <ul
                     ref={optionsRef}
-                    className={`words ${isSuggestKeywordsOpen && 'words--active'}`}
+                    className={`words ${isSuggestKeywordsOpen && currentThemeInput.trim() === '' && 'words--active'}`}
                 >
                     {suggestWords.map((word, index) => (
                         <li key={index} className="word">

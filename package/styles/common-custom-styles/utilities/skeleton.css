@@ -10,7 +10,7 @@
     .blinking-skeleton {
         @apply bg-grayscale-100 pointer-events-none;
 
-        &:where(.generating *) {
+        &:where(.Idea--generating *) {
             animation-name: skeleton;
             animation-duration: 2000ms;
             animation-iteration-count: infinite;
