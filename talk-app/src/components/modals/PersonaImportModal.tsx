@@ -13,6 +13,7 @@ import type { Group } from '../../types/Group.types.ts'
 import { getPersonasFromFile } from 'src/server/database/logic.ts'
 import { createGroup, listGroups } from 'src/server/database/group.ts'
 import { createPersona } from 'src/server/database/persona.ts'
+import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 
 interface PersonaImportModalProps {
     isOpened: boolean
@@ -75,10 +76,9 @@ const PersonaImportModal = ({
                     ...persona,
                     group_id: groupId,
                 }
-
-                console.log(payload)
                 await createPersona(payload)
             }
+            createSearchHistory(newGroupName)
         } catch (error) {
             console.error('Error creating persona:', error)
         }

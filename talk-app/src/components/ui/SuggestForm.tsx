@@ -4,6 +4,8 @@ import { useClickOutside } from 'package/hooks/useClickOutside.ts'
 import ArrowShape from 'package/mock-components/shapes/ArrowShape.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import CrossShape from 'package/mock-components/shapes/CrossShape.tsx'
+import type { SearchHistory } from '../../types/SearchHistory.types'
+import { listSearchHistories } from 'src/server/database/searchHistory'
 
 interface SuggestFormProps {
     onChange: (value: string) => void
@@ -18,10 +20,7 @@ const SuggestForm = ({
     suggestWords,
     role = 'set-group',
 }: SuggestFormProps) => {
-    const suggestWordsOther = [
-        'BLACK MONDAYセール活用層',
-        '国政選挙に行きたくなるアイディア',
-    ]
+    const suggestWordsOther = suggestWords
 
     const themeFieldRef = useRef<HTMLInputElement>(null)
     const popupRef = useRef<HTMLDivElement>(null)
@@ -30,10 +29,16 @@ const SuggestForm = ({
     const [isFieldFocused, setIsFieldFocused] = useState(false)
     const [isSuggestKeywordsOpen, setIsSuggestKeywordsOpen] = useState(false)
     const [currentInput, setCurrentInput] = useState('')
+    const [searchHistories, setSearchHistories] = useState<SearchHistory[]>([])
 
     useEffect(() => {
-        console.log(suggestWords)
+        const fetch = async () => {
+            const res = await listSearchHistories()
+            setSearchHistories(res)
+        }
+        fetch()
     }, [])
+
     const label = () => {
         switch (role) {
             case 'filter-group':
@@ -180,16 +185,18 @@ const SuggestForm = ({
                     {/*role が set-group かつ未入力の場合、ラベルより上に履歴を表示*/}
                     {currentInput.trim() === '' &&
                         role === 'set-group' &&
-                        suggestWords.map((word, index) => (
+                        searchHistories.map((word, index) => (
                             <li key={index} className="word">
                                 <button
                                     className="text"
-                                    onClick={() => selectSuggestWord(word)}
+                                    onClick={() =>
+                                        selectSuggestWord(word.search_query)
+                                    }
                                 >
                                     <span className="icon">
                                         <ClockShape />
                                     </span>
-                                    <span>{word}</span>
+                                    <span>{word.search_query}</span>
                                 </button>
                             </li>
                         ))}
