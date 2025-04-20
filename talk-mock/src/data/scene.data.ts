@@ -36,4 +36,26 @@ export const Scenes: Scene[] = [
         url: '/setting',
         description: '設定画面',
     },
+    {
+        id: '6',
+        state: 'normal',
+        name: 'FAQ画面',
+        url: '/faq',
+        description: 'FAQ画面',
+    },
+    {
+        id: '7',
+        state: 'normal',
+        name: 'オンボーディング',
+        url: '/onboarding',
+        description: 'オンボーディングが表示された状態',
+    },
+    {
+        id: '8',
+        state: 'normal',
+        name: 'オンボーディング（必須スライドのみ）',
+        url: '/onboarding-require',
+        description:
+            '「次回から表示しない」をチェック済みでオンボーディングが表示された状態',
+    },
 ]

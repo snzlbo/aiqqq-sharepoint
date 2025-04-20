@@ -1,10 +1,10 @@
 ---
 import Layout from '@layouts/Layout.astro';
-import {type StoresType, BackfaceScrollingDisabled, faqOpened} from '@store/store';
-BackfaceScrollingDisabled.set(true);
+import {type StoresType, homeOpened, faqOpened} from '@store/store';
+homeOpened.set(false)
 faqOpened.set(true);
 const Stores:StoresType = {
-    isBackfaceScrollingDisabled: BackfaceScrollingDisabled.get(),
+    isHomeOpened: homeOpened.get(),
     isFaqOpened: faqOpened.get()
 }
 ---

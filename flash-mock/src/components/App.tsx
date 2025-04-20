@@ -5,6 +5,8 @@ import {
     ideaDetailGroupOpened,
     faqOpened,
     settingOpened,
+    onboardingOpened,
+    showOptionalOnboarding,
 } from '@store/store.ts'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
@@ -22,6 +24,7 @@ import ListSettings from '@components/ListSettings'
 import IdeaTheme from '@components/IdeaTheme'
 import { AdditionalIdeas } from '@data/idea.data.ts'
 import IdeaDetailGroup from '@components/IdeaDetailGroup.tsx'
+import Onboarding from '@components/Onboarding'
 import DummyImage from '@assets/images/placeholder/image1.webp'
 
 const App = ({
@@ -31,6 +34,9 @@ const App = ({
     isIdeaDetailGroupOpened = false,
     isFaqOpened = false,
     isSettingOpened = false,
+    isOnboardingOpened = false,
+    isShowOptionalOnboarding = true,
+    isNoContent = false, //モックでコンテンツなしの状態を確認するためのみ使用します
 }: StoresType) => {
     let hasRunInitialEffect = false
     const themeRef = useRef(null)
@@ -38,6 +44,7 @@ const App = ({
     const homeOpenedStore = useStore(homeOpened)
     const homePositionShiftStore = useStore(homePositionShift)
     const ideaDetailGroupOpenedStore = useStore(ideaDetailGroupOpened)
+    const isOnboardingOpenedStore = useStore(onboardingOpened)
 
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。
@@ -50,6 +57,8 @@ const App = ({
             ideaDetailGroupOpened.set(isIdeaDetailGroupOpened)
             faqOpened.set(isFaqOpened)
             settingOpened.set(isSettingOpened)
+            onboardingOpened.set(isOnboardingOpened)
+            showOptionalOnboarding.set(isShowOptionalOnboarding)
         }
     }, [])
 
@@ -147,6 +156,13 @@ const App = ({
         }
     }
 
+    /**
+     * モック用 コンテンツなしの状態の画面を確認するために
+     */
+    useEffect(() => {
+        if (isNoContent && themeArray.length !== 0) setThemeArray([])
+    }, [])
+
     return (
         <div>
             <div
@@ -169,6 +185,13 @@ const App = ({
                             />
                         ))}
                     </div>
+                    {themeArray.length === 0 && (
+                        <div className="no-content">
+                            アイディアはまだありません。
+                            <br />
+                            テーマを入力して、アイディアを生成してください。
+                        </div>
+                    )}
                 </main>
             </div>
             {ideaDetailGroupOpenedStore && (
@@ -181,6 +204,7 @@ const App = ({
             )}
             <FaqScreen />
             <SettingScreen />
+            {isOnboardingOpenedStore && <Onboarding />}
         </div>
     )
 }
