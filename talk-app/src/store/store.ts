@@ -11,7 +11,8 @@ export type StoresType = {
     isFaqOpened?: boolean
     isSettingOpened?: boolean
     initialCurrentPersonaId?: string
-    //isOnboardingOpened?: boolean
+    isOnboardingOpened?: boolean
+    isShowOptionalOnboarding?: boolean
     //追加予定
 }
 
@@ -55,7 +56,9 @@ export const groupFilterWord = atom<string>('')
 
 export const sortOrder = atom<'ASC' | 'DESC'>('ASC')
 
-//export const onboardingOpened = atom<boolean>(false)
+export const onboardingOpened = atom<boolean>(false)
+
+export const showOptionalOnboarding = atom<boolean>(true)
 
 export const exportMode = atom<boolean>(false)
 

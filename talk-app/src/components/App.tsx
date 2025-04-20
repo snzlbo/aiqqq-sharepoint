@@ -20,7 +20,8 @@ import {
     multipleSelectMode,
     currentPrompts,
     sortOrder,
-    //onboardingOpened,
+    onboardingOpened,
+    showOptionalOnboarding,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type {
@@ -28,7 +29,7 @@ import type {
     PersonaGroupTypes,
     PersonaTypes,
 } from '../types/Persona.types.ts'
-import AppBar from '@components/AppBar'
+
 import BottomAppBar from '@components/BottomAppBar'
 import ListSetting from '@components/ListSetting'
 import PersonaGroup from '@components/PersonaGroup'
@@ -37,6 +38,7 @@ import PersonaTalk from '@components/PersonaTalk'
 import PersonaRegister from '@components/PersonaRegister'
 import FaqScreen from '@components/FaqScreen'
 import SettingScreen from '@components/SettingScreen'
+import Onboarding from '@components/Onboarding'
 import {
     DummyPersonaGroupData,
     CombineDummyPersonaData,
@@ -66,7 +68,8 @@ const App = ({
     isHomeOpened = false,
     isFaqOpened = false,
     isSettingOpened = false,
-    //isOnboardingOpened = false,
+    isOnboardingOpened = false,
+    isShowOptionalOnboarding = true,
 }: StoresType) => {
     let hasRunInitialEffect = false
     const [personaList, setPersonaList] = useState<PersonaTypes[]>([])
@@ -78,7 +81,7 @@ const App = ({
     const homePositionShiftStore = useStore(homePositionShift)
     const currentGroupFilterWord = useStore(groupFilterWord)
     const currentSortOrder = useStore(sortOrder)
-    //const isOnboardingOpenedStore = useStore(onboardingOpened)
+    const isOnboardingOpenedStore = useStore(onboardingOpened)
     const filteredPersonaGroups = personaGroups.filter(
         (group) =>
             // group.name が currentGroupFilterWord と部分一致するもの
@@ -130,7 +133,8 @@ const App = ({
             faqOpened.set(isFaqOpened)
             settingOpened.set(isSettingOpened)
             currentPersonaId.set(null)
-            //onboardingOpened.set(isOnboardingOpened)
+            onboardingOpened.set(isOnboardingOpened)
+            showOptionalOnboarding.set(isShowOptionalOnboarding)
         }
         fetchData()
     }, [])
@@ -387,7 +391,7 @@ const App = ({
             <PersonaRegister onCreate={CreatePersona} />
             <FaqScreen />
             <SettingScreen />
-            {/*isOnboardingOpenedStore && <Onboarding />*/}
+            {isOnboardingOpenedStore && <Onboarding />}
         </div>
     )
 }
