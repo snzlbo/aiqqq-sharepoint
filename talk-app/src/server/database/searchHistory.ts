@@ -10,8 +10,16 @@ export const createSearchHistory = async (
 
     if (!existingHistory) {
         return addDataWithFK('SearchHistory', {
-            created_date: new Date().toISOString(),
+            created_at: new Date().toISOString(),
             search_query,
+        })
+    } else {
+        existingHistory.updated_at = new Date().toISOString()
+        const updateRequest = store.put(existingHistory)
+
+        return new Promise((resolve, reject) => {
+            updateRequest.onsuccess = () => resolve(existingHistory.id)
+            updateRequest.onerror = () => reject(updateRequest.error)
         })
     }
     return undefined
@@ -28,8 +36,8 @@ export const listSearchHistories = async (): Promise<SearchHistory[]> => {
         req.onsuccess = () => {
             const result = (req.result || []).sort((a, b) => {
                 return (
-                    new Date(b.created_at).getTime() -
-                    new Date(a.created_at).getTime()
+                    new Date(b.updated_at ?? b.created_at).getTime() -
+                    new Date(a.updated_at ?? a.created_at).getTime()
                 )
             })
             resolve(result)
@@ -37,45 +45,6 @@ export const listSearchHistories = async (): Promise<SearchHistory[]> => {
 
         req.onerror = () => {
             reject(req.error)
-        }
-    })
-}
-
-export const updateSearchHistory = async (
-    id: number,
-    updatedFields: Partial<SearchHistory>
-): Promise<boolean> => {
-    const db = await openDB()
-
-    return new Promise((resolve, reject) => {
-        const transaction = db.transaction('SearchHistory', 'readwrite')
-        const store = transaction.objectStore('SearchHistory')
-        const request = store.get(id)
-
-        request.onsuccess = () => {
-            const data = request.result
-
-            if (!data) {
-                reject(`SearchHistory entry with ID ${id} not found`)
-                return
-            }
-
-            // Update the fields
-            const updatedData = { ...data, ...updatedFields }
-
-            const updateRequest = store.put(updatedData)
-
-            updateRequest.onsuccess = () => {
-                resolve(true)
-            }
-
-            updateRequest.onerror = () => {
-                reject(updateRequest.error)
-            }
-        }
-
-        request.onerror = () => {
-            reject(request.error)
         }
     })
 }

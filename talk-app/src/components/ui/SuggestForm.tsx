@@ -34,7 +34,7 @@ const SuggestForm = ({
     useEffect(() => {
         const fetch = async () => {
             const res = await listSearchHistories()
-            setSearchHistories(res)
+            setSearchHistories(res.slice(0, 5))
         }
         fetch()
     }, [])

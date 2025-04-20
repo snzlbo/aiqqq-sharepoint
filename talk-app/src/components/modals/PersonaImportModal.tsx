@@ -18,11 +18,13 @@ import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 interface PersonaImportModalProps {
     isOpened: boolean
     setIsOpened: (isOpened: boolean) => void
+    fetch: () => Promise<void>
 }
 
 const PersonaImportModal = ({
     isOpened,
     setIsOpened,
+    fetch,
 }: PersonaImportModalProps) => {
     const [isLoaded, setIsLoaded] = useState(false)
     const [files, setFiles] = useState<UploadImageProps[]>([])
@@ -78,7 +80,9 @@ const PersonaImportModal = ({
                 }
                 await createPersona(payload)
             }
-            createSearchHistory(newGroupName)
+            await createSearchHistory(newGroupName)
+            setGroups(await listGroups())
+            await fetch()
         } catch (error) {
             console.error('Error creating persona:', error)
         }
@@ -86,9 +90,6 @@ const PersonaImportModal = ({
     useEffect(() => {
         if (files.length) {
             handleImport(files)
-        }
-        return () => {
-            files.forEach((file) => URL.revokeObjectURL(file.preview))
         }
     }, [files, handleImport])
 
@@ -207,6 +208,8 @@ const PersonaImportModal = ({
                     )}
                     onModalClose={() => {
                         setFiles([])
+                        setImportedPersonas([])
+                        setIsLoaded(false)
                         setIsOpened(false)
                     }}
                 />

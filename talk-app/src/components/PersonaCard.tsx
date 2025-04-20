@@ -17,10 +17,10 @@ import { useStore } from '@nanostores/react'
 import CheckShape from '@components/shapes/CheckShape'
 
 interface PersonaCardProps extends PersonaTypes {
-    is_deleting: boolean
-    is_creating: boolean
-    onDelete: (id: number) => Promise<void>
-    onCreated: (id: number) => Promise<void>
+    is_deleting?: boolean
+    is_creating?: boolean
+    onDelete?: (id: number) => Promise<void>
+    onCreated?: (id: number) => Promise<void>
 }
 
 const PersonaCard = ({
@@ -44,7 +44,6 @@ const PersonaCard = ({
     ...flipProps
 }: PersonaCardProps) => {
     const personaCardRef = useRef<HTMLLIElement>(null)
-    const [isCreating, setIsCreating] = useState(is_creating)
     const [selected, setSelected] = useState(false)
     const isMultipleSelectMode = useStore(multipleSelectMode)
 
@@ -72,7 +71,7 @@ const PersonaCard = ({
         if (is_deleting) {
             await onDelete(id)
         }
-        if (isCreating) {
+        if (is_creating) {
             await onCreated(id)
         }
     }
@@ -98,7 +97,7 @@ const PersonaCard = ({
     return (
         <li
             ref={personaCardRef}
-            className={`PersonaCard ${is_deleting ? 'PersonaCard--deleting' : ''} ${isCreating ? 'PersonaCard--creating' : ''} ${isMultipleSelectMode ? 'PersonaCard--multiple-mode' : ''}`}
+            className={`PersonaCard ${is_deleting ? 'PersonaCard--deleting' : ''} ${is_creating ? 'PersonaCard--creating' : ''} ${isMultipleSelectMode ? 'PersonaCard--multiple-mode' : ''}`}
             onAnimationEnd={handleAnimationEnd}
             {...flipProps}
         >

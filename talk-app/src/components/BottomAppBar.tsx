@@ -13,25 +13,30 @@ import Btn from 'package/mock-components/Btn'
 import PersonShape from '@components/shapes/PersonShape'
 import DownloadShape from 'package/mock-components/shapes/DownloadShape'
 import MultiPersonaShape from '@components/shapes/MultiPersonaShape'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import DialogModal from 'package/mock-components/DialogModal'
 import SuggestForm from '@components/ui/SuggestForm'
 import PersonaImportModal from '@components/modals/PersonaImportModal'
 import type { Group } from '../types/Group.types.ts'
 import { createGroup, listGroups } from 'src/server/database/group.ts'
+import { exportPersonas } from 'src/server/database/logic.ts'
+import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 
 interface BottomAppBarProps {
     deletePersona: (personas: number[]) => void
     updatePersonaGroup: (
         updatingPersonas: number[],
-        group_id: number | null,
-        group_name: string
-    ) => void
+        group_name: string | null
+    ) => Promise<void>
+    groupNames: string[]
+    fetch: () => Promise<void>
 }
 
 const BottomAppBar = ({
     deletePersona,
     updatePersonaGroup,
+    groupNames,
+    fetch,
 }: BottomAppBarProps) => {
     const [isPersonaImportModalOpened, setIsPersonaImportModalOpened] =
         useState(false)
@@ -39,10 +44,8 @@ const BottomAppBar = ({
         useState(false)
     const [isGroupSettingModalOpened, setIsGroupSettingModalOpened] =
         useState(false)
-    const [newGroupName, setNewGroupName] = useState<string | null>()
-    const [newGroupId, setNewGroupId] = useState<number | null>(null)
+    const [newGroupName, setNewGroupName] = useState<string | null>(null)
     const [isGroupExists, setIsGroupExists] = useState(false)
-    const [groups, setGroups] = useState<Group[]>([])
     const [isPersonaDeleteModalOpened, setIsPersonaDeleteModalOpened] =
         useState(false)
     const [isGroupDeleteModalOpened, setIsGroupDeleteModalOpened] =
@@ -58,21 +61,6 @@ const BottomAppBar = ({
         }
     }, [multipleSelectMode.get()])
 
-    useEffect(() => {
-        const fetchGroups = async () => {
-            const res = await listGroups()
-            console.log('🚀 ~ fetchGroups ~ res:', res)
-            setGroups(res)
-        }
-        fetchGroups()
-    }, [])
-
-    const groupNames = useMemo(() => {
-        return groups
-            .map((group) => group.name)
-            .filter((name) => name !== undefined && name !== '')
-    }, [groups])
-
     const personaRegisterOpen = () => {
         //設定画面を閉じて一覧画面を戻ってきたときにスクロール位置を調整するために現在のスクロール位置を取得。
         homeScrollingPosition.set(window.scrollY)
@@ -82,17 +70,18 @@ const BottomAppBar = ({
         homeOpened.set(false)
     }
 
-    const handleDeletePersona = (personas: number[]) => {
+    const handleDeletePersona = async (personas: number[]) => {
         deletePersona(personas)
+        await fetch()
         multipleSelectMode.set(false)
     }
 
-    const handleUpdatePersonaGroup = (
+    const handleUpdatePersonaGroup = async (
         personas: number[],
-        group_id: number | null,
-        group: string
+        group: string | null
     ) => {
-        updatePersonaGroup(personas, group_id, group)
+        await updatePersonaGroup(personas, group)
+        await fetch()
         multipleSelectMode.set(false)
     }
 
@@ -146,6 +135,7 @@ const BottomAppBar = ({
             <PersonaImportModal
                 isOpened={isPersonaImportModalOpened}
                 setIsOpened={setIsPersonaImportModalOpened}
+                fetch={fetch}
             />
 
             {/* 以下、モーダル要素 */}
@@ -173,37 +163,21 @@ const BottomAppBar = ({
                                 color="gray"
                                 onClick={onModalClose}
                             />
-                            <Btn label="エクスポート" onClick={onModalClose} />
-                        </div>
-                    )}
-                    onModalClose={() => setIsPersonaExportModalOpened(false)}
-                />
-            )}
-
-            {isPersonaExportModalOpened && (
-                <DialogModal
-                    label={<div>ペルソナをエクスポートする</div>}
-                    message={
-                        <div className="ModalProps--messageWithNotes">
-                            <p>
-                                選択した{selectedPersonaIds.get().length}
-                                人のペルソナをエクスポートします。
-                            </p>
-                            <p className="notes">
-                                ※エクスポートしたペルソナファイルは
-                                <br />
-                                ペルソナの新規作成画面から読み込むことができます。
-                            </p>
-                        </div>
-                    }
-                    control={(onModalClose) => (
-                        <div className="buttons">
                             <Btn
-                                label="キャンセル"
-                                color="gray"
-                                onClick={onModalClose}
+                                label="エクスポート"
+                                onClick={async () => {
+                                    const file = await exportPersonas(
+                                        selectedPersonaIds.get()
+                                    )
+                                    const url = URL.createObjectURL(file)
+                                    const a = document.createElement('a')
+                                    a.href = url
+                                    a.download = 'personas.json'
+                                    a.click()
+                                    URL.revokeObjectURL(url)
+                                    onModalClose()
+                                }}
                             />
-                            <Btn label="エクスポート" onClick={onModalClose} />
                         </div>
                     )}
                     onModalClose={() => setIsPersonaExportModalOpened(false)}
@@ -217,7 +191,13 @@ const BottomAppBar = ({
                         <div className="ModalProps--messageWithNotes">
                             <SuggestForm
                                 onChange={(value) => {
-                                    setNewGroupName(value)
+                                    setNewGroupName(
+                                        value === '未設定' ? null : value
+                                    )
+                                    const exist = groupNames.some(
+                                        (group) => group === value
+                                    )
+                                    setIsGroupExists(exist)
                                 }}
                                 onFocus={() => {}}
                                 suggestWords={groupNames}
@@ -235,8 +215,7 @@ const BottomAppBar = ({
                                 onClick={() => {
                                     handleUpdatePersonaGroup(
                                         selectedPersonaIds.get(),
-                                        newGroupId,
-                                        newGroupName || ''
+                                        newGroupName
                                     )
                                     onModalClose()
                                 }}

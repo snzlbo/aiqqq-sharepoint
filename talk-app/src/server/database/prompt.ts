@@ -15,7 +15,7 @@ const createPromptTemplate = async ({
         const promptData = {
             chat_prompt,
             format_extraction_prompt,
-            created_date: new Date().toISOString(),
+            created_at: new Date().toISOString(),
         }
 
         const promptId = await addDataWithFK('PromptTemplate', promptData)
@@ -65,7 +65,7 @@ const updatePromptTemplate = async (
                 const updatedData = {
                     ...existingData,
                     ...data,
-                    created_date: existingData.created_date,
+                    created_at: existingData.created_at,
                 }
 
                 const updateRequest = store.put(updatedData)

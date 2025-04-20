@@ -18,7 +18,7 @@ export const createPersona = async (
     data: CreatePersonaDto
 ): Promise<number> => {
     const personaData = {
-        created_date: new Date().toISOString(),
+        created_at: new Date().toISOString(),
         name: data.name,
         profile_description: data.profile_description || '',
         other_description: data.other_description || '',
@@ -101,7 +101,7 @@ export const duplicatePersona = async (id: number): Promise<number> => {
     const duplicatedPersona = {
         ...existingPersona,
         name: `${existingPersona.name} (Copy)`,
-        created_date: new Date().toISOString(),
+        created_at: new Date().toISOString(),
     }
 
     delete duplicatedPersona.id

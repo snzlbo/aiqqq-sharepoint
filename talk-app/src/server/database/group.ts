@@ -4,7 +4,7 @@ import { getStore, handleRequest } from './base.ts'
 
 export const createGroup = async (name: string): Promise<number> => {
     return await addDataWithFK('Group', {
-        created_date: new Date().toISOString(),
+        created_at: new Date().toISOString(),
         name,
     })
 }
@@ -40,6 +40,6 @@ export const listGroups = async (): Promise<Group[]> => {
     return (groups || []).sort(
         (a, b) =>
             new Date(b.updated_at || b.created_at).getTime() -
-            new Date(a.updated_at || b.created_date).getTime()
+            new Date(a.updated_at || b.created_at).getTime()
     )
 }

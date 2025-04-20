@@ -21,8 +21,8 @@ import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 
 interface PersonaDetailProps {
     personaList: PersonaTypes[]
-    onDuplicate: (persona: PersonaTypes) => void
-    onDelete: (id: string[]) => void
+    onDuplicate: (persona: PersonaTypes) => Promise<void>
+    onDelete: (id: number[]) => Promise<void>
 }
 
 const PersonaDetail = ({

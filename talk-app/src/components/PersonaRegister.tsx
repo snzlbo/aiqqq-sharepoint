@@ -10,7 +10,7 @@ import {
     personaRegisterOpened,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
-import type { PersonaTypes } from '../types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import Btn from 'package/mock-components/Btn'
 import useAnimationClose from 'package/hooks/useAnimationClose'
@@ -25,7 +25,7 @@ import ExpertExtractPromptSettingModal from '@components/modals/ExpertExtractPro
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 
 interface PersonaRegisterProps {
-    onCreate: (persona: PersonaTypes) => void
+    onCreate: (persona: CreatePersonaDto, group_name?: string) => Promise<void>
 }
 
 const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
