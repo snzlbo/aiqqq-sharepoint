@@ -74,7 +74,6 @@ export const getPersonasFromFile = async (
                             format_extraction_prompt:
                                 prompts?.format_extraction_prompt,
                             chat_prompt: prompts?.chat_prompt,
-                            group_id: persona.group_name
                         } as CreatePersonaDto
                         personas.push(payload)
                     }
@@ -95,70 +94,6 @@ export const getPersonasFromFile = async (
     })
 }
 
-export const createPersonasFromFile = async (file: File): Promise<void> => {
-    if (!(file instanceof Blob)) {
-        console.error('Expected a File or Blob object')
-        return
-    }
-
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader()
-
-        reader.onload = async () => {
-            try {
-                if (typeof reader.result === 'string') {
-                    const data = JSON.parse(reader.result)
-                    const personas = data.personas
-                    const prompts = await getPromptTemplate()
-                    const groups = await listGroups()
-
-                    for (const persona of personas) {
-                        const thumb_file = await base64ToBlob(
-                            persona.profile_image_base64
-                        )
-                        const payload = {
-                            other_description: persona.description,
-                            img_gen_model: persona.model,
-                            name: persona.name,
-                            profile_description: persona.profile_description,
-                            original_file: persona.id,
-                            thumb_file,
-                            format_extraction_prompt:
-                                prompts?.format_extraction_prompt,
-                            chat_prompt: prompts?.chat_prompt,
-                        } as CreatePersonaDto
-                        if (persona.group_name) {
-                            console.log(persona.group_name)
-                            let group_id: number | null = null
-                            const selectedGroupId = groups.findIndex(
-                                (item) => item.name === persona.group_name
-                            )
-                            if (selectedGroupId === -1) {
-                                group_id = await createGroup(persona.group_name)
-                            } else {
-                                group_id = selectedGroupId
-                            }
-                            payload.group_id = group_id
-                        }
-
-                        const id = await createPersona(payload)
-                        console.log(`Created persona with ID: ${id}`)
-                    }
-                    resolve()
-                }
-            } catch (error) {
-                reject('Error parsing JSON or creating personas')
-            }
-        }
-
-        reader.onerror = () => {
-            reject('Error reading the file')
-        }
-
-        reader.readAsText(file)
-    })
-}
-
 export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
     try {
         const personas = await Promise.all(
@@ -168,16 +103,11 @@ export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
                     const profile_image_base64 = await blobToBase64(
                         persona.thumb_file
                     )
-                    console.log(
-                        '🚀 ~ personaIds.map ~ profile_image_base64:',
-                        profile_image_base64
-                    )
                     return {
                         id: persona.id,
                         name: persona.name,
                         description: persona.other_description,
                         profile_description: persona.profile_description,
-                        group_name: persona.group_id,
                         model: persona.img_gen_model,
                         profile_image_base64,
                     }

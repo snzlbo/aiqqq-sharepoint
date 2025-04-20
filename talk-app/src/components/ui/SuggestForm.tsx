@@ -30,6 +30,10 @@ const SuggestForm = ({
     const [isFieldFocused, setIsFieldFocused] = useState(false)
     const [isSuggestKeywordsOpen, setIsSuggestKeywordsOpen] = useState(false)
     const [currentInput, setCurrentInput] = useState('')
+
+    useEffect(() => {
+        console.log(suggestWords)
+    }, [])
     const label = () => {
         switch (role) {
             case 'filter-group':

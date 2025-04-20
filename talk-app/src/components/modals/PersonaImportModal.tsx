@@ -1,42 +1,55 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import DialogModal from 'package/mock-components/DialogModal.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import DropZone, {
     type UploadImageProps,
 } from 'package/mock-components/DropZone.tsx'
 import SuggestForm from '@components/ui/SuggestForm.tsx'
-import type { CreatePersonaDto } from '../../types/Persona.types.ts'
-import {
-    createPersonasFromFile,
-    getPersonasFromFile,
-} from 'src/server/database/logic.ts'
+import type {
+    CreatePersonaDto,
+    PersonaGroupTypes,
+} from '../../types/Persona.types.ts'
+import type { Group } from '../../types/Group.types.ts'
+import { getPersonasFromFile } from 'src/server/database/logic.ts'
+import { createGroup, listGroups } from 'src/server/database/group.ts'
+import { createPersona } from 'src/server/database/persona.ts'
 
 interface PersonaImportModalProps {
     isOpened: boolean
     setIsOpened: (isOpened: boolean) => void
-    personaGroupsStrings: string[]
 }
 
 const PersonaImportModal = ({
     isOpened,
     setIsOpened,
-    personaGroupsStrings,
 }: PersonaImportModalProps) => {
     const [isLoaded, setIsLoaded] = useState(false)
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [importedPersonas, setImportedPersonas] = useState<
         CreatePersonaDto[]
     >([])
+    const [groups, setGroups] = useState<Group[]>([])
+    const [newGroupName, setNewGroupName] = useState('')
+
+    useEffect(() => {
+        const fetchGroups = async () => {
+            const res = await listGroups()
+            setGroups(res)
+        }
+        fetchGroups()
+    }, [])
+
+    const groupNames = useMemo(() => {
+        return groups
+            .map((group) => group.name)
+            .filter((name) => name !== undefined && name !== '')
+    }, [groups])
 
     const handleImport = useCallback(async (files: UploadImageProps[]) => {
         try {
             const personas: CreatePersonaDto[] = []
             for (const file of files) {
                 const personasFromFile = await getPersonasFromFile(file)
-                console.log(
-                    '🚀 ~ handleImport ~ personasFromFile:',
-                    personasFromFile
-                )
                 personas.push(...personasFromFile)
             }
             setImportedPersonas(personas)
@@ -45,6 +58,31 @@ const PersonaImportModal = ({
         }
     }, [])
 
+    const handleCreatePersona = async (): Promise<void> => {
+        try {
+            let groupId: number | null = null
+            if (newGroupName) {
+                const existingGroup = groups.find(
+                    (group) => group.name === newGroupName
+                )
+                groupId = existingGroup
+                    ? existingGroup.id
+                    : await createGroup(newGroupName)
+            }
+
+            for (const persona of importedPersonas) {
+                const payload: CreatePersonaDto = {
+                    ...persona,
+                    group_id: groupId,
+                }
+
+                console.log(payload)
+                await createPersona(payload)
+            }
+        } catch (error) {
+            console.error('Error creating persona:', error)
+        }
+    }
     useEffect(() => {
         if (files.length) {
             handleImport(files)
@@ -129,9 +167,11 @@ const PersonaImportModal = ({
                                             所属させるグループ名を指定してください。
                                         </p>
                                         <SuggestForm
-                                            onChange={() => {}}
+                                            onChange={(value) => {
+                                                setNewGroupName(value)
+                                            }}
                                             onFocus={() => {}}
-                                            suggestWords={personaGroupsStrings}
+                                            suggestWords={groupNames}
                                         />
                                     </div>
                                 </div>
@@ -158,9 +198,7 @@ const PersonaImportModal = ({
                                 <Btn
                                     label="インポート"
                                     onClick={async () => {
-                                        for (const file of files) {
-                                            await createPersonasFromFile(file)
-                                        }
+                                        await handleCreatePersona()
                                         handleDialogModalClose()
                                     }}
                                 />

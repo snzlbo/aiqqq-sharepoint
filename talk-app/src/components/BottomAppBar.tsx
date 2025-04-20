@@ -13,25 +13,25 @@ import Btn from 'package/mock-components/Btn'
 import PersonShape from '@components/shapes/PersonShape'
 import DownloadShape from 'package/mock-components/shapes/DownloadShape'
 import MultiPersonaShape from '@components/shapes/MultiPersonaShape'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import DialogModal from 'package/mock-components/DialogModal'
 import SuggestForm from '@components/ui/SuggestForm'
 import PersonaImportModal from '@components/modals/PersonaImportModal'
+import type { Group } from '../types/Group.types.ts'
+import { createGroup, listGroups } from 'src/server/database/group.ts'
 
 interface BottomAppBarProps {
-    deletePersona: (personas: string[]) => void
+    deletePersona: (personas: number[]) => void
     updatePersonaGroup: (
-        updatingPersonas: string[],
-        group_id: string,
-        group: string
+        updatingPersonas: number[],
+        group_id: number | null,
+        group_name: string
     ) => void
-    personaGroups: PersonaGroupTypes[]
 }
 
 const BottomAppBar = ({
     deletePersona,
     updatePersonaGroup,
-    personaGroups,
 }: BottomAppBarProps) => {
     const [isPersonaImportModalOpened, setIsPersonaImportModalOpened] =
         useState(false)
@@ -39,9 +39,10 @@ const BottomAppBar = ({
         useState(false)
     const [isGroupSettingModalOpened, setIsGroupSettingModalOpened] =
         useState(false)
-    const [newGroupName, setNewGroupName] = useState('')
-    const [newGroupId, setNewGroupId] = useState('')
+    const [newGroupName, setNewGroupName] = useState<string | null>()
+    const [newGroupId, setNewGroupId] = useState<number | null>(null)
     const [isGroupExists, setIsGroupExists] = useState(false)
+    const [groups, setGroups] = useState<Group[]>([])
     const [isPersonaDeleteModalOpened, setIsPersonaDeleteModalOpened] =
         useState(false)
     const [isGroupDeleteModalOpened, setIsGroupDeleteModalOpened] =
@@ -49,9 +50,6 @@ const BottomAppBar = ({
     const isBottomAppBarOpened = useStore(bottomAppBarOpened)
     const isMultipleSelectMode = useStore(multipleSelectMode)
     const currentSelectedPersonaIds = useStore(selectedPersonaIds)
-    const personaGroupsStrings: string[] = personaGroups.map((group) =>
-        group.name ? group.name : ''
-    )
 
     useEffect(() => {
         //複数選択モード解除時にselectedPersonaIdsを空にする
@@ -61,22 +59,19 @@ const BottomAppBar = ({
     }, [multipleSelectMode.get()])
 
     useEffect(() => {
-        // グループ設定モーダル用の機能。
-        const groupExists = personaGroups.filter(
-            (personaGroup) => personaGroup.name === newGroupName
-        )
-        if (groupExists.length !== 0) {
-            // 入力中のグループ名がすでに存在する場合。
-            setNewGroupId(groupExists[0].id ? groupExists[0].id : '')
-            setIsGroupExists(true)
-        } else {
-            // 入力中のグループ名が存在しない場合
-            setNewGroupId(
-                'Group_' + Math.random().toString(36).substring(2, 10)
-            )
-            setIsGroupExists(false)
+        const fetchGroups = async () => {
+            const res = await listGroups()
+            console.log('🚀 ~ fetchGroups ~ res:', res)
+            setGroups(res)
         }
-    }, [newGroupName])
+        fetchGroups()
+    }, [])
+
+    const groupNames = useMemo(() => {
+        return groups
+            .map((group) => group.name)
+            .filter((name) => name !== undefined && name !== '')
+    }, [groups])
 
     const personaRegisterOpen = () => {
         //設定画面を閉じて一覧画面を戻ってきたときにスクロール位置を調整するために現在のスクロール位置を取得。
@@ -87,14 +82,14 @@ const BottomAppBar = ({
         homeOpened.set(false)
     }
 
-    const handleDeletePersona = (personas: string[]) => {
+    const handleDeletePersona = (personas: number[]) => {
         deletePersona(personas)
         multipleSelectMode.set(false)
     }
 
     const handleUpdatePersonaGroup = (
-        personas: string[],
-        group_id: string,
+        personas: number[],
+        group_id: number | null,
         group: string
     ) => {
         updatePersonaGroup(personas, group_id, group)
@@ -151,7 +146,6 @@ const BottomAppBar = ({
             <PersonaImportModal
                 isOpened={isPersonaImportModalOpened}
                 setIsOpened={setIsPersonaImportModalOpened}
-                personaGroupsStrings={personaGroupsStrings}
             />
 
             {/* 以下、モーダル要素 */}
@@ -226,7 +220,7 @@ const BottomAppBar = ({
                                     setNewGroupName(value)
                                 }}
                                 onFocus={() => {}}
-                                suggestWords={personaGroupsStrings}
+                                suggestWords={groupNames}
                             />
                         </div>
                     }
@@ -242,7 +236,7 @@ const BottomAppBar = ({
                                     handleUpdatePersonaGroup(
                                         selectedPersonaIds.get(),
                                         newGroupId,
-                                        newGroupName
+                                        newGroupName || ''
                                     )
                                     onModalClose()
                                 }}

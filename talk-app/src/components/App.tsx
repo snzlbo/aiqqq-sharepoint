@@ -375,7 +375,7 @@ const App = ({
                 <BottomAppBar
                     deletePersona={DeletePersona}
                     updatePersonaGroup={UpdatePersonaGroup}
-                    personaGroups={personaGroups}
+                    personaGroups={groups}
                 />
             </div>
             <PersonaDetail
