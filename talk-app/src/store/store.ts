@@ -1,3 +1,4 @@
+import type { PromptTemplate } from '../types/Prompt.types.ts'
 import { atom } from 'nanostores'
 
 export type StoresType = {
@@ -52,10 +53,12 @@ export const selectedPersonaIds = atom<number[]>([])
 
 export const groupFilterWord = atom<string>('')
 
-export const sortOrder = atom<'asc' | 'desc'>('asc')
+export const sortOrder = atom<'ASC' | 'DESC'>('ASC')
 
 //export const onboardingOpened = atom<boolean>(false)
 
 export const exportMode = atom<boolean>(false)
+
+export const currentPrompts = atom<PromptTemplate | null>(null)
 
 //追加予定

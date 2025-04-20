@@ -110,7 +110,7 @@ export const duplicatePersona = async (id: number): Promise<number> => {
 }
 
 export const listPersonas = async (
-    direction: 'ascending' | 'descending' = 'descending'
+    direction: 'ASC' | 'DESC' = 'DESC'
 ): Promise<PersonaTypes[]> => {
     const store = await getStore('Persona')
     const allPersonas: PersonaTypes[] =
@@ -119,14 +119,15 @@ export const listPersonas = async (
     return allPersonas.sort((a, b) => {
         const dateA = new Date(a.updated_at || a.created_at).getTime()
         const dateB = new Date(b.updated_at || b.created_at).getTime()
-        return direction === 'ascending' ? dateA - dateB : dateB - dateA
+        return direction === 'ASC' ? dateA - dateB : dateB - dateA
     })
 }
 
 export const listPersonasByGroup = async (
-    groupId?: number
+    groupId?: number,
+    direction: 'ASC' | 'DESC' = 'DESC'
 ): Promise<PersonaGroupTypes[]> => {
-    const allPersonas = await listPersonas()
+    const allPersonas = await listPersonas(direction)
     const groups = await listGroups()
 
     const grouped: PersonaGroupTypes[] = []
@@ -160,23 +161,9 @@ export const listPersonasByGroup = async (
     Object.values(groupMap).forEach((groupedItem) => {
         if (groupId) {
             if (groupedItem.id === groupId) {
-                groupedItem.personaList.sort((a, b) => {
-                    const dateA = new Date(
-                        a.updated_at ?? a.created_at
-                    ).getTime()
-                    const dateB = new Date(
-                        b.updated_at ?? b.created_at
-                    ).getTime()
-                    return dateA - dateB
-                })
                 grouped.push(groupedItem)
             }
         } else {
-            groupedItem.personaList.sort((a, b) => {
-                const dateA = new Date(a.updated_at ?? a.created_at).getTime()
-                const dateB = new Date(b.updated_at ?? a.created_at).getTime()
-                return dateA - dateB
-            })
             grouped.push(groupedItem)
         }
     })

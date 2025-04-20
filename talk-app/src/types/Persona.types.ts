@@ -17,7 +17,7 @@ export interface PersonaTypes extends BaseEntity {
     img_gen_prompt?: string
     img_gen_model?: ImageGenerationModelTypes
 
-    group_id?: number | null
+    group_id: number | null
 }
 
 export interface CreatePersonaDto {
@@ -34,10 +34,10 @@ export interface CreatePersonaDto {
     img_gen_prompt?: string
     img_gen_model?: ImageGenerationModelTypes
 
-    group_id?: number | null
+    group_id: number | null
 }
 
-export interface UpdatePersonaDto extends BaseEntity {
+export interface UpdatePersonaDto {
     name?: string
     other_description?: string
     profile_description?: string
@@ -58,5 +58,5 @@ export interface PersonaGroupTypes {
     id: number | 'ungrouped'
     name?: string
     personaList: PersonaTypes[]
-    setPersonaList?: (personaList: PersonaTypes[]) => void
+    fetch: () => Promise<void>
 }

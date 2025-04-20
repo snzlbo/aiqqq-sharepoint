@@ -16,27 +16,33 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import CheckShape from '@components/shapes/CheckShape'
 
+interface PersonaCardProps extends PersonaTypes {
+    is_deleting: boolean
+    is_creating: boolean
+    onDelete: (id: number) => Promise<void>
+    onCreated: (id: number) => Promise<void>
+}
+
 const PersonaCard = ({
     id,
     name,
     profile_description,
     other_description,
-    original_file_path,
-    thumb_file_path,
+    original_file,
+    thumb_file,
     created_at,
     extraction_prompt,
     format_extraction_prompt,
     chat_prompt,
     status,
-    dalle_prompt,
-    group,
+    img_gen_prompt,
     group_id,
     is_deleting = false,
     is_creating = false,
-    onDelete = () => {},
-    onCreated = () => {},
+    onDelete = async () => {},
+    onCreated = async () => {},
     ...flipProps
-}: PersonaTypes) => {
+}: PersonaCardProps) => {
     const personaCardRef = useRef<HTMLLIElement>(null)
     const [isCreating, setIsCreating] = useState(is_creating)
     const [selected, setSelected] = useState(false)
@@ -59,15 +65,15 @@ const PersonaCard = ({
 
         bottomAppBarOpened.set(false)
         homeOpened.set(false)
-        currentPersonaId.set(typeof id === 'string' ? id : '')
+        currentPersonaId.set(id)
     }
 
-    const handleAnimationEnd = () => {
+    const handleAnimationEnd = async () => {
         if (is_deleting) {
-            onDelete()
+            await onDelete(id)
         }
         if (isCreating) {
-            onCreated(id ? id : '')
+            await onCreated(id)
         }
     }
 
@@ -99,7 +105,7 @@ const PersonaCard = ({
             <div className="image">
                 <img
                     loading="lazy"
-                    src={thumb_file_path}
+                    src={thumb_file && URL.createObjectURL(thumb_file)}
                     width="200"
                     height="200"
                     alt=""
