@@ -7,7 +7,6 @@ export interface Chatlog extends BaseEntity {
     prompt: string
     role: string
     model: string
-    token_count: string
 }
 
 export interface CreateChatLogDto {
@@ -17,7 +16,6 @@ export interface CreateChatLogDto {
     prompt: string
     role: string
     model: string
-    token_count?: string
 }
 
 export interface UpdateChatLogDto {
@@ -25,6 +23,5 @@ export interface UpdateChatLogDto {
     prompt?: string
     role?: string
     model?: string
-    token_count?: string
     updated_at?: string
 }

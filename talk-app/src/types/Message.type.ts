@@ -5,3 +5,10 @@ export type MessageType = {
     dummyContentId?: string //'generating' | 'sample1' | 'sample2' | 'sample3'
     generating?: boolean
 }
+
+export type MessageLog = {
+    conversationId: string
+    role: 'user' | 'assistant'
+    content: string
+    generating?: boolean
+}

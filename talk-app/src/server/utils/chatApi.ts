@@ -1,10 +1,10 @@
-import { loadOpenAIKey } from './loadKey.ts'
 import { getPersonaById } from '../database/persona.ts'
 import {
     createChatLog,
     getChatLogsByConversationId,
 } from '../database/chatlog.ts'
 import { getPromptTemplate } from '../database/prompt.ts'
+import { OPENAI_API_KEY } from "astro:env/client";
 
 export const answer = async (
     language: 'en' | 'ja',
@@ -49,7 +49,8 @@ export const answer = async (
         model: 'gpt-4o',
     })
 
-    const apiKey = await loadOpenAIKey()
+    const apiKey = OPENAI_API_KEY
+    console.log('API Key:', apiKey)
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',

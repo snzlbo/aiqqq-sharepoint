@@ -1,21 +1,27 @@
-import React, { useRef, useState } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
+import { v4 as uuidv4 } from 'uuid'
+import { createChatLog } from 'src/server/database/chatlog.ts'
 gsap.registerPlugin(ScrollToPlugin)
 import {
+    currentPersonaId,
     talkStarted,
     talkLogChanging,
     talkLogRemoving,
     talkCtlKeyMode,
 } from '@store/store.ts'
+import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
-import type { MessageType } from '../types/Message.type.ts'
+import type { MessageLog } from '../types/Message.type.ts'
+import type { PersonaTypes } from '../types/Persona.types.ts'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PictureShape from '@components/shapes/PictureShape'
 import UpperArrowShape from '@components/shapes/UpperArrowShape'
 import ChatBalloonSelf from '@components/ui/ChatBalloonSelf'
 import ChatBalloonOther from '@components/ui/ChatBalloonPersona'
 import { DummyTalkLog } from '@data/talk.data.ts'
+import { answer } from 'src/server/utils/chatApi.ts'
 
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
@@ -24,94 +30,122 @@ interface PersonaTalkAppProp {
 const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const bottomRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLDivElement>(null)
-    const [messages, setMessages] = useState<MessageType[]>([])
+    const [messages, setMessages] = useState<MessageLog[]>([])
     const [isNewMessageSending, setIsNewMessageSending] = useState(false)
     const [input, setInput] = useState('')
+    const [conversationId, setConversationId] = useState('das')
     const [isComposing, setIsComposing] = useState<boolean>(false)
     const isTalkStarted = useStore(talkStarted)
     const isTalkLogChanging = useStore(talkLogChanging)
     const isTalkLogRemoving = useStore(talkLogRemoving)
     const isTalkCtlKeyMode = useStore(talkCtlKeyMode)
+    const personaId = currentPersonaId.get()
+    const [currentPersona, setCurrentPersona] = useState<PersonaTypes>({} as PersonaTypes)
 
-    const onSend = () => {
-        if (input.trim() === '' || isNewMessageSending) return false
-
-        //送信ボタンを推したら入力フィールドを空にしてフォーカスする
-        setInput('')
-        inputRef.current?.querySelector('textarea')?.focus()
-
-        talkStarted.set(true)
-        setIsNewMessageSending(true)
-
-        // 自分のメッセージ
-        const selfMessage: MessageType = {
-            id: Date.now().toString() + '-self',
-            sender: 'self',
-            content: input,
+    useEffect(() => {
+        if (!personaId) {
+            console.error('Persona ID is not set.')
+            return
         }
 
-        // ペルソナのメッセージ（ generating 状態）
-        const personaMessage: MessageType = {
-            id: Date.now().toString() + '-other',
-            sender: 'other',
-            content: '',
-            dummyContentId: 'generating',
-            generating: true,
-        }
-
-        setMessages([...messages, selfMessage, personaMessage])
-
-        // スクロール実行
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-            })
+        getPersonaById(personaId).then((persona) => {
+            if (!persona) {
+                console.error(`Persona with ID ${personaId} not found.`)
+                return
+            }
+            setCurrentPersona(persona)
+        }).catch((error) => {
+            console.error('Error fetching persona:', error)
         })
 
-        // ダミーの応答時間
-        setTimeout(() => {
-            setIsNewMessageSending(false)
-
-            // モック用ダミーの3種類のレスポンス例をランダムでセット
-            const responses = ['sample1', 'sample2', 'sample3']
-            const selectedResponse =
-                responses[Math.floor(Math.random() * responses.length)]
-
-            // ペルソナのメッセージを更新
-            setMessages((prev) =>
-                prev.map((msg) =>
-                    msg.id === personaMessage.id
-                        ? {
-                              ...msg,
-                              dummyContentId: selectedResponse,
-                              generating: false,
-                          }
-                        : msg
-                )
+        const storedConversationId = sessionStorage.getItem(
+            `conversation_${personaId}`
+        )
+        if (storedConversationId) {
+            setConversationId(storedConversationId)
+        } else {
+            sessionStorage.setItem(
+                `conversation_${personaId}`,
+                uuidv4().slice(0, 7)
             )
+            setConversationId(uuidv4().slice(0, 7))
+        }
+    }, [personaId])
 
-            // ペルソナの最新のバルーンの位置にスクロールする
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    const balloons = document.querySelectorAll(
-                        '.ChatBalloon--persona'
-                    )
-                    if (balloons.length > 0) {
-                        const lastBalloon = balloons[
-                            balloons.length - 1
-                        ] as HTMLElement
-                        gsap.to(window, {
-                            duration: 0.6,
-                            ease: 'ease4.out',
-                            scrollTo: {
-                                y: lastBalloon,
-                                offsetY: 64,
-                            },
-                        })
+    const onSend = async () => {
+        if (input.trim() === '' || isNewMessageSending) return false
+
+        setInput('')
+        talkStarted.set(true)
+        setIsNewMessageSending(true)
+        console.log('### currentPersona', currentPersona)
+
+        // TODO: get from global state
+        const language = 'ja'
+
+        const userMessage: MessageLog = {
+            conversationId: conversationId,
+            role: 'user',
+            content: input,
+            generating: false,
+        }
+
+        const botMessage: MessageLog = {
+            conversationId: conversationId,
+            role: 'assistant',
+            content: input,
+            generating: true,
+        }
+        setMessages([...messages, userMessage, botMessage])
+
+        try {
+            const stream = await answer(
+                language,
+                conversationId,
+                input,
+                Number(personaId)
+            )
+            let fullResponse = ''
+
+            for await (const chunk of stream) {
+                //   if (abortControllerRef.current?.signal.aborted) {
+                //     break
+                //   }
+
+                const updatedResponse = fullResponse + chunk
+                fullResponse = updatedResponse
+
+                setMessages((prevMessages) => {
+                    const updatedMessages = [...prevMessages]
+                    updatedMessages[updatedMessages.length - 1] = {
+                        ...updatedMessages[updatedMessages.length - 1],
+                        content: updatedResponse,
                     }
+                    return updatedMessages
                 })
+            }
+        } catch (error) {
+            console.error('Error:', error)
+        } finally {
+            console.log('### messages', messages)
+            setMessages((prevMessages) => {
+                const updatedMessages = [...prevMessages]
+                createChatLog({
+                    persona_id: Number(personaId),
+                    conversation_id: conversationId,
+                    content: updatedMessages[updatedMessages.length - 1].content,
+                    prompt: '',
+                    role: 'assistant',
+                    model: 'gpt-4o',
+                })
+                updatedMessages[updatedMessages.length - 1] = {
+                    ...updatedMessages[updatedMessages.length - 1],
+                    generating: false,
+                }
+                return updatedMessages
             })
-        }, 3000)
+            setIsNewMessageSending(false)
+        }
     }
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -179,12 +213,24 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 onAnimationEnd={onAnimationEnd}
             >
                 {messages.map((msg, index) =>
+                    msg.role === 'user' ? (
+                        <ChatBalloonSelf key={index} content={msg.content} />
+                    ) : (
+                        <ChatBalloonOther
+                            key={index}
+                            message={msg}
+                            isGenerating={isNewMessageSending}
+                            persona={currentPersona}
+                        />
+                    )
+                )}
+                {/* {messages.map((msg, index) =>
                     msg.sender === 'self' ? (
                         <ChatBalloonSelf key={index} content={msg.content} />
                     ) : (
                         <ChatBalloonOther key={index} message={msg} />
                     )
-                )}
+                )} */}
                 <div className="PersonaTalkLog-bottom-anchor" ref={bottomRef} />
             </div>
 

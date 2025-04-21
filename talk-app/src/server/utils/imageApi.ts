@@ -1,4 +1,4 @@
-import { loadOpenAIKey, loadGeminiKey } from './loadKey.ts'
+import { OPENAI_API_KEY, GEMINI_API_KEY } from "astro:env/client";
 import {
     GoogleGenAI,
     PersonGeneration,
@@ -7,7 +7,7 @@ import {
 } from '@google/genai'
 
 export async function image2Text(imageSrc: string | Blob, prompt: string) {
-    const apiKey = await loadGeminiKey()
+    const apiKey = GEMINI_API_KEY
     const ai = new GoogleGenAI({ apiKey: apiKey })
     const image = await ai.files.upload({
         file: imageSrc,
@@ -59,7 +59,7 @@ async function dalle3(
     model: 'dall-e-3' | string,
     imageSize: string = '1024x1024'
 ) {
-    const apiKey = await loadOpenAIKey()
+    const apiKey = OPENAI_API_KEY
 
     const response = await fetch(
         'https://api.openai.com/v1/images/generations',
@@ -85,7 +85,7 @@ async function dalle3(
 }
 
 async function imagen3(prompt: string, model: 'dall-e-3' | string) {
-    const apiKey = await loadGeminiKey()
+    const apiKey = GEMINI_API_KEY
     const ai = new GoogleGenAI({ apiKey: apiKey })
 
     const response = await ai.models.generateImages({
