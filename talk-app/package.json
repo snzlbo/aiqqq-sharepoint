@@ -10,7 +10,9 @@
         "prettier": "prettier --write . --config ../package/config/prettier.config.js"
     },
     "dependencies": {
-        "astro": "^5.2.6"
+        "@google/genai": "^0.7.0",
+        "astro": "^5.2.6",
+        "uuidv4": "^6.2.13"
     },
     "devDependencies": {
         "@astrojs/react": "^4.2.0",
