@@ -19,8 +19,8 @@ import CheckShape from '@components/shapes/CheckShape'
 interface PersonaCardProps extends PersonaTypes {
     is_deleting?: boolean
     is_creating?: boolean
-    onDelete?: (id: number) => Promise<void>
-    onCreated?: (id: number) => Promise<void>
+    onDelete: () => Promise<void>
+    onCreated: () => Promise<void>
 }
 
 const PersonaCard = ({
@@ -69,10 +69,10 @@ const PersonaCard = ({
 
     const handleAnimationEnd = async () => {
         if (is_deleting) {
-            await onDelete(id)
+            await onDelete()
         }
         if (is_creating) {
-            await onCreated(id)
+            await onCreated()
         }
     }
 
@@ -97,7 +97,7 @@ const PersonaCard = ({
     return (
         <li
             ref={personaCardRef}
-            className={`PersonaCard ${is_deleting ? 'PersonaCard--deleting' : ''} ${is_creating ? 'PersonaCard--creating' : ''} ${isMultipleSelectMode ? 'PersonaCard--multiple-mode' : ''}`}
+            className={`PersonaCard ${is_deleting ? 'PersonaCard--deleting' : ''} ${is_creating ? 'PersonaCard--creating' : ''} ${isMultipleSelectMode ? '' : ''}`}
             onAnimationEnd={handleAnimationEnd}
             {...flipProps}
         >

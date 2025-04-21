@@ -49,6 +49,7 @@ import {
 import {
     bulkDeletePersonas,
     createPersona,
+    deletePersona,
     duplicatePersona,
     listPersonas,
     listPersonasByGroup,
@@ -323,10 +324,16 @@ const App = ({
         await getPersonaList()
         setIsCreating(false)
     }
-    const DeletePersona = async (deletingPersonas: number[]) => {
+    const DeletePersona = async (deletingPersonas: number[] | number) => {
         setIsGroupUpdating(true)
-        await bulkDeletePersonas(deletingPersonas)
-        await getPersonaList()
+
+        if (Array.isArray(deletingPersonas)) {
+            setDeletingIds((prev) => [...prev, ...deletingPersonas])
+            await bulkDeletePersonas(deletingPersonas)
+        } else {
+            setDeletingIds((prev) => [...prev, deletingPersonas])
+            await deletePersona(deletingPersonas)
+        }
     }
     const DuplicatePersona = async (persona: PersonaTypes) => {
         await duplicatePersona(persona.id)
@@ -359,7 +366,22 @@ const App = ({
                                     key={group.id}
                                     {...group}
                                     personaList={group.personaList}
-                                    // fetch={getPersonaList}
+                                    deletingIds={deletingIds}
+                                    creatingIds={creatingIds}
+                                    fetch={async (ids) => {
+                                        await getPersonaList()
+                                        if (Array.isArray(ids)) {
+                                            setDeletingIds((prev) =>
+                                                prev.filter(
+                                                    (id) => !ids.includes(id)
+                                                )
+                                            )
+                                        } else {
+                                            setDeletingIds((prev) =>
+                                                prev.filter((id) => id !== ids)
+                                            )
+                                        }
+                                    }}
                                 />
                             ))}
                         </div>
@@ -375,7 +397,10 @@ const App = ({
             <PersonaDetail
                 personaList={personaList}
                 onDuplicate={DuplicatePersona}
-                onDelete={DeletePersona}
+                onDelete={async (id: number) => {
+                    await DeletePersona(id)
+                    await getPersonaList()
+                }}
             />
             <PersonaTalk personaList={personaList} />
             <PersonaRegister onCreate={CreatePersona} />

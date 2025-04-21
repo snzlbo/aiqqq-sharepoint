@@ -72,7 +72,6 @@ const BottomAppBar = ({
 
     const handleDeletePersona = async (personas: number[]) => {
         deletePersona(personas)
-        await fetch()
         multipleSelectMode.set(false)
     }
 

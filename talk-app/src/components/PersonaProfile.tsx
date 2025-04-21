@@ -32,7 +32,10 @@ const PersonaProfile = ({
                         <div className="image">
                             <img
                                 loading="lazy"
-                                src={draft?.original_file_path}
+                                src={
+                                    draft?.thumb_file &&
+                                    URL.createObjectURL(draft.thumb_file)
+                                }
                                 width={960}
                                 height={960}
                                 alt=""
@@ -48,7 +51,10 @@ const PersonaProfile = ({
                         <div className="image">
                             <img
                                 loading="lazy"
-                                src={value?.original_file_path}
+                                src={
+                                    value?.thumb_file &&
+                                    URL.createObjectURL(value.thumb_file)
+                                }
                                 width={960}
                                 height={960}
                                 alt=""

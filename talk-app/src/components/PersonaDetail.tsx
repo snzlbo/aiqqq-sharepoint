@@ -22,7 +22,7 @@ import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 interface PersonaDetailProps {
     personaList: PersonaTypes[]
     onDuplicate: (persona: PersonaTypes) => Promise<void>
-    onDelete: (id: number[]) => Promise<void>
+    onDelete: (id: number) => Promise<void>
 }
 
 const PersonaDetail = ({
@@ -109,7 +109,7 @@ const PersonaDetail = ({
      */
     const handleDelete = () => {
         if (value) {
-            onDelete([value.id ? value.id : ''])
+            onDelete(value.id)
             handleOnClose()
         }
     }

@@ -4,27 +4,23 @@ import { multipleSelectMode } from '@store/store.ts'
 import type { PersonaGroupTypes, PersonaTypes } from '../types/Persona.types.ts'
 import PersonaCard from '@components/PersonaCard'
 import { useStore } from '@nanostores/react'
+import { deletePersona } from 'src/server/database/persona.ts'
+
+interface PersonaGroupProps extends PersonaGroupTypes {
+    deletingIds: number[]
+    creatingIds: number[]
+    fetch: (ids: number[] | number) => Promise<void>
+}
 
 const PersonaGroup = ({
     id = 'ungrouped',
     name = '未設定',
     personaList,
-    // fetch,
-}: PersonaGroupTypes) => {
+    deletingIds = [],
+    creatingIds = [],
+    fetch,
+}: PersonaGroupProps) => {
     const isMultipleSelectMode = useStore(multipleSelectMode)
-
-    // const personaCardDelete = async (id: number) => {
-    //     await deletePersona(id)
-    //     fetch()
-    // }
-
-    // const personaCardCreated = async (id: number) => {
-    //     const newList = personaList.map((persona) => ({
-    //         ...persona,
-    //         is_creating: false,
-    //     }))
-    //     await fetch()
-    // }
 
     // flipKey をリストの順序や状態に依存する値にすることで、順序変更時にアニメーションが発生する
     const flipKey = personaList
@@ -45,7 +41,18 @@ const PersonaGroup = ({
                 <ul className="content">
                     {personaList.map((persona, index) => (
                         <Flipped key={persona.id} flipId={persona.id}>
-                            <PersonaCard key={index} {...persona} />
+                            <PersonaCard
+                                key={index}
+                                {...persona}
+                                is_creating={creatingIds.some(
+                                    (id) => id === persona.id
+                                )}
+                                is_deleting={deletingIds.some(
+                                    (id) => id === persona.id
+                                )}
+                                onCreated={fetch}
+                                onDelete={fetch}
+                            />
                         </Flipped>
                     ))}
                 </ul>
