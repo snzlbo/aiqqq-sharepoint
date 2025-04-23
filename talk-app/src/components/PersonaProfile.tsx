@@ -1,5 +1,5 @@
 import React from 'react'
-import type { PersonaTypes } from '../types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import PenShape from '@components/shapes/PenShape'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
@@ -10,7 +10,7 @@ interface PersonaProfileProps {
     isDuplicate: boolean
     isGenerating?: boolean
     value?: PersonaTypes | null
-    draft?: PersonaTypes | null
+    draft?: CreatePersonaDto | null
     setDraft: (draft: PersonaTypes) => void
     onClickUpdateImage: () => void
 }

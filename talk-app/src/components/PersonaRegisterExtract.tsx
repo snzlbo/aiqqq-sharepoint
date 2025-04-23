@@ -27,7 +27,7 @@ const PersonaRegisterExtract = ({
                     setFiles={setExtractionSource}
                     dropZoneOption={{
                         accept: {
-                            'image/jpeg': ['.jpe', '.jpeg'],
+                            'image/jpeg': ['.jpg', '.jpeg', '.png'],
                         },
                         maxFiles: 1,
                     }}

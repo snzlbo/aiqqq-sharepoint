@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 gsap.registerPlugin(ScrollToPlugin)
@@ -8,6 +8,7 @@ import {
     homeOpened,
     homePositionShift,
     personaRegisterOpened,
+    currentPrompts,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
@@ -17,18 +18,24 @@ import useAnimationClose from 'package/hooks/useAnimationClose'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
 import KeywordToggle from 'package/mock-components/KeywordToggle'
 import { type UploadImageProps } from 'package/mock-components/DropZone'
-import { DummyPersonaData } from '@data/persona.data.ts'
 import PersonaRegisterExtract from '@components/PersonaRegisterExtract'
 import PersonaRegisterEditor from '@components/PersonaRegisterEditor'
 import DialogModal from 'package/mock-components/DialogModal'
 import ExpertExtractPromptSettingModal from '@components/modals/ExpertExtractPromptSettingModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { generateImage, image2Text } from 'src/server/utils/imageApi.ts'
 
 interface PersonaRegisterProps {
     onCreate: (persona: CreatePersonaDto, group_name?: string) => Promise<void>
 }
 
 const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
+    const emptyPersonaState = {
+        group_id: null,
+        name: '',
+        other_description: '',
+    }
+    const prompts = useStore(currentPrompts)
     const defaultPrompt =
         '## 基本情報\n\n- 性別\n- 年齢\n- 職業\n- 年収\n- 在住地域（市町村）\n- 結婚有無\n- 家族構成\n- 生活家族構成\n- 趣味\n\n## 詳細な人格\n\n### ビッグファイブ特性スコア: 各項目を0-100でスコアリング\n\n- 開放性:\n- 誠実性\n- 外向性\n- 協調性\n- 神経症傾向\n\n### 価値観と信念: 最も重視する価値、重視しない価値それぞれのTOP3を選択してください。\n\n1. 自己主導：独立した思考と行動、創造性、探求を重視する。\n2. 刺激：興奮、新規性、人生における挑戦を求める。\n3. 快楽主義：自己の喜びや感覚的な満足を追求する。\n4. 達成：個人的な成功を通じて社会的な基準に従って能力を示すことを重視する。\n5. 権力：社会的地位とステータス、人やリソースの支配や制御を重視する。\n6. 安全：社会、関係、自己の安全性、調和、安定を重視する。\n7. 同調：社会的期待や規範に反する行動、傾向、衝動の抑制を重視する。\n8. 伝統：文化や宗教によって提供される習慣や考えの尊重、受容、関与を重'
     const registerRef = useRef<HTMLDivElement>(null)
@@ -43,9 +50,11 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     // 手動入力モードとファイル入力モードそれぞれの状態の定義
     const [isFileMode, setIsFileMode] = useState(false)
     const [manualPrompt, setManualPrompt] = useState(defaultPrompt)
-    const [manualDraft, setManualDraft] = useState<PersonaTypes | null>(null)
+    const [manualDraft, setManualDraft] = useState<CreatePersonaDto | null>(
+        null
+    )
     const [filePrompt, setFilePrompt] = useState('')
-    const [fileDraft, setFileDraft] = useState<PersonaTypes | null>(null)
+    const [fileDraft, setFileDraft] = useState<CreatePersonaDto | null>(null)
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
     const [isEditConfirmModalOpened, setIsEditConfirmModalOpened] =
@@ -55,9 +64,18 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const [isExtractedOnce, setIsExtractedOnce] = useState(false)
 
     //isFileModeがtrueかどうかで使用する状態を切り替える
-    const draft = isFileMode ? fileDraft : manualDraft
-    const setDraft = isFileMode ? setFileDraft : setManualDraft
-    const prompt = isFileMode ? filePrompt : manualPrompt
+    const draft = useMemo(
+        () => (isFileMode ? fileDraft : manualDraft),
+        [isFileMode, fileDraft, manualDraft]
+    )
+    const setDraft = useMemo(
+        () => (isFileMode ? setFileDraft : setManualDraft),
+        [isFileMode, setFileDraft, setManualDraft]
+    )
+    const prompt = useMemo(
+        () => (isFileMode ? filePrompt : manualPrompt),
+        [isFileMode, filePrompt, manualPrompt]
+    )
     const setPrompt = (prompt: string) =>
         isFileMode ? setFilePrompt(prompt) : setManualPrompt(prompt)
 
@@ -93,7 +111,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         }
     }
 
-    const handleExtract = () => {
+    const handleExtract = async () => {
         if (layoutRef.current) {
             gsap.to(window, {
                 duration: 0.6,
@@ -108,32 +126,51 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         setFilePrompt('')
 
         //仮想のロード時間
-        setTimeout(() => {
-            setIsExtractedOnce(true)
-            setIsPromptExtracting(false)
-            setFilePrompt(
-                '#画像から抽出したプロンプトをここに表示\n\n' + defaultPrompt
-            )
-        }, 3000)
+        setIsExtractedOnce(true)
+        await handleGenerate()
+        setIsPromptExtracting(false)
     }
 
-    const handleGenerate = () => {
+    const handleGenerate = async () => {
         setIsPersonaGenerating(true)
 
-        //仮想のロード時間
-        setTimeout(() => {
-            setIsPersonaGenerating(false)
-            if (isFileMode) {
-                setFileDraft(DummyPersonaData[0])
-            }
-            if (!isFileMode) {
-                setManualDraft(DummyPersonaData[0])
-            }
-        }, 3000)
+        if (isFileMode) {
+            const prompt =
+                prompts?.gemini_extract_text_prompt +
+                '\n' +
+                prompts?.format_extraction_prompt
+            const generatedDesc = await image2Text(extractionSource[0], prompt)
+            if (generatedDesc) setFilePrompt(generatedDesc)
+            const generatedBlob = await generateImage(
+                (prompts?.img_gen_prompt ?? '') + '\n' + (generatedDesc ?? ''),
+                'dall-e-3'
+            )
+            setFileDraft((prev) => {
+                return {
+                    ...prev,
+                    ...emptyPersonaState,
+                    thumb_file: generatedBlob,
+                }
+            })
+        }
+        if (!isFileMode) {
+            const generatedBlob = await generateImage(
+                prompts?.img_gen_prompt ?? '',
+                'dall-e-3'
+            )
+            setManualDraft((prev) => {
+                return {
+                    ...prev,
+                    ...emptyPersonaState,
+                    thumb_file: generatedBlob,
+                }
+            })
+        }
+        setIsPersonaGenerating(false)
     }
 
     const handleRegisterSubmit = () => {
-        if (draft) onCreate(draft)
+        if (draft) onCreate({ ...draft, profile_description: prompt })
         handleClose()
     }
 
@@ -243,7 +280,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                         disabled={
                                             isFileMode
                                                 ? filePrompt.trim() === ''
-                                                : manualPrompt.trim() === ''
+                                                : manualPrompt?.trim() === ''
                                         }
                                     />
                                 </div>
@@ -299,7 +336,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                         <Btn
                                             label="変更する"
                                             onClick={() => {
-                                                setDraft(null)
+                                                setDraft(emptyPersonaState)
                                                 handleDialogModalClose()
                                             }}
                                         />

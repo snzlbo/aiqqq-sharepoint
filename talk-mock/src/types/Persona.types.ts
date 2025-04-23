@@ -12,7 +12,7 @@ export interface PersonaTypes {
     format_extraction_prompt?: string
     chat_prompt?: string
     status?: PersonaStatus
-    dalle_prompt?: string
+    img_gen_prompt?: string
     group_id?: string
     group?: string
     is_deleting?: boolean

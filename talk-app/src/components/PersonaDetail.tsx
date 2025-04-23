@@ -16,12 +16,15 @@ import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import TrashShape from 'package/mock-components/shapes/TrashShape'
 import PersonaDetailEditor from '@components/PersonaDetailEditor'
 import BalloonShape from '@components/shapes/BalloonShape'
-import type { PersonaTypes } from '../types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 
 interface PersonaDetailProps {
     personaList: PersonaTypes[]
-    onDuplicate: (persona: PersonaTypes) => Promise<void>
+    onDuplicate: (
+        persona: CreatePersonaDto,
+        group_name?: string
+    ) => Promise<void>
     onDelete: (id: number) => Promise<void>
 }
 
@@ -95,7 +98,11 @@ const PersonaDetail = ({
      */
     const handleDuplicateConfirm = () => {
         setIsDuplicate(false)
-        if (draft) onDuplicate(draft)
+        if (draft) {
+            const { id, ...rest } = draft
+            rest.name = `${rest.name} copy`
+            onDuplicate(rest)
+        }
         handleOnClose()
     }
 

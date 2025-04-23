@@ -4,7 +4,7 @@ export type PersonaStatus = 'uploading' | 'done' | 'failed'
 export type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
 export interface PersonaTypes extends BaseEntity {
-    name?: string
+    name: string
     profile_description: string
     other_description: string
     original_file: Blob
@@ -24,8 +24,8 @@ export interface CreatePersonaDto {
     name: string
     other_description: string
     profile_description?: string
-    original_file?: Blob | ArrayBuffer
-    thumb_file?: Blob | ArrayBuffer
+    original_file?: Blob
+    thumb_file?: Blob
     status?: PersonaStatus
 
     extraction_prompt?: string
@@ -41,8 +41,8 @@ export interface UpdatePersonaDto {
     name?: string
     other_description?: string
     profile_description?: string
-    original_file?: Blob | ArrayBuffer
-    thumb_file?: Blob | ArrayBuffer
+    original_file?: Blob
+    thumb_file?: Blob
     status?: PersonaStatus
 
     extraction_prompt?: string

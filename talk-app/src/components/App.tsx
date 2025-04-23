@@ -50,7 +50,6 @@ import {
     bulkDeletePersonas,
     createPersona,
     deletePersona,
-    duplicatePersona,
     listPersonas,
     listPersonasByGroup,
     updatePersona,
@@ -335,10 +334,6 @@ const App = ({
             await deletePersona(deletingPersonas)
         }
     }
-    const DuplicatePersona = async (persona: PersonaTypes) => {
-        await duplicatePersona(persona.id)
-        await getPersonaList()
-    }
 
     /**
      * モーダル展開時などの背景スクロールの禁止／許可切り替え
@@ -396,10 +391,11 @@ const App = ({
             </div>
             <PersonaDetail
                 personaList={personaList}
-                onDuplicate={DuplicatePersona}
+                onDuplicate={CreatePersona}
                 onDelete={async (id: number) => {
                     await DeletePersona(id)
                     await getPersonaList()
+                    setDeletingIds((prev) => prev.filter((id) => id !== id))
                 }}
             />
             <PersonaTalk personaList={personaList} />

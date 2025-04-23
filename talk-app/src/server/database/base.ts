@@ -113,7 +113,7 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('chat_prompt', 'chat_prompt', {
                     unique: false,
                 })
-                store.createIndex('dalle_prompt', 'dalle_prompt', {
+                store.createIndex('img_gen_prompt', 'img_gen_prompt', {
                     unique: false,
                 })
                 store.createIndex(
@@ -135,7 +135,7 @@ const openDB = (): Promise<IDBDatabase> => {
                         created_at: new Date().toISOString(),
                         chat_prompt: PERSONA_CHAT_PROMPT,
                         gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
-                        dalle_prompt: DALLE_PROMPT,
+                        img_gen_prompt: DALLE_PROMPT,
                         format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
                     })
                 }

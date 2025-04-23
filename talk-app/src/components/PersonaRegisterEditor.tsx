@@ -1,12 +1,12 @@
 import React from 'react'
-import type { PersonaTypes } from '../types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import TripleArrowShape from '@components/shapes/TripleArrowShape'
 import PersonaProfile from '@components/PersonaProfile'
 
 interface PersonaRegisterEditorProps {
-    draft: PersonaTypes | null
-    setDraft: (draft: PersonaTypes) => void
+    draft: CreatePersonaDto | null
+    setDraft: (draft: CreatePersonaDto) => void
     prompt: string
     setPrompt: (prompt: string) => void
     isPromptExtracting: boolean
