@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import DialogModal from 'package/mock-components/DialogModal.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import DropZone, {
@@ -7,25 +7,66 @@ import DropZone, {
 import KeywordToggle from 'package/mock-components/KeywordToggle.tsx'
 import Select from 'package/mock-components/Select.tsx'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
+import type { CreatePersonaDto } from 'src/types/Persona.types.ts'
+import { useStore } from '@nanostores/react'
+import { currentPrompts } from '@store/store'
+import { base64ToBlob } from 'src/server/database/logic'
+import { generateImage } from 'src/server/utils/imageApi'
 
 interface ImageSettingModalProps {
     isOpened: boolean
     setIsOpened: (isOpened: boolean) => void
+    draft: CreatePersonaDto | null
+    setDraft: (draft: CreatePersonaDto | null) => void
+    handleGenerateImage: (profile_description?: string) => Promise<void>
 }
 
 const ImageSettingModal = ({
     isOpened,
     setIsOpened,
+    draft,
+    setDraft,
+    handleGenerateImage,
 }: ImageSettingModalProps) => {
-    const defaultPrompt =
-        'OpenAI DALL-E画像生成のプロとなって、英語で100語以内のプロンプトを作成してください。\n##ルール\n・外見の特徴：現実感を重視し、過度に美化せず、日常的な印象や適度な個性を含めてください（例：「丸顔で目はやや小さめ」「髪はクセ毛で自然な黒色」）。'
+    const prompts = useStore(currentPrompts)
+    const defaultPrompt = useMemo(() => {
+        return prompts?.img_gen_prompt
+    }, [prompts])
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [prompt, setPrompt] = useState(defaultPrompt)
 
-    useEffect(() => {
-        return () => files.forEach((file) => URL.revokeObjectURL(file.preview))
-    }, [files])
+    const setModel = (value: 'dall-e-3' | 'imagen-3.0-generate-002') => {
+        setDraft({
+            ...draft,
+            name: draft?.name ?? '',
+            other_description: draft?.other_description ?? '',
+            group_id: draft?.group_id ?? null,
+            img_gen_model: value,
+        })
+    }
+    const handleUploadImage = () => {
+        if (files && files[0]) {
+            const reader = new FileReader()
+
+            reader.onload = async (e) => {
+                if (typeof e.target?.result === 'string') {
+                    const blob = await base64ToBlob(e.target.result)
+                    setDraft({
+                        ...draft,
+                        name: draft?.name ?? '',
+                        other_description: draft?.other_description ?? '',
+                        group_id: draft?.group_id ?? null,
+                        thumb_file: blob,
+                    })
+                }
+            }
+
+            reader.readAsDataURL(files[0])
+        }
+    }
+
+    useEffect(() => {}, [files])
 
     return (
         <div>
@@ -82,19 +123,20 @@ const ImageSettingModal = ({
                                             <Select
                                                 options={[
                                                     {
-                                                        label: 'dall-e-3',
+                                                        label: 'Dall-E 3',
                                                         value: 'dall-e-3',
-                                                        onSelect: () => {},
+                                                        onSelect: () => {
+                                                            setModel('dall-e-3')
+                                                        },
                                                     },
                                                     {
-                                                        label: 'ダミー項目',
-                                                        value: 'dummy',
-                                                        onSelect: () => {},
-                                                    },
-                                                    {
-                                                        label: 'ダミー項目2',
-                                                        value: 'dummy2',
-                                                        onSelect: () => {},
+                                                        label: 'Imagen 3.0',
+                                                        value: 'imagen-3.0-generate-002',
+                                                        onSelect: () => {
+                                                            setModel(
+                                                                'imagen-3.0-generate-002'
+                                                            )
+                                                        },
                                                     },
                                                 ]}
                                             />
@@ -133,7 +175,10 @@ const ImageSettingModal = ({
                         <div className="buttons">
                             <Btn
                                 label="確定"
-                                onClick={() => {
+                                onClick={async () => {
+                                    isFileMode
+                                        ? handleUploadImage()
+                                        : handleGenerateImage()
                                     handleDialogModalClose()
                                 }}
                                 disabled={isFileMode && files.length === 0}

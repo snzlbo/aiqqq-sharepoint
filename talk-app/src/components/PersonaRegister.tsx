@@ -30,11 +30,6 @@ interface PersonaRegisterProps {
 }
 
 const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
-    const emptyPersonaState = {
-        group_id: null,
-        name: '',
-        other_description: '',
-    }
     const prompts = useStore(currentPrompts)
     const defaultPrompt =
         '## 基本情報\n\n- 性別\n- 年齢\n- 職業\n- 年収\n- 在住地域（市町村）\n- 結婚有無\n- 家族構成\n- 生活家族構成\n- 趣味\n\n## 詳細な人格\n\n### ビッグファイブ特性スコア: 各項目を0-100でスコアリング\n\n- 開放性:\n- 誠実性\n- 外向性\n- 協調性\n- 神経症傾向\n\n### 価値観と信念: 最も重視する価値、重視しない価値それぞれのTOP3を選択してください。\n\n1. 自己主導：独立した思考と行動、創造性、探求を重視する。\n2. 刺激：興奮、新規性、人生における挑戦を求める。\n3. 快楽主義：自己の喜びや感覚的な満足を追求する。\n4. 達成：個人的な成功を通じて社会的な基準に従って能力を示すことを重視する。\n5. 権力：社会的地位とステータス、人やリソースの支配や制御を重視する。\n6. 安全：社会、関係、自己の安全性、調和、安定を重視する。\n7. 同調：社会的期待や規範に反する行動、傾向、衝動の抑制を重視する。\n8. 伝統：文化や宗教によって提供される習慣や考えの尊重、受容、関与を重'
@@ -62,6 +57,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
     const [isExtractedOnce, setIsExtractedOnce] = useState(false)
+    const [groupName, setGroupName] = useState<string | null>(null)
 
     //isFileModeがtrueかどうかで使用する状態を切り替える
     const draft = useMemo(
@@ -122,55 +118,59 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                 },
             })
         }
-        setIsPromptExtracting(true)
         setFilePrompt('')
 
         //仮想のロード時間
         setIsExtractedOnce(true)
         await handleGenerate()
-        setIsPromptExtracting(false)
+    }
+
+    const handleGenerateImage = async (profile_description?: string) => {
+        setIsPersonaGenerating(true)
+        const generatedBlob = await generateImage(
+            (prompts?.img_gen_prompt ?? '') +
+                '\n' +
+                (profile_description ?? prompt),
+            draft?.img_gen_model ?? 'dall-e-3'
+        )
+        setDraft((prev) => {
+            return {
+                ...prev,
+                name: prev?.name ?? '',
+                other_description: prev?.other_description ?? '',
+                group_id: prev?.group_id ?? null,
+                thumb_file: generatedBlob,
+            }
+        })
+        setIsPersonaGenerating(false)
     }
 
     const handleGenerate = async () => {
         setIsPersonaGenerating(true)
+        let profile_description = prompt
 
         if (isFileMode) {
+            setIsPromptExtracting(true)
             const prompt =
                 prompts?.gemini_extract_text_prompt +
                 '\n' +
                 prompts?.format_extraction_prompt
             const generatedDesc = await image2Text(extractionSource[0], prompt)
-            if (generatedDesc) setFilePrompt(generatedDesc)
-            const generatedBlob = await generateImage(
-                (prompts?.img_gen_prompt ?? '') + '\n' + (generatedDesc ?? ''),
-                'dall-e-3'
-            )
-            setFileDraft((prev) => {
-                return {
-                    ...prev,
-                    ...emptyPersonaState,
-                    thumb_file: generatedBlob,
-                }
-            })
+            if (generatedDesc) {
+                setFilePrompt(generatedDesc)
+                profile_description = generatedDesc
+            }
+            setIsPromptExtracting(false)
         }
-        if (!isFileMode) {
-            const generatedBlob = await generateImage(
-                prompts?.img_gen_prompt ?? '',
-                'dall-e-3'
-            )
-            setManualDraft((prev) => {
-                return {
-                    ...prev,
-                    ...emptyPersonaState,
-                    thumb_file: generatedBlob,
-                }
-            })
-        }
-        setIsPersonaGenerating(false)
+        await handleGenerateImage(profile_description)
     }
 
     const handleRegisterSubmit = () => {
-        if (draft) onCreate({ ...draft, profile_description: prompt })
+        if (draft)
+            onCreate(
+                { ...draft, profile_description: prompt },
+                groupName ?? undefined
+            )
         handleClose()
     }
 
@@ -245,6 +245,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
                             <div ref={layoutRef}>
                                 <PersonaRegisterEditor
+                                    setGroupName={setGroupName}
                                     draft={draft}
                                     setDraft={setDraft}
                                     prompt={prompt}
@@ -278,9 +279,10 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                         color="primary"
                                         onClick={handleGenerate}
                                         disabled={
-                                            isFileMode
+                                            isPersonaGenerating ||
+                                            (isFileMode
                                                 ? filePrompt.trim() === ''
-                                                : manualPrompt?.trim() === ''
+                                                : manualPrompt?.trim() === '')
                                         }
                                     />
                                 </div>
@@ -308,8 +310,11 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                         </div>
                     </div>
                     <ImageSettingModal
+                        handleGenerateImage={handleGenerateImage}
                         isOpened={isImageSettingModalOpened}
                         setIsOpened={setIsImageSettingModalOpened}
+                        draft={draft}
+                        setDraft={setDraft}
                     />
 
                     {/* 以下、モーダル要素 */}
@@ -336,7 +341,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                         <Btn
                                             label="変更する"
                                             onClick={() => {
-                                                setDraft(emptyPersonaState)
+                                                setDraft(null)
                                                 handleDialogModalClose()
                                             }}
                                         />

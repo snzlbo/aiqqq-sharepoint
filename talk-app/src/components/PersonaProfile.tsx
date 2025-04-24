@@ -1,9 +1,12 @@
-import React from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import PenShape from '@components/shapes/PenShape'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PersonaPlaceholder from '@assets/images/persona-placeholder.webp'
+import SuggestForm from './ui/SuggestForm.tsx'
+import { listGroups } from 'src/server/database/group.ts'
+import type { Group } from 'src/types/Group.types.ts'
 
 interface PersonaProfileProps {
     isEdit: boolean
@@ -11,7 +14,8 @@ interface PersonaProfileProps {
     isGenerating?: boolean
     value?: PersonaTypes | null
     draft?: CreatePersonaDto | null
-    setDraft: (draft: PersonaTypes) => void
+    setGroupName?: (value: string | null) => void
+    setDraft: (draft: CreatePersonaDto) => void
     onClickUpdateImage: () => void
 }
 
@@ -22,12 +26,31 @@ const PersonaProfile = ({
     value,
     draft,
     setDraft,
+    setGroupName,
     onClickUpdateImage,
 }: PersonaProfileProps) => {
+    const [groups, setGroups] = useState<Group[]>([])
+
+    const groupNames = useMemo(() => {
+        const names = groups
+            .map((group) => group.name)
+            .filter((name) => name !== undefined && name !== '')
+        return [...names, '未設定']
+    }, [groups])
+
+    const fetchData = useCallback(async () => {
+        const groupsData = await listGroups()
+        setGroups(groupsData)
+    }, [])
+
+    useEffect(() => {
+        fetchData()
+    }, [])
+
     return (
         <div className="PersonaProfile">
             <div className="grid gap-5">
-                {draft ? (
+                {draft && !isGenerating ? (
                     isEdit || isDuplicate ? (
                         <div className="image">
                             <img
@@ -41,7 +64,7 @@ const PersonaProfile = ({
                                 alt=""
                             />
                             <button
-                                className="update update--image"
+                                className="update--image update"
                                 onClick={onClickUpdateImage}
                             >
                                 <PenShape />
@@ -133,20 +156,27 @@ const PersonaProfile = ({
                         <div className="group">
                             <div className="text-grayscale-600">グループ</div>
                             <div className="update">
-                                <input
-                                    type="text"
-                                    value={draft?.group}
-                                    onChange={(e) =>
-                                        setDraft({
-                                            ...draft,
-                                            group: e.target.value,
-                                        })
-                                    }
+                                <SuggestForm
+                                    onChange={(value) => {
+                                        if (setGroupName) {
+                                            setGroupName(
+                                                value === '未設定'
+                                                    ? null
+                                                    : value
+                                            )
+                                        }
+                                    }}
+                                    role="set-group"
+                                    onFocus={() => {}}
+                                    suggestWords={groupNames}
                                 />
                             </div>
                         </div>
                     ) : (
-                        <div>{value?.group}</div>
+                        <div>
+                            {groups.find((group) => group.id === value?.id)
+                                ?.name || 'グループが見つかりません'}
+                        </div>
                     ))}
             </div>
         </div>

@@ -1,4 +1,4 @@
-import { OPENAI_API_KEY, GEMINI_API_KEY } from "astro:env/client";
+import { OPENAI_API_KEY, GEMINI_API_KEY } from 'astro:env/client'
 import {
     GoogleGenAI,
     PersonGeneration,
