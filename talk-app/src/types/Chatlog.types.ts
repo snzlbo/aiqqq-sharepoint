@@ -9,6 +9,14 @@ export interface Chatlog extends BaseEntity {
     model: string
 }
 
+export interface SessionChatlog {
+    [key: string]: Chatlog[];
+}
+
+export interface ChatlogCreatedAt {
+    [key: string]: SessionChatlog;
+}
+
 export interface CreateChatLogDto {
     persona_id: number
     conversation_id: string

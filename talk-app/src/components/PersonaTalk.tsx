@@ -122,7 +122,8 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         <img
                                             loading="lazy"
                                             src={
-                                                personaData?.original_file_path
+                                                personaData?.thumb_file &&
+                                                URL.createObjectURL(personaData.thumb_file)
                                             }
                                             width={960}
                                             height={960}

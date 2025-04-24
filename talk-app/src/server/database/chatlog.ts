@@ -58,6 +58,7 @@ export async function getChatLogsByPersonaId(personaId: number) {
             const index = store.index('persona_id')
 
             const chatLogs: Record<string, any[]> = {}
+            const chatLogsCreatedAt: Record<string, Record<string, any[]>> = {}
 
             const cursorRequest = index.openCursor(IDBKeyRange.only(personaId))
 
@@ -67,23 +68,65 @@ export async function getChatLogsByPersonaId(personaId: number) {
 
                 if (cursor) {
                     const log = cursor.value
+                    
+                    const created_at = log.created_at.split('T')[0]
                     const conversation_id = log.conversation_id
 
-                    if (!chatLogs[conversation_id]) {
-                        chatLogs[conversation_id] = []
-                    }
-                    chatLogs[conversation_id].push(log)
+                    // Check if conversation already exists under a different (older) date
+                    let existingDate: string | undefined;
 
-                    cursor.continue()
+                    for (const date in chatLogsCreatedAt) {
+                        if (chatLogsCreatedAt[date][conversation_id]) {
+                            existingDate = date;
+                            break;
+                        }
+                    }
+
+                    // If it's already there and the current date is newer, move it
+                    if (existingDate && created_at > existingDate) {
+                    // Move data to the newer date
+                    const logsToMove = chatLogsCreatedAt[existingDate][conversation_id];
+
+                    // Create new date entry if needed
+                    if (!chatLogsCreatedAt[created_at]) {
+                        chatLogsCreatedAt[created_at] = {};
+                    }
+                    chatLogsCreatedAt[created_at][conversation_id] = logsToMove;
+
+                    // Delete from old date
+                    delete chatLogsCreatedAt[existingDate][conversation_id];
+
+                    // Clean up empty date bucket if needed
+                    if (Object.keys(chatLogsCreatedAt[existingDate]).length === 0) {
+                        delete chatLogsCreatedAt[existingDate];
+                    }
+                    }
+
+                    // Now push the new log under the (correct) latest date
+                    if (!chatLogsCreatedAt[created_at]) {
+                        chatLogsCreatedAt[created_at] = {};
+                    }
+                    if (!chatLogsCreatedAt[created_at][conversation_id]) {
+                        chatLogsCreatedAt[created_at][conversation_id] = [];
+                    }
+
+                    chatLogsCreatedAt[created_at][conversation_id].push(log);
+
+                    cursor.continue();
                 } else {
-                    Object.keys(chatLogs).forEach((conversation_id) => {
-                        chatLogs[conversation_id].sort(
-                            (a, b) => a.timestamp - b.timestamp
+                    Object.keys(chatLogsCreatedAt).forEach((created_at) => {
+                        Object.keys(chatLogsCreatedAt[created_at]).forEach(
+                            (conversation_id) => {
+                                chatLogsCreatedAt[created_at][
+                                    conversation_id
+                                ].sort((a, b) => a.timestamp - b.timestamp)
+                            }
                         )
                     })
 
-                    resolve(chatLogs)
+                    resolve(chatLogsCreatedAt)
                 }
+                
             }
 
             cursorRequest.onerror = () => reject('Failed to fetch chat logs')
