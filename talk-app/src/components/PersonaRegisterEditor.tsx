@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import TripleArrowShape from '@components/shapes/TripleArrowShape'
@@ -13,6 +13,7 @@ interface PersonaRegisterEditorProps {
     isPersonaGenerating: boolean
     isFileMode: boolean
     isExtractedOnce: boolean
+    setGroupName: (value: string | null) => void
     setIsImageSettingModalOpened: (isImageSettingModalOpened: boolean) => void
     setIsEditConfirmModalOpened: (isEditConfirmModalOpened: boolean) => void
 }
@@ -25,6 +26,7 @@ const PersonaRegisterEditor = ({
     isPersonaGenerating,
     isFileMode,
     isExtractedOnce,
+    setGroupName,
     setIsImageSettingModalOpened,
     setIsEditConfirmModalOpened,
 }: PersonaRegisterEditorProps) => {
@@ -66,6 +68,7 @@ const PersonaRegisterEditor = ({
                 </div>
                 <div className="profile">
                     <PersonaProfile
+                        setGroupName={setGroupName}
                         isEdit={true}
                         isDuplicate={false}
                         isGenerating={isPersonaGenerating}

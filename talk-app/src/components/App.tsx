@@ -167,7 +167,7 @@ const App = ({
 
     useEffect(() => {
         //ペルソナを新たに追加した場合は、グループの先頭にスクロール
-        const currentGroup = homeCurrentGroupId.get()?.toString()
+        const currentGroup = homeCurrentGroupId.get()?.toString() || 'ungrouped'
         if (isCreating && currentGroup) {
             gsap.to(window, {
                 duration: 0,
@@ -308,16 +308,30 @@ const App = ({
         persona: CreatePersonaDto,
         group_name?: string
     ) => {
-        const groupExists = personaGroups.some(
+        let groupId = null
+
+        if (group_name) groupId = await handleGroupSelection(group_name)
+        persona.group_id = groupId
+        homeCurrentGroupId.set(groupId)
+
+        await processPersonaCreation(persona)
+    }
+
+    const handleGroupSelection = async (group_name: string) => {
+        const groupIndex = personaGroups.findIndex(
             (personaGroup) => personaGroup.name === group_name
         )
-        if (!groupExists && group_name) {
+        if (groupIndex === -1) {
             await CreateGroup(group_name)
-            persona.group_id = homeCurrentGroupId.get()
-        } else {
-            homeCurrentGroupId.set(persona.group_id)
+            return homeCurrentGroupId.get()
         }
 
+        return personaGroups[groupIndex].id === 'ungrouped'
+            ? null
+            : personaGroups[groupIndex].id
+    }
+
+    const processPersonaCreation = async (persona: CreatePersonaDto) => {
         setIsCreating(true)
         await createPersona(persona)
         await getPersonaList()
