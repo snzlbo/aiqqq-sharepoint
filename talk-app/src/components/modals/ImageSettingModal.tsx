@@ -7,7 +7,7 @@ import DropZone, {
 import KeywordToggle from 'package/mock-components/KeywordToggle.tsx'
 import Select from 'package/mock-components/Select.tsx'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
-import type { CreatePersonaDto } from 'src/types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from 'src/types/Persona.types.ts'
 import { useStore } from '@nanostores/react'
 import { currentPrompts } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
@@ -16,8 +16,8 @@ import { generateImage } from 'src/server/utils/imageApi'
 interface ImageSettingModalProps {
     isOpened: boolean
     setIsOpened: (isOpened: boolean) => void
-    draft: CreatePersonaDto | null
-    setDraft: (draft: CreatePersonaDto | null) => void
+    draft: CreatePersonaDto | PersonaTypes | null
+    setDraft: (draft: CreatePersonaDto | PersonaTypes | null) => void
     handleGenerateImage: (profile_description?: string) => Promise<void>
 }
 

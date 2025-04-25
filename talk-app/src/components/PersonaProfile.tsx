@@ -15,7 +15,7 @@ interface PersonaProfileProps {
     value?: PersonaTypes | null
     draft?: CreatePersonaDto | null
     setGroupName?: (value: string | null) => void
-    setDraft: (draft: CreatePersonaDto) => void
+    setDraft: (draft: CreatePersonaDto | PersonaTypes) => void
     onClickUpdateImage: () => void
 }
 

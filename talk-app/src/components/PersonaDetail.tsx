@@ -18,6 +18,8 @@ import PersonaDetailEditor from '@components/PersonaDetailEditor'
 import BalloonShape from '@components/shapes/BalloonShape'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { updatePersona } from 'src/server/database/persona.ts'
+import type { Group } from 'src/types/Group.types.ts'
 
 interface PersonaDetailProps {
     personaList: PersonaTypes[]
@@ -26,12 +28,16 @@ interface PersonaDetailProps {
         group_name?: string
     ) => Promise<void>
     onDelete: (id: number) => Promise<void>
+    fetch: () => Promise<void>
+    handleGroupSelection: (group_name: string) => Promise<number | null>
 }
 
 const PersonaDetail = ({
     personaList,
     onDuplicate,
     onDelete,
+    fetch,
+    handleGroupSelection,
 }: PersonaDetailProps) => {
     const personaDetailRef = useRef<HTMLDivElement>(null)
     const [isEdit, setIsEdit] = useState(false)
@@ -46,6 +52,7 @@ const PersonaDetail = ({
     )
     const [value, setValue] = useState<PersonaTypes | null>(null) // 表示中の値
     const [draft, setDraft] = useState<PersonaTypes | null>(null) // ドラフトの値
+    const [groupName, setGroupName] = useState<string | null>(null)
 
     useEffect(() => {
         if (initialValue) {
@@ -58,12 +65,13 @@ const PersonaDetail = ({
         useCrossFadeOutSetting(personaDetailRef, homePositionShift)
     }
 
-    const onClose = () => {
+    const onClose = async () => {
         setIsEdit(false)
         setIsDuplicate(false)
         setIsCloseConfirmModalOpened(false)
         setIsRemoveConfirmModalOpened(false)
         personaDetailOpened.set(!personaDetailOpened)
+        await fetch()
     }
 
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
@@ -83,9 +91,15 @@ const PersonaDetail = ({
     /**
      * 編集画面
      */
-    const handleEditConfirm = () => {
+    const handleEditConfirm = async () => {
         setIsEdit(false)
-        setValue(draft) //ドラフトの内容を保存する
+        setValue(draft)
+        let groupId: number | null = null
+        if (draft) {
+            if (groupName) groupId = await handleGroupSelection(groupName)
+            draft.group_id = groupId
+            updatePersona(draft.id, draft)
+        }
     }
 
     const handleEditCancel = () => {
@@ -143,7 +157,10 @@ const PersonaDetail = ({
                             isDuplicate={isDuplicate}
                             value={value}
                             draft={draft}
-                            setDraft={setDraft}
+                            setDraft={(newDraft) =>
+                                setDraft(newDraft as PersonaTypes | null)
+                            }
+                            setGroupName={setGroupName}
                         />
                     </div>
                     <div
@@ -204,7 +221,9 @@ const PersonaDetail = ({
                                     label="確定する"
                                     color="quaternary"
                                     border="none"
-                                    onClick={handleEditConfirm}
+                                    onClick={async () => {
+                                        await handleEditConfirm()
+                                    }}
                                 />
                             </div>
                             <div
