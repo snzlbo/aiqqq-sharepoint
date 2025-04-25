@@ -1,6 +1,7 @@
 import React from 'react'
 import { useDropzone, type DropzoneOptions } from 'react-dropzone'
 import Btn from './Btn'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface DropZoneProps {
     files: UploadImageProps[]
@@ -8,6 +9,7 @@ interface DropZoneProps {
     dropZoneOption: DropzoneOptions
     preview?: boolean
     modifier?: string
+    label?: string
 }
 
 export interface UploadImageProps {
@@ -22,7 +24,9 @@ const DropZone = ({
     dropZoneOption,
     preview = true,
     modifier = '',
+    label,
 }: DropZoneProps) => {
+    const { t } = useTranslation()
     const { acceptedFiles, getRootProps, getInputProps } = useDropzone({
         ...dropZoneOption,
         onDrop: (acceptedFiles) => {
@@ -42,9 +46,9 @@ const DropZone = ({
                 <div {...getRootProps({ className: 'dropzone' })}>
                     <input {...getInputProps()} />
                     <p>
-                        ここにファイルをドラッグするか
-                        <br />
-                        アップロードしてください
+                        <Trans
+                            i18nKey={label ? t(label) : t('dropZone.label')}
+                        />
                     </p>
                 </div>
             )}
@@ -73,7 +77,7 @@ const DropZone = ({
                     <div className="reset">
                         <Btn
                             size="sm"
-                            label="リセット"
+                            label={t('dropZone.reset')}
                             color="secondly"
                             border="gray"
                             onClick={() => setFiles([])}
