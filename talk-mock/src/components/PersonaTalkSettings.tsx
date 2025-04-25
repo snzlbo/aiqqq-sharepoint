@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { talkStarted } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaTalkSettingsProps {
     setIsLogListOpen: (isLogListOpen: boolean) => void
@@ -14,6 +15,7 @@ const PersonaTalkSettings = ({
     setIsRemoveConfirmModalOpened,
     setIsExpertSettingModalOpened,
 }: PersonaTalkSettingsProps) => {
+    const { t } = useTranslation()
     const pulldownRef = useRef<HTMLDivElement>(null)
     const [isFocused, setIsFocused] = useState(false)
     const isTalkStarted = useStore(talkStarted)
@@ -34,7 +36,7 @@ const PersonaTalkSettings = ({
                 className={`btn ${isFocused ? 'btn--active' : ''}`}
                 onClick={() => setIsFocused(!isFocused)}
             >
-                会話設定
+                {t('personaTalk.settings.label')}
             </button>
             <div className="cover">
                 <div className="options">
@@ -45,11 +47,11 @@ const PersonaTalkSettings = ({
                             setIsFocused(false)
                         }}
                     >
-                        会話履歴
+                        {t('personaTalk.settings.options.history.label')}
                     </button>
                     {isTalkStarted && (
                         <button className="option" onClick={handleDelete}>
-                            会話削除
+                            {t('personaTalk.settings.options.delete.label')}
                         </button>
                     )}
                     <button
@@ -58,7 +60,9 @@ const PersonaTalkSettings = ({
                             setIsExpertSettingModalOpened(true)
                         }}
                     >
-                        個別会話プロンプト設定
+                        {t(
+                            'personaTalk.settings.options.individualPromptSetting.label'
+                        )}
                     </button>
                 </div>
             </div>

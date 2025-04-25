@@ -1,13 +1,15 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     themeFieldFocused,
     themeInput,
     suggestKeywordsOpen,
     additionalKeywordsOpen,
+    language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import ClockShape from '@components/shapes/ClockShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { useTranslation } from 'react-i18next'
 
 interface SuggestFormProps {
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
@@ -21,16 +23,34 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
         '自動車メーカーがやるべき少子化対策',
         '10年後の保育園',
         '子宮頸がんワクチンの接種を増やす方法',
-        '国政選挙に行きたくなるアイディア',
+        '国政選挙に行きたくなるアイデア',
     ]
 
+    const suggestWordsEn = [
+        'Restaurants in 2030',
+        "Vitamins you don't take",
+        'Measures that automakers should take to combat the declining birthrate',
+        'Kindergartens in 10 years',
+        'How to increase cervical cancer vaccinations',
+        'Ideas that will make you want to vote in national elections',
+    ]
+
+    const { t } = useTranslation()
     const themeFieldRef = useRef<HTMLInputElement>(null)
     const popupRef = useRef<HTMLDivElement>(null)
     const toggleRef = useRef<HTMLButtonElement>(null)
     const optionsRef = useRef<HTMLUListElement>(null)
+    const [currentSuggestWords, setCurrentSuggestWords] = useState(suggestWords)
     const isThemeFieldFocused = useStore(themeFieldFocused)
     const isSuggestKeywordsOpen = useStore(suggestKeywordsOpen)
     const currentThemeInput = useStore(themeInput)
+    const languageState = useStore(language)
+
+    useEffect(() => {
+        if (languageState === 'en') {
+            setCurrentSuggestWords(suggestWordsEn)
+        }
+    }, [languageState])
 
     const handleThemeFieldFocusToggle = () => {
         //テーマ入力欄にフォーカスするとき、popupと追加キーワード設定欄を表示
@@ -83,7 +103,7 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                 <span className="text">
                     {currentThemeInput
                         ? currentThemeInput
-                        : '考えたいテーマを入力する...'}
+                        : t('generator.themeField.placeholder')}
                 </span>
             </button>
             <div
@@ -99,13 +119,13 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                         suggestKeywordsOpen.set(!isSuggestKeywordsOpen)
                     }
                     type="text"
-                    placeholder="考えたいテーマを入力する..."
+                    placeholder={t('generator.themeField.placeholder')}
                 />
                 <ul
                     ref={optionsRef}
                     className={`words ${isSuggestKeywordsOpen && currentThemeInput.trim() === '' && 'words--active'}`}
                 >
-                    {suggestWords.map((word, index) => (
+                    {currentSuggestWords.map((word, index) => (
                         <li key={index} className="word">
                             <button
                                 className="text"

@@ -7,13 +7,14 @@ import {
     settingOpened,
     onboardingOpened,
     showOptionalOnboarding,
+    language,
 } from '@store/store.ts'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 gsap.registerPlugin(ScrollToPlugin)
 import { homeOpened, homePositionShift } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
-import { Themes } from '@data/theme.data.ts'
+import { Themes, ThemesEn } from '@data/theme.data.ts'
 import { type IdeaThemeType, type IdeaType } from '../types/idea.types.ts'
 import AppBar from '@components/AppBar'
 import FaqScreen from '@components/FaqScreen'
@@ -22,10 +23,12 @@ import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
 import Generator from '@components/Generator'
 import ListSettings from '@components/ListSettings'
 import IdeaTheme from '@components/IdeaTheme'
-import { AdditionalIdeas } from '@data/idea.data.ts'
+import { AdditionalIdeas, AdditionalIdeasEn } from '@data/idea.data.ts'
 import IdeaDetailGroup from '@components/IdeaDetailGroup.tsx'
 import Onboarding from '@components/Onboarding'
 import DummyImage from '@assets/images/placeholder/image1.webp'
+import { Trans, useTranslation } from 'react-i18next'
+import '../i18n/config.ts'
 
 const App = ({
     isBackfaceScrollingDisabled = false,
@@ -36,8 +39,10 @@ const App = ({
     isSettingOpened = false,
     isOnboardingOpened = false,
     isShowOptionalOnboarding = true,
+    languageState = 'ja',
     isNoContent = false, //モックでコンテンツなしの状態を確認するためのみ使用します
 }: StoresType) => {
+    const { t, i18n } = useTranslation()
     let hasRunInitialEffect = false
     const themeRef = useRef(null)
     const [themeArray, setThemeArray] = useState(Themes)
@@ -59,6 +64,12 @@ const App = ({
             settingOpened.set(isSettingOpened)
             onboardingOpened.set(isOnboardingOpened)
             showOptionalOnboarding.set(isShowOptionalOnboarding)
+            language.set(languageState)
+            i18n.changeLanguage(languageState)
+
+            if (languageState === 'en') {
+                setThemeArray(ThemesEn)
+            }
         }
     }, [])
 
@@ -79,7 +90,10 @@ const App = ({
                     id: 0,
                     keywords: keywords,
                     isNew: true,
-                    ideas: AdditionalIdeas,
+                    ideas:
+                        languageState === 'ja'
+                            ? AdditionalIdeas
+                            : AdditionalIdeasEn,
                 },
             ],
             isNew: true,
@@ -187,9 +201,7 @@ const App = ({
                     </div>
                     {themeArray.length === 0 && (
                         <div className="no-content">
-                            アイディアはまだありません。
-                            <br />
-                            テーマを入力して、アイディアを生成してください。
+                            <Trans i18nKey={'idea.noContent.text'} />
                         </div>
                     )}
                 </main>

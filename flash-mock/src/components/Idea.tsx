@@ -14,6 +14,7 @@ import { useState } from 'react'
 
 //dummy
 import DummyImage from '@assets/images/placeholder/image1.webp'
+import { useTranslation } from 'react-i18next'
 
 function Idea({
     id = 0,
@@ -36,6 +37,7 @@ function Idea({
     group_id = 0,
     ...flipProps
 }: IdeaType) {
+    const { t } = useTranslation()
     const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
 
     /**
@@ -100,9 +102,7 @@ function Idea({
                                             />
                                         </span>
                                         <span className="text">
-                                            {is_generating
-                                                ? '生成しています...'
-                                                : '画像を生成する'}
+                                            {t('idea.idea.generateImage')}
                                         </span>
                                         <span className="dot">
                                             <LoadingDotShape />

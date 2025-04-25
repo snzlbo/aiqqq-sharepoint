@@ -18,6 +18,7 @@ import PersonaDetailEditor from '@components/PersonaDetailEditor'
 import BalloonShape from '@components/shapes/BalloonShape'
 import type { PersonaTypes } from '../types/Persona.types.ts'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaDetailProps {
     personaList: PersonaTypes[]
@@ -30,6 +31,7 @@ const PersonaDetail = ({
     onDuplicate,
     onDelete,
 }: PersonaDetailProps) => {
+    const { t } = useTranslation()
     const personaDetailRef = useRef<HTMLDivElement>(null)
     const [isEdit, setIsEdit] = useState(false)
     const [isDuplicate, setIsDuplicate] = useState(false)
@@ -147,7 +149,7 @@ const PersonaDetail = ({
                                 className={`group group--talk ${!isEdit && !isDuplicate ? 'group--show' : 'group--hide'}`}
                             >
                                 <Btn
-                                    label="トークする"
+                                    label={t('personaDetail.chat')}
                                     icon={<BalloonShape />}
                                     color="primary"
                                     onClick={personaTalkOpen}
@@ -159,14 +161,14 @@ const PersonaDetail = ({
                             >
                                 <Btn
                                     size="sm"
-                                    label="編集"
+                                    label={t('personaDetail.edit')}
                                     color="secondly"
                                     border="gray"
                                     onClick={() => setIsEdit(true)}
                                 />
                                 <Btn
                                     size="sm"
-                                    label="複製"
+                                    label={t('personaDetail.duplicate')}
                                     color="secondly"
                                     border="gray"
                                     onClick={() => setIsDuplicate(true)}
@@ -187,14 +189,14 @@ const PersonaDetail = ({
                             >
                                 <Btn
                                     size="sm"
-                                    label="戻る"
+                                    label={t('personaDetail.editMode.back')}
                                     color="secondly"
                                     border="none"
                                     onClick={handleEditCancel}
                                 />
                                 <Btn
                                     size="sm"
-                                    label="確定する"
+                                    label={t('personaDetail.editMode.confirm')}
                                     color="quaternary"
                                     border="none"
                                     onClick={handleEditConfirm}
@@ -205,14 +207,18 @@ const PersonaDetail = ({
                             >
                                 <Btn
                                     size="sm"
-                                    label="戻る"
+                                    label={t(
+                                        'personaDetail.duplicateMode.back'
+                                    )}
                                     color="secondly"
                                     border="none"
                                     onClick={handleDuplicateCancel}
                                 />
                                 <Btn
                                     size="sm"
-                                    label="複製を保存"
+                                    label={t(
+                                        'personaDetail.duplicateMode.save'
+                                    )}
                                     color="quaternary"
                                     border="none"
                                     onClick={handleDuplicateConfirm}
@@ -233,21 +239,27 @@ const PersonaDetail = ({
                             <DialogModal
                                 message={
                                     <p>
-                                        編集した内容は保存されていませんが、
-                                        <br />
-                                        ここのまま閉じてよろしいですか？
+                                        <Trans
+                                            i18nKey={
+                                                'personaDetail.closeConfirmModal.text'
+                                            }
+                                        />
                                     </p>
                                 }
                                 control={(handleDialogModalClose) => (
                                     <div className="buttons">
                                         <Btn
-                                            label="いいえ"
+                                            label={t(
+                                                'personaDetail.closeConfirmModal.no'
+                                            )}
                                             color="secondly"
                                             border="gray"
                                             onClick={handleDialogModalClose}
                                         />
                                         <Btn
-                                            label="保存せず閉じる"
+                                            label={t(
+                                                'personaDetail.closeConfirmModal.close'
+                                            )}
                                             onClick={() => {
                                                 handleClose()
                                                 homeOpened.set(true)
@@ -267,24 +279,36 @@ const PersonaDetail = ({
                         // 削除時のダイアログ
                         isRemoveConfirmModalOpened && (
                             <DialogModal
-                                label={<div>本当に削除しますか？</div>}
+                                label={
+                                    <div>
+                                        {t(
+                                            'personaDetail.removeConfirmModal.title'
+                                        )}
+                                    </div>
+                                }
                                 message={
                                     <p>
-                                        削除すると戻すことができません。
-                                        <br />
-                                        本当によろしいですか？
+                                        <Trans
+                                            i18nKey={
+                                                'personaDetail.removeConfirmModal.text'
+                                            }
+                                        />
                                     </p>
                                 }
                                 control={(handleDialogModalClose) => (
                                     <div className="buttons">
                                         <Btn
-                                            label="いいえ"
+                                            label={t(
+                                                'personaDetail.removeConfirmModal.no'
+                                            )}
                                             color="secondly"
                                             border="gray"
                                             onClick={handleDialogModalClose}
                                         />
                                         <Btn
-                                            label="確定"
+                                            label={t(
+                                                'personaDetail.removeConfirmModal.confirm'
+                                            )}
                                             onClick={handleDelete}
                                         />
                                     </div>

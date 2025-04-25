@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '@nanostores/react'
-import { additionalKeywordsInput } from '@store/store.ts'
+import { additionalKeywordsInput, language } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import KeywordChip from '@components/ui/KeywordChip'
-import { CandidateKeywords, CombinedKeywords } from '@data/group.data.ts'
+import {
+    CandidateKeywords,
+    CombinedKeywords,
+    CandidateKeywordsEn,
+    CombinedKeywordsEn,
+} from '@data/group.data.ts'
+import { useTranslation } from 'react-i18next'
 
 interface AdditionalKeywordsProps {
     handleKeywordsChange: (keywords: string[]) => void
@@ -12,9 +18,19 @@ interface AdditionalKeywordsProps {
 const AdditionalKeywords = ({
     handleKeywordsChange = () => {},
 }: AdditionalKeywordsProps) => {
+    const { t } = useTranslation()
     const currentAdditionalKeywordsInput = useStore(additionalKeywordsInput)
+    const [currentCandidateKeywords, setCurrentCandidateKeywords] =
+        useState(CandidateKeywords)
     const [inputText, setInputText] = useState<string>('') // テキストフィールドの入力値用の状態
     const [isFocused, setIsFocused] = useState(false) // テキストフィールドのフォーカス状態
+    const languageState = useStore(language)
+
+    useEffect(() => {
+        if (languageState === 'en') {
+            setCurrentCandidateKeywords(CandidateKeywordsEn)
+        }
+    }, [languageState])
 
     useEffect(() => {
         handleKeywordsChange(additionalKeywordsInput.get())
@@ -83,9 +99,11 @@ const AdditionalKeywords = ({
      * ランダム入力機能
      */
     const setRandomKeywords = () => {
-        const randomKeywords = CombinedKeywords.sort(
-            () => Math.random() - 0.5
-        ).slice(0, 3)
+        const keywords =
+            language.get() === 'ja' ? CombinedKeywords : CombinedKeywordsEn
+        const randomKeywords = keywords
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
         additionalKeywordsInput.set(randomKeywords)
     }
 
@@ -102,12 +120,12 @@ const AdditionalKeywords = ({
         <div className="input">
             <div className="grid gap-2">
                 <div className="text-[13px]">
-                    <div>追加キーワード（オプション）</div>
+                    <div>{t('generator.additionalKeywords.label')}</div>
                 </div>
                 <div className="KeywordSelector">
                     {currentAdditionalKeywordsInput.length === 0 && (
                         <div className="placeholder">
-                            キーワードを追加するとアイディアの幅を広げられます。最大３つ。
+                            {t('generator.additionalKeywords.placeholder')}
                         </div>
                     )}
                     {currentAdditionalKeywordsInput.map((keyword) => (
@@ -125,12 +143,14 @@ const AdditionalKeywords = ({
                         onFocus={handleFocus}
                         onBlur={handleBlur}
                         onKeyDown={handleKeyDown}
-                        placeholder="キーワードを追加するとアイディアの幅を広げられます。最大３つ。"
+                        placeholder={t(
+                            'generator.additionalKeywords.placeholder'
+                        )}
                     />
                     <div className="random">
                         <Btn
                             size="sm"
-                            label="ランダム入力"
+                            label={t('generator.additionalKeywords.random')}
                             color="gray"
                             onClick={setRandomKeywords}
                         />
@@ -139,10 +159,10 @@ const AdditionalKeywords = ({
             </div>
             <div className="grid gap-2">
                 <div className="text-[11px] text-grayscale-600">
-                    キーワード候補
+                    {t('generator.additionalKeywords.suggest')}
                 </div>
                 <ul className="flex flex-wrap gap-2">
-                    {CandidateKeywords.map((keyword) => (
+                    {currentCandidateKeywords.map((keyword) => (
                         <li key={keyword}>
                             <label className="keyword">
                                 <input
