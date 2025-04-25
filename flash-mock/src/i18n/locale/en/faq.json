@@ -1,0 +1,91 @@
+{
+    "category1": {
+        "category": "About AIQQQ FLASH",
+        "questions": {
+            "q1": {
+                "q": "What is AIQQQ FLASH?",
+                "a": "AIQQQ FLASH is an AI service that generates ideas when users enter a theme and optionally set keywords. Ideas can also be supplemented with generated images or exported as PowerPoint files."
+            },
+            "q2": {
+                "q": "Are there any restrictions on external use? ",
+                "a": "To ensure consistent quality and pricing, please contact <l>aiqqqstudio@dentsu.co.jp</l> if you plan to use the service for workshops or consulting."
+            },
+            "q3": {
+                "q": "What about pricing and plans?",
+                "a": "The service is currently intended for internal discussions and early-stage drafting, so only a free plan is available."
+            },
+            "q4": {
+                "q": "Are there any environment restrictions for using the service?",
+                "a": "AIQQQ FLASH is a web application that runs on the latest web browsers. Using the latest versions of recommended browsers (Chrome, Firefox, Safari, Edge, etc.) provides the best performance."
+            },
+            "q5": {
+                "q": "Are there plans for future feature additions or updates?",
+                "a": "Yes, we plan to continue improving and adding features based on user feedback."
+            },
+            "q6": {
+                "q": "I no longer use the service and would like to delete my account.",
+                "a": "AIQQQ FLASH runs on Microsoft Sharepoint managed by Dentsu, using ESQ accounts. Therefore, there is no concept of “account deletion” in AIQQQ FLASH. You can delete all generated ideas and FLASHs in the settings screen."
+            }
+        }
+    },
+    "category2": {
+        "category": "About Generated Ideas",
+        "questions": {
+            "q1": {
+                "q": "How are ideas generated?",
+                "a": "Based on the user-entered theme and specified keywords, AI automatically generates ideas. This allows you to quickly generate ideas from various perspectives."
+            },
+            "q2": {
+                "q": "How are generated ideas saved?",
+                "a": "Generated ideas are only viewable on your computer. They are deleted when your browser cache is cleared, so we recommend downloading important data regularly."
+            },
+            "q3": {
+                "q": "How do I download them?",
+                "a": "You can save them as a PowerPoint file by clicking the “Download as PowerPoint” button at the top of the idea."
+            }
+        }
+    },
+    "category3": {
+        "category": "About Expert Mode",
+        "questions": {
+            "q1": {
+                "q": "What is Expert Mode?",
+                "a": "Expert Mode is a mode that allows you to edit idea/image generation prompts. If you want to modify prompts yourself, enable Expert Mode. A password is required to use Expert Mode. Please email the administration address below with your affiliation, name, and intended use. <br /><br /><l>aiqqqstudio@dentsu.co.jp</l>"
+            },
+            "q2": {
+                "q": "Can prompts edited in Expert Mode be reverted?",
+                "a": "Yes. You can revert to default prompts anytime in the “Tune Idea Prompt” or “Tune Image Prompt” screens."
+            }
+        }
+    },
+    "category4": {
+        "category": "About Security",
+        "questions": {
+            "q1": {
+                "q": "What security measures are in place for the data?",
+                "a": "AIQQQ FLASH has comprehensive security measures to ensure generated ideas and images do not leak externally. It runs on Microsoft Sharepoint managed by Dentsu. Data is only viewable on your computer and is deleted along with your browser cache."
+            },
+            "q2": {
+                "q": "Are there any precautions about the information I enter?",
+                "a": "For security and privacy reasons, please refrain from entering unreleased product information or personal data (confidential or personally identifiable information). Keep information public to avoid risks."
+            }
+        }
+    },
+    "category5": {
+        "category": "Troubleshooting",
+        "questions": {
+            "q1": {
+                "q": "How do I get support if I run into trouble?",
+                "a": "If you encounter any issues or have questions while using the service, please refer to the FAQ page or contact us by <l>email</l>."
+            },
+            "q2": {
+                "q": "My generated ideas disappeared even though I did nothing.",
+                "a": "Data on AIQQQ FLASH can only be viewed on your computer and is deleted when your browser cache is cleared. Your cache may have been cleared."
+            },
+            "q3": {
+                "q": "Can I restore ideas once they’ve been deleted?",
+                "a": "Deleted ideas cannot be restored, so we recommend downloading and saving any important data regularly."
+            }
+        }
+    }
+}
