@@ -404,8 +404,10 @@ const App = ({
                 />
             </div>
             <PersonaDetail
+                handleGroupSelection={handleGroupSelection}
                 personaList={personaList}
                 onDuplicate={CreatePersona}
+                fetch={getPersonaList}
                 onDelete={async (id: number) => {
                     await DeletePersona(id)
                     await getPersonaList()

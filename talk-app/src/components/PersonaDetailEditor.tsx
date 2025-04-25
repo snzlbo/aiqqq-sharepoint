@@ -1,15 +1,19 @@
 import React, { useState } from 'react'
-import type { PersonaTypes } from '../types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PersonaProfile from '@components/PersonaProfile'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
+import { generateImage } from 'src/server/utils/imageApi.ts'
+import { currentPrompts } from '@store/store.ts'
+import { useStore } from '@nanostores/react'
 
 interface PersonaDetailEditorProps {
     isEdit: boolean
     isDuplicate: boolean
-    value?: PersonaTypes | null
-    draft?: PersonaTypes | null
-    setDraft: (draft: PersonaTypes) => void
+    value: PersonaTypes | null
+    draft: CreatePersonaDto | PersonaTypes | null
+    setDraft: (draft: CreatePersonaDto | PersonaTypes | null) => void
+    setGroupName: (value: string | null) => void
 }
 
 const PersonaDetailEditor = ({
@@ -18,11 +22,32 @@ const PersonaDetailEditor = ({
     value,
     draft,
     setDraft,
+    setGroupName
 }: PersonaDetailEditorProps) => {
+    const prompts = useStore(currentPrompts)
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
+    const [isGenerating, setIsGenerating] = useState(false)
     const splitString = (value: string = '') => {
         return value.split(/(\n)/)
+    }
+
+    const handleGenerateImage = async () => {
+        setIsGenerating(true)
+        const generatedBlob = await generateImage(
+            (prompts?.img_gen_prompt ?? '') +
+                '\n' +
+                (draft?.profile_description ?? ''),
+            draft?.img_gen_model ?? 'dall-e-3'
+        )
+        setDraft({
+            ...draft,
+            name: draft?.name ?? '',
+            other_description: draft?.other_description ?? '',
+            group_id: draft?.group_id ?? null,
+            thumb_file: generatedBlob,
+        })
+        setIsGenerating(false)
     }
 
     return (
@@ -37,6 +62,8 @@ const PersonaDetailEditor = ({
                         <PersonaProfile
                             isEdit={isEdit}
                             isDuplicate={isDuplicate}
+                            isGenerating={isGenerating}
+                            setGroupName={setGroupName}
                             value={value}
                             draft={draft}
                             setDraft={setDraft}
@@ -59,6 +86,12 @@ const PersonaDetailEditor = ({
                                         onChange={(e) =>
                                             setDraft({
                                                 ...draft,
+                                                name: draft?.name ?? '',
+                                                other_description:
+                                                    draft?.other_description ??
+                                                    '',
+                                                group_id:
+                                                    draft?.group_id ?? null,
                                                 profile_description:
                                                     e.target.value,
                                             })
@@ -86,6 +119,9 @@ const PersonaDetailEditor = ({
                 </div>
             </div>
             <ImageSettingModal
+                handleGenerateImage={handleGenerateImage}
+                draft={draft}
+                setDraft={setDraft}
                 isOpened={isImageSettingModalOpened}
                 setIsOpened={setIsImageSettingModalOpened}
             />

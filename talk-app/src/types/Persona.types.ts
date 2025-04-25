@@ -5,10 +5,10 @@ export type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
 export interface PersonaTypes extends BaseEntity {
     name: string
-    profile_description: string
     other_description: string
-    original_file: Blob
-    thumb_file: Blob
+    profile_description?: string
+    original_file?: Blob
+    thumb_file?: Blob
     status?: PersonaStatus
 
     extraction_prompt?: string
