@@ -11,9 +11,11 @@ import onboardingSlide1 from '@assets/images/onboarding/onboarding-slide_1.webp'
 import onboardingSlide2 from '@assets/images/onboarding/onboarding-slide_2.webp'
 import CautionShape from 'package/mock-components/shapes/CautionShape'
 import CrossShape from 'package/mock-components/shapes/CrossShape'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface OnboardingProps {}
 const Onboarding = ({}: OnboardingProps) => {
+    const { t } = useTranslation()
     const slidesRef = useRef<HTMLDivElement>(null)
     const [currentSlideNumber, setCurrentSlideNumber] = useState(0)
     const [totalSlides, setTotalSlides] = useState(-1)
@@ -86,17 +88,16 @@ const Onboarding = ({}: OnboardingProps) => {
                                             </div>
                                             <div className="texts">
                                                 <div className="heading">
-                                                    ようこそ
+                                                    {t(
+                                                        'onboarding.slide0.heading'
+                                                    )}
                                                 </div>
                                                 <p>
-                                                    「AIQQQ FLASH（アイキュー
-                                                    フラッシュ）」は、
-                                                    <br />
-                                                    電通の社会課題・生活者インサイトなどのデータと、
-                                                    <br />
-                                                    電通クリエイターの創造的思考法を落とし込んだ、
-                                                    <br />
-                                                    アイディア生成AIシステムです。
+                                                    <Trans
+                                                        i18nKey={
+                                                            'onboarding.slide0.text'
+                                                        }
+                                                    />
                                                 </p>
                                             </div>
                                         </div>
@@ -128,11 +129,11 @@ const Onboarding = ({}: OnboardingProps) => {
                                             </div>
                                             <div className="texts">
                                                 <p>
-                                                    テーマやキーワードを入力するだけで、
-                                                    <br />
-                                                    瞬時にアイディアを創出・拡張させたり、
-                                                    <br />
-                                                    方向性を絞り込んだりできます。
+                                                    <Trans
+                                                        i18nKey={
+                                                            'onboarding.slide1.text'
+                                                        }
+                                                    />
                                                 </p>
                                             </div>
                                         </div>
@@ -165,11 +166,11 @@ const Onboarding = ({}: OnboardingProps) => {
                                             </div>
                                             <div className="texts">
                                                 <p>
-                                                    電通クリエイターのノウハウが詰まったAIで、
-                                                    <br />
-                                                    ブレストやアイディア発想にお役立てください。
-                                                    <br />
-                                                    ブックマークやダウンロードも可能です。
+                                                    <Trans
+                                                        i18nKey={
+                                                            'onboarding.slide2.text'
+                                                        }
+                                                    />
                                                 </p>
                                             </div>
                                         </div>
@@ -196,22 +197,62 @@ const Onboarding = ({}: OnboardingProps) => {
                                                     <CautionShape />
                                                 </div>
                                                 <div className="text-sm">
-                                                    重要
+                                                    {t(
+                                                        'onboarding.requireSlide.heading'
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="texts">
-                                                <p>
-                                                    セキュリティの観点から、生成されたアイディアは
-                                                    <br />
-                                                    お使いの端末のみで閲覧できます。
-                                                    <br />
-                                                    また、ブラウザのキャッシュが消えるとともにデータも
-                                                    <br />
-                                                    消えますので、随時ダウンロードしてお使いください。
-                                                    <br />
-                                                    <br />
-                                                    未発表商品情報や個人情報の入力はしないでください。
-                                                </p>
+                                                <div className="attention">
+                                                    <div className="unit">
+                                                        <div className="heading--sm">
+                                                            <Trans
+                                                                i18nKey={
+                                                                    'onboarding.requireSlide.texts.heading1'
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <p className="notes">
+                                                            <Trans
+                                                                i18nKey={
+                                                                    'onboarding.requireSlide.texts.text1'
+                                                                }
+                                                            />
+                                                        </p>
+                                                    </div>
+                                                    <div className="unit">
+                                                        <div className="heading--sm">
+                                                            <Trans
+                                                                i18nKey={
+                                                                    'onboarding.requireSlide.texts.heading2'
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <p className="notes">
+                                                            <Trans
+                                                                i18nKey={
+                                                                    'onboarding.requireSlide.texts.text2'
+                                                                }
+                                                            />
+                                                        </p>
+                                                    </div>
+                                                    <div className="unit">
+                                                        <div className="heading--sm">
+                                                            <Trans
+                                                                i18nKey={
+                                                                    'onboarding.requireSlide.texts.heading3'
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <p className="notes">
+                                                            <Trans
+                                                                i18nKey={
+                                                                    'onboarding.requireSlide.texts.text3'
+                                                                }
+                                                            />
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -222,11 +263,6 @@ const Onboarding = ({}: OnboardingProps) => {
                                 totalSlides={totalSlides}
                                 requireSlide={true}
                             />
-                            {isRequireSlideOpened && (
-                                <button className="close" onClick={handleClose}>
-                                    <CrossShape />
-                                </button>
-                            )}
                         </div>
                     </div>
                 </div>

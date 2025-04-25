@@ -14,6 +14,7 @@ import Btn from 'package/mock-components/Btn'
 import Idea from '@components/Idea'
 import IdeaSkeleton from '@components/IdeaSkeleton'
 import { useSortIdeas } from '../hooks/useSortIdeas.ts'
+import { useTranslation } from 'react-i18next'
 
 const ideaGroup = ({
     id,
@@ -24,6 +25,7 @@ const ideaGroup = ({
     updateIdeas = () => {},
     theme_id = 0,
 }: IdeaGroupType) => {
+    const { t } = useTranslation()
     const IdeaGroupRef = useRef<HTMLDivElement>(null)
     const [ideaArray, setIdeaArray] = useState<IdeaType[]>(ideas)
     const [start, setStart] = useState(isNew)
@@ -99,7 +101,7 @@ const ideaGroup = ({
                 <div className="keywords">
                     <ul className="list">
                         {keywords.length === 0 && (
-                            <li className="none">なし</li>
+                            <li className="none">{t('idea.group.none')}</li>
                         )}
                         {keywords.map((keyword, index) => (
                             <li key={index}>{keyword}</li>
@@ -108,7 +110,7 @@ const ideaGroup = ({
                     <div data-ignore-click-outside>
                         <Btn
                             size="sm-icon"
-                            label="この条件を入力"
+                            label={t('idea.group.useKeywords')}
                             onClick={handleSetInput}
                             color="transparent"
                         />
@@ -132,7 +134,7 @@ const ideaGroup = ({
                         <div className="ideas empty">
                             <IdeaSkeleton type="empty" />
                             <div className="message">
-                                該当するアイディアがありません。
+                                {t('idea.group.noContent')}
                             </div>
                         </div>
                     )}
