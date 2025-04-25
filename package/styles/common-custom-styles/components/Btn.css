@@ -1,6 +1,6 @@
 @layer components {
     .Btn {
-        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.6] py-[6px] px-5;
+        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.4] py-[6px] px-5;
 
         svg {
             path {
@@ -148,6 +148,10 @@
         @media (hover: hover) {
             &:hover {
                 @apply border-grayscale-150/0;
+
+                &.Btn--transparent {
+                    @apply border border-grayscale-150;
+                }
             }
         }
     }

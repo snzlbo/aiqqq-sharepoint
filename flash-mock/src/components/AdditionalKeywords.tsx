@@ -38,10 +38,19 @@ const AdditionalKeywords = ({
         const tokens = inputText
             .split(/[\s　]+/)
             .filter((token) => token.trim() !== '')
+
         // 最大3件まで（4件目以降は破棄）
         const newKeywords = tokens.slice(0, 3)
         additionalKeywordsInput.set(newKeywords)
         setInputText(newKeywords.join(' '))
+    }
+
+    // エンター押下でフォーカスを外す
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.currentTarget.blur()
+            //e.preventDefault();
+        }
     }
 
     const handleFocus = () => {
@@ -115,6 +124,7 @@ const AdditionalKeywords = ({
                         onChange={handleTextChange}
                         onFocus={handleFocus}
                         onBlur={handleBlur}
+                        onKeyDown={handleKeyDown}
                         placeholder="キーワードを追加するとアイディアの幅を広げられます。最大３つ。"
                     />
                     <div className="random">

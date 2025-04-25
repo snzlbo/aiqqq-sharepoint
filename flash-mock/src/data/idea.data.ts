@@ -8,7 +8,7 @@ export const Ideas: IdeaType[] = [
         generation_id: 0,
         title: '屋外厨房革命',
         description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理しレストラン。',
         idea_prompt: '',
         image_prompt: '',
         pinned: true,
@@ -33,7 +33,8 @@ export const Ideas: IdeaType[] = [
         id: 2,
         generation_id: 2,
         title: '屋外厨房革命2',
-        description: '短いテキスト。レストラン。',
+        description:
+            '短いテキスト。レストラン。短いテキスト。レストラン。短いテキスト。レストラン。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
@@ -46,7 +47,7 @@ export const Ideas: IdeaType[] = [
         generation_id: 3,
         title: '屋外厨房革命3',
         description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+            '出来立てを提供すべてが屋外で調理可能な移動型レストラン。すべてが屋外で調理可能な移動型のレストラン。新鮮な食材をその場で調理し新鮮な食材出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
@@ -59,7 +60,7 @@ export const Ideas: IdeaType[] = [
         generation_id: 4,
         title: '屋外厨房革命4',
         description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+            '出来立てを提供すべてが屋外で調理可能な移動型レストラン。すべてが屋外で調理可能な移動型のレストラン。新鮮な食材をその場で調理し新鮮な食材出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,

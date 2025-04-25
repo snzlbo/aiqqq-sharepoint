@@ -10,7 +10,7 @@
             @apply relative flex justify-center gap-4 px-7 py-5 bg-grayscale-125/60 backdrop-blur-default ease-outExpo duration-600;
 
             .left {
-                @apply relative md:absolute right-7;
+                @apply relative md:absolute md:right-7;
             }
 
             &.content--multiple {

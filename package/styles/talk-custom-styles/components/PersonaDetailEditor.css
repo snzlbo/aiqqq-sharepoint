@@ -38,5 +38,30 @@
                 }
             }
         }
+
+        @media screen and (max-width: 767px) {
+            grid-template-columns: minmax(auto, 280px) 1fr;
+
+            .profile {
+                @apply border-r-0 border-b;
+
+                .inner {
+                    padding-inline: max(15%, 32px);
+                }
+            }
+        }
+
+        @media screen and (max-width: 580px) {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                'profile'
+                'detail';
+
+            .profile {
+                .inner {
+                    padding-inline: max(7%, 32px);
+                }
+            }
+        }
     }
 }
