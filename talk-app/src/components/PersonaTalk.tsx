@@ -9,6 +9,7 @@ import {
     personaTalkOpened,
     talkStarted,
     talkLogRemoving,
+    currentTalkLogConvoId,
     language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
@@ -25,12 +26,17 @@ import Btn from 'package/mock-components/Btn'
 import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { updatePersona } from 'src/server/database/persona.ts'
+import { deleteChatLog, getChatLogsByConversationId } from 'src/server/database/chatlog.ts'
+import { getPromptTemplate } from 'src/server/database/prompt.ts'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
 }
 const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
+    const [defaultExpertPrompt, setDefaultExpertPrompt] = useState('')
+
     const { t, i18n } = useTranslation()
     const isPersonaTalkOpened = useStore(personaTalkOpened)
     const personaTalkRef = useRef<HTMLDivElement>(null)
@@ -45,6 +51,25 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
     const personaData: PersonaTypes | undefined = personaList.find(
         (persona) => persona.id === currentPersonaId.get()
     )
+
+    useEffect(() => {
+        getPromptTemplate()
+            .then((promptTemplate) => {
+                if (promptTemplate) {
+                    const { chat_prompt } = promptTemplate
+                    setDefaultExpertPrompt(chat_prompt)
+                }
+            })
+            .catch((error) => {
+                console.error('Error fetching prompt template:', error)
+            })
+    }, [])
+
+    useEffect(() => {
+        if (personaData) {
+            setExpertPrompt(personaData?.chat_prompt || defaultExpertPrompt)
+        }
+    }, [personaData])
 
     useEffect(() => {
         setExpertPrompt(t('dummy.individualConversationPrompt'))
@@ -65,6 +90,45 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
         }
         BackfaceScrollingDisabled.set(false)
     }, [isExpertSettingModalOpened])
+
+    const onDeleteCurrentTalklog = () => {
+        const convoId = currentTalkLogConvoId.get()
+        if (convoId) {
+            getChatLogsByConversationId(convoId)
+                .then((chatLogs) => {
+                    if (chatLogs) {
+                        chatLogs.map((log) => {
+                            deleteChatLog(log.id)
+                        })
+                    }
+                })
+                .finally(() => {
+                    setIsRemoveConfirmModalOpened(false)
+                })
+        } else {
+            console.error('convoId is undefined. Update aborted.')
+        }
+    }
+
+    const onUpdateChatPrompt = () => {
+        if (
+            personaData &&
+            personaData.id !== undefined &&
+            expertPrompt != personaData.chat_prompt
+        ) {
+            updatePersona(personaData.id, {
+                chat_prompt: expertPrompt,
+            })
+                .then(() => {
+                    setIsExpertSettingModalOpened(false)
+                })
+                .catch((error) => {
+                    console.error('Error updating persona:', error)
+                })
+        } else {
+            console.error('Persona ID is undefined. Update aborted.')
+        }
+    }
 
     const onBeforeClose = () => {
         useCrossFadeOutSetting(personaTalkRef, homePositionShift)
@@ -211,7 +275,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         )}
                                         onClick={() => {
                                             talkLogRemoving.set(true)
-                                            handleDialogModalClose()
+                                            onDeleteCurrentTalklog()
                                         }}
                                     />
                                 </div>
@@ -286,7 +350,13 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                 label={t(
                                                     'personaTalk.expertSettingModal.save'
                                                 )}
-                                                onClick={handleLargeModalClose}
+                                                disabled={
+                                                    expertPrompt ===
+                                                    personaData?.chat_prompt
+                                                }
+                                                onClick={
+                                                    onUpdateChatPrompt
+                                                }
                                             />
                                         </div>
                                     </div>

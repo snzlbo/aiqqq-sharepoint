@@ -85,9 +85,6 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('prompt', 'prompt', { unique: false })
                 store.createIndex('role', 'role', { unique: false })
                 store.createIndex('model', 'model', { unique: false })
-                store.createIndex('token_count', 'token_count', {
-                    unique: false,
-                })
             }
 
             // SEARCH HISTORY TABLE

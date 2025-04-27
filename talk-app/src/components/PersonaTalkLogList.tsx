@@ -1,12 +1,11 @@
-import React, { useRef } from 'react'
-import { talkStarted, talkLogChanging, talkLogRemoving } from '@store/store.ts'
+import { useRef, useState, useEffect } from 'react'
+import { talkStarted, talkLogChanging, talkLogRemoving, currentPersonaId, selectedTalkLog } from '@store/store.ts'
 import CrossShape from 'package/mock-components/shapes/CrossShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
-import { DummyTalkList } from '@data/talk.data.ts'
+import { getChatLogsByPersonaId } from 'src/server/database/chatlog.ts'
+import type { Chatlog, ChatlogCreatedAt } from '../types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
 
-const DummyTalkList1 = DummyTalkList.filter((talk) => talk.date === '2025.3.19')
-const DummyTalkList2 = DummyTalkList.filter((talk) => talk.date === '2025.3.16')
 
 interface PersonaTalkLogListProps {
     isLogListOpen: boolean
@@ -19,12 +18,29 @@ const PersonaTalkLogList = ({
     const { t, i18n } = useTranslation()
     const logListRef = useRef<HTMLDivElement>(null)
 
+    const personaId = currentPersonaId.get()
+    const [talkList, setTalkList] = useState<ChatlogCreatedAt>({})
+
+    useEffect(() => {
+        if (personaId !== null) {
+            getChatLogsByPersonaId(personaId).then((data) => {
+                const chatLogs = data as ChatlogCreatedAt;
+                if (chatLogs) {
+                    setTalkList(chatLogs);
+                } else {
+                    setTalkList({});
+                }
+            });
+        }
+    }, [personaId]);
+
     useClickOutside(logListRef, isLogListOpen, () => setIsLogListOpen(false))
 
-    const messagesChange = () => {
+    const messagesChange = (sessionLog: Chatlog[]) => {
         talkStarted.set(true)
         setIsLogListOpen(false)
         talkLogChanging.set(true)
+        selectedTalkLog.set(sessionLog)
     }
 
     return (
@@ -51,54 +67,25 @@ const PersonaTalkLogList = ({
                     </button>
                 </div>
                 <div className="logs">
-                    <div className="log">
-                        <div className="date">2025.3.19</div>
-                        <ul className="list">
-                            {DummyTalkList1.map((talk, index) => (
+                    {Object.keys(talkList).map((createAt: string) => (
+                        <div className="log" key={createAt}>
+                            <div className="date">{createAt.replaceAll("-", ".")}</div>
+                            <ul className="list">
+                            {Object.keys(talkList[createAt]).map((session: string, index: number) => (
                                 <li className="item" key={index}>
-                                    <button
-                                        className="session"
-                                        onClick={messagesChange}
-                                        onFocus={() => {
-                                            /* tabキーでアクセスした場合、ドロワーを有効化する */
-                                            setIsLogListOpen(true)
-                                        }}
-                                    >
-                                        <span className="time">
-                                            {talk.time}
-                                        </span>
-                                        <span className="title">
-                                            {talk.title}
-                                        </span>
-                                    </button>
+                                <button
+                                    className="session"
+                                    onClick={() => messagesChange(talkList[createAt][session])}
+                                    onFocus={() => setIsLogListOpen(true)}
+                                >
+                                    <span className="time">{talkList[createAt][session][0].created_at.split("T")[1].substring(0, 5)}</span>
+                                    <span className="title">{talkList[createAt][session][0].content}</span>
+                                </button>
                                 </li>
                             ))}
-                        </ul>
-                    </div>
-                    <div className="log">
-                        <div className="date">2025.3.16</div>
-                        <ul className="list">
-                            {DummyTalkList2.map((talk, index) => (
-                                <li className="item" key={index}>
-                                    <button
-                                        className="session"
-                                        onClick={messagesChange}
-                                        onFocus={() => {
-                                            /* tabキーでアクセスした場合、ドロワーを有効化する */
-                                            setIsLogListOpen(true)
-                                        }}
-                                    >
-                                        <span className="time">
-                                            {talk.time}
-                                        </span>
-                                        <span className="title">
-                                            {talk.title}
-                                        </span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                            </ul>
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>

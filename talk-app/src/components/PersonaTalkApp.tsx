@@ -10,6 +10,8 @@ import {
     talkLogChanging,
     talkLogRemoving,
     talkCtlKeyMode,
+    selectedTalkLog,
+    currentTalkLogConvoId
 } from '@store/store.ts'
 import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
@@ -20,8 +22,8 @@ import PictureShape from '@components/shapes/PictureShape'
 import UpperArrowShape from '@components/shapes/UpperArrowShape'
 import ChatBalloonSelf from '@components/ui/ChatBalloonSelf'
 import ChatBalloonOther from '@components/ui/ChatBalloonPersona'
-import { DummyTalkLog } from '@data/talk.data.ts'
 import { answer } from 'src/server/utils/chatApi.ts'
+import type { Chatlog } from 'src/types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
 
 interface PersonaTalkAppProp {
@@ -77,6 +79,10 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             setConversationId(uuidv4().slice(0, 7))
         }
     }, [personaId])
+
+    useEffect(() => {
+        currentTalkLogConvoId.set(conversationId)
+    }, [conversationId])
 
     const onSend = async () => {
         if (input.trim() === '' || isNewMessageSending) return false
@@ -200,7 +206,17 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
         //フェードアウト後、talkLogChanging が true なら messages を新しい内容に更新
         if (talkLogChanging.get()) {
-            setMessages(DummyTalkLog)
+            const talksLog = selectedTalkLog.get()
+            const parsedTalkLog = talksLog.map((log: Chatlog) => {
+                return {
+                    conversationId: log.conversation_id,
+                    role: log.role,
+                    content: log.content,
+                    generating: false,
+                } as MessageLog
+            })
+            setMessages(parsedTalkLog)
+            setConversationId(talksLog[0].conversation_id)
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     talkLogChanging.set(false)

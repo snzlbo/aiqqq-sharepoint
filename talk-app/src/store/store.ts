@@ -1,4 +1,5 @@
 import type { PromptTemplate } from '../types/Prompt.types.ts'
+import type { Chatlog } from '../types/Chatlog.types.ts'
 import { atom } from 'nanostores'
 
 export type StoresType = {
@@ -66,5 +67,9 @@ export const language = atom<'ja' | 'en'>('ja')
 export const exportMode = atom<boolean>(false)
 
 export const currentPrompts = atom<PromptTemplate | null>(null)
+
+export const selectedTalkLog = atom<Chatlog[] | []>([])
+
+export const currentTalkLogConvoId = atom<string>(0)
 
 //追加予定
