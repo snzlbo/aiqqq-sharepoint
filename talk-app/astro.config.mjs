@@ -15,8 +15,14 @@ export default defineConfig({
     },
     env: {
         schema: {
-            OPENAI_API_KEY: envField.string({ context: "client", access: "public" }),
-            GEMINI_API_KEY: envField.string({ context: "client", access: "public" }),
-        }
+            OPENAI_API_KEY: envField.string({
+                context: 'client',
+                access: 'public',
+            }),
+            GEMINI_API_KEY: envField.string({
+                context: 'client',
+                access: 'public',
+            }),
+        },
     },
 })

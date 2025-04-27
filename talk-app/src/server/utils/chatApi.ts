@@ -4,7 +4,7 @@ import {
     getChatLogsByConversationId,
 } from '../database/chatlog.ts'
 import { getPromptTemplate } from '../database/prompt.ts'
-import { OPENAI_API_KEY } from "astro:env/client";
+import { OPENAI_API_KEY } from 'astro:env/client'
 
 export const answer = async (
     language: 'en' | 'ja',

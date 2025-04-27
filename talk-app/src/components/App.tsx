@@ -132,8 +132,8 @@ const App = ({
         const names = groups
             .map((group) => group.name)
             .filter((name) => name !== undefined && name !== '')
-    return [...names, '未設定']
-}, [groups])
+        return [...names, '未設定']
+    }, [groups])
 
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。

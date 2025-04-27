@@ -13,7 +13,7 @@ export type StoresType = {
     initialCurrentPersonaId?: string
     isOnboardingOpened?: boolean
     isShowOptionalOnboarding?: boolean
-    languageState?: 'ja' | 'en',
+    languageState?: 'ja' | 'en'
     //追加予定
 }
 
