@@ -22,6 +22,7 @@ import {
     sortOrder,
     onboardingOpened,
     showOptionalOnboarding,
+    language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type {
@@ -58,6 +59,9 @@ import { getPromptTemplate } from 'src/server/database/prompt.ts'
 import type { Group } from '../types/Group.types.ts'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 
+import { Trans, useTranslation } from 'react-i18next'
+import '../i18n/config.ts'
+
 const App = ({
     isBackfaceScrollingDisabled = false,
     isPersonaDetailOpened = false,
@@ -69,7 +73,9 @@ const App = ({
     isSettingOpened = false,
     isOnboardingOpened = false,
     isShowOptionalOnboarding = true,
+    languageState = 'ja',
 }: StoresType) => {
+    const { t, i18n } = useTranslation()
     let hasRunInitialEffect = false
     const [personaList, setPersonaList] = useState<PersonaTypes[]>([])
     const [personaGroups, setPersonaGroups] = useState<PersonaGroupTypes[]>([])
@@ -146,6 +152,11 @@ const App = ({
             currentPersonaId.set(null)
             onboardingOpened.set(isOnboardingOpened)
             showOptionalOnboarding.set(isShowOptionalOnboarding)
+            language.set(languageState)
+            i18n.changeLanguage(languageState)
+            if (languageState === 'en') {
+                //setThemeArray(ThemesEn)
+            }
         }
         fetchData()
     }, [])

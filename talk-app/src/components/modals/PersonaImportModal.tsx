@@ -14,6 +14,7 @@ import { getPersonasFromFile } from 'src/server/database/logic.ts'
 import { createGroup, listGroups } from 'src/server/database/group.ts'
 import { createPersona } from 'src/server/database/persona.ts'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaImportModalProps {
     isOpened: boolean
@@ -26,6 +27,7 @@ const PersonaImportModal = ({
     setIsOpened,
     fetch,
 }: PersonaImportModalProps) => {
+    const { t } = useTranslation()
     const [isLoaded, setIsLoaded] = useState(false)
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [importedPersonas, setImportedPersonas] = useState<
@@ -97,7 +99,7 @@ const PersonaImportModal = ({
         <div>
             {isOpened && (
                 <DialogModal
-                    label={<div>ペルソナデータをインポートする</div>}
+                    label={<div>{t('personaImport.title')}</div>}
                     message={
                         <div className="ModalProps--personaImport">
                             {!isLoaded ? (
@@ -114,14 +116,19 @@ const PersonaImportModal = ({
                                         preview={false}
                                     />
                                     <p className="notes">
-                                        アップロードできるファイル形式：json
+                                        {t('personaImport.uploadStep.notes')}
                                     </p>
                                 </div>
                             ) : (
                                 <div className="import-step">
                                     <div className="top">
                                         <p className="text-left">
-                                            ●●人のペルソナデータが見つかりました。
+                                            <Trans
+                                                i18nKey={
+                                                    'personaImport.importStep.text'
+                                                }
+                                                values={{ n: '●●' }}
+                                            />
                                         </p>
                                         <div className="personas">
                                             <div className="list">
@@ -165,7 +172,9 @@ const PersonaImportModal = ({
                                     </div>
                                     <div className="bottom">
                                         <p className="text-left">
-                                            所属させるグループ名を指定してください。
+                                            {t(
+                                                'personaImport.importStep.setGroup'
+                                            )}
                                         </p>
                                         <SuggestForm
                                             onChange={(value) => {
@@ -183,21 +192,23 @@ const PersonaImportModal = ({
                         <div className="buttons">
                             {!isLoaded && (
                                 <Btn
-                                    label="確定"
+                                    label={t(
+                                        'personaImport.uploadStep.confirm'
+                                    )}
                                     onClick={() => setIsLoaded(true)}
                                     disabled={files.length === 0}
                                 />
                             )}
                             {isLoaded && (
                                 <Btn
-                                    label="戻る"
+                                    label={t('personaImport.importStep.back')}
                                     color="gray"
                                     onClick={() => setIsLoaded(false)}
                                 />
                             )}
                             {isLoaded && (
                                 <Btn
-                                    label="インポート"
+                                    label={t('personaImport.importStep.import')}
                                     onClick={async () => {
                                         await handleCreatePersona()
                                         handleDialogModalClose()

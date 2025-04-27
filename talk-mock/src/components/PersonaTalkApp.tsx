@@ -16,12 +16,14 @@ import UpperArrowShape from '@components/shapes/UpperArrowShape'
 import ChatBalloonSelf from '@components/ui/ChatBalloonSelf'
 import ChatBalloonOther from '@components/ui/ChatBalloonPersona'
 import { DummyTalkLog } from '@data/talk.data.ts'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
 }
 
 const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
+    const { t } = useTranslation()
     const bottomRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLDivElement>(null)
     const [messages, setMessages] = useState<MessageType[]>([])
@@ -196,7 +198,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                         <div
                             className={`label ${isTalkStarted ? 'label--hidden' : ''}`}
                         >
-                            トークを開始しましょう
+                            {t('personaTalk.input.initialMessage')}
                         </div>
                         <div ref={inputRef} className="input">
                             <AutoResizingTextarea
@@ -207,7 +209,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                 onCompositionEnd={() => setIsComposing(false)}
                                 minHeight={26}
                                 maxHeight={156}
-                                placeholder="質問してみてください"
+                                placeholder={t('personaTalk.input.placeholder')}
                                 singleLine={true}
                             />
                             <div className="control">

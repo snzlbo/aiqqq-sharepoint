@@ -28,6 +28,8 @@ const IdeaSkeleton = ({ type }: IdeaSkeletonProps) => {
                         <div className="inline-placeholder blinking-skeleton"></div>
                         <div className="inline-placeholder blinking-skeleton"></div>
                         <div className="inline-placeholder blinking-skeleton"></div>
+                        <div className="inline-placeholder blinking-skeleton"></div>
+                        <div className="inline-placeholder blinking-skeleton"></div>
                     </div>
                 </div>
             </div>

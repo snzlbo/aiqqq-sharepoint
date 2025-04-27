@@ -160,6 +160,10 @@ const IdeaDetailGroup = ({
                                     prevEl: swiperPrevButtonRef.current,
                                     nextEl: swiperNextButtonRef.current,
                                 }}
+                                allowTouchMove={true}
+                                breakpoints={{
+                                    768: {},
+                                }}
                                 onSwiper={(swiper) => {
                                     swiperRef.current = swiper
                                 }}

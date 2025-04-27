@@ -9,6 +9,7 @@ import {
     personaTalkOpened,
     talkStarted,
     talkLogRemoving,
+    language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
@@ -24,13 +25,13 @@ import Btn from 'package/mock-components/Btn'
 import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
 }
 const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
-    const defaultExpertPrompt =
-        '# サンプルプロンプト\n### ビッグファイブ特性スコア: 各項目を0-100でスコアリング\n\n- 開放性:\n- 誠実性\n- 外向性\n- 協調性\n- 神経症傾向'
+    const { t, i18n } = useTranslation()
     const isPersonaTalkOpened = useStore(personaTalkOpened)
     const personaTalkRef = useRef<HTMLDivElement>(null)
     const [isLogListOpen, setIsLogListOpen] = useState(false)
@@ -38,11 +39,16 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
         useState(false)
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
-    const [expertPrompt, setExpertPrompt] = useState(defaultExpertPrompt)
+    const [expertPrompt, setExpertPrompt] = useState('')
+    const currentLanguage = useStore(language)
 
     const personaData: PersonaTypes | undefined = personaList.find(
         (persona) => persona.id === currentPersonaId.get()
     )
+
+    useEffect(() => {
+        setExpertPrompt(t('dummy.individualConversationPrompt'))
+    }, [i18n, currentLanguage])
 
     useEffect(() => {
         if (isRemoveConfirmModalOpened) {
@@ -172,24 +178,34 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
 
                     {isRemoveConfirmModalOpened && (
                         <DialogModal
-                            label={<div>本当に削除しますか？</div>}
+                            label={
+                                <div>
+                                    {t('personaTalk.removeConfirmModal.title')}
+                                </div>
+                            }
                             message={
                                 <p>
-                                    削除すると戻すことができません。
-                                    <br />
-                                    本当によろしいですか？
+                                    <Trans
+                                        i18nKey={
+                                            'personaTalk.removeConfirmModal.text'
+                                        }
+                                    />
                                 </p>
                             }
                             control={(handleDialogModalClose) => (
                                 <div className="buttons">
                                     <Btn
-                                        label="いいえ"
+                                        label={t(
+                                            'personaTalk.removeConfirmModal.no'
+                                        )}
                                         color="secondly"
                                         border="gray"
                                         onClick={handleDialogModalClose}
                                     />
                                     <Btn
-                                        label="確定"
+                                        label={t(
+                                            'personaTalk.removeConfirmModal.confirm'
+                                        )}
                                         onClick={() => {
                                             talkLogRemoving.set(true)
                                             handleDialogModalClose()
@@ -205,14 +221,16 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
 
                     {isExpertSettingModalOpened && (
                         <LargeModal
-                            title="個別会話プロンプト編集"
+                            title={t('personaTalk.expertSettingModal.title')}
                             children={(handleLargeModalClose) => (
                                 <div>
                                     <div className="ModalProps--promptFieldGroup">
                                         <p>
-                                            チャット画面での会話の答え方や口調をチューニングできます。
-                                            <br />
-                                            現在開いているペルソナの会話プロンプトのみに影響します。
+                                            <Trans
+                                                i18nKey={
+                                                    'personaTalk.expertSettingModal.text'
+                                                }
+                                            />
                                         </p>
                                         <div className="ModalProps--promptField">
                                             <AutoResizingTextarea
@@ -228,16 +246,22 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                 modifier={'Textarea'}
                                             />
                                             {expertPrompt !==
-                                                defaultExpertPrompt && (
+                                                t(
+                                                    'dummy.individualConversationPrompt'
+                                                ) && (
                                                 <div className="reset">
                                                     <Btn
                                                         size="sm"
-                                                        label="デフォルトプロンプトに戻す"
+                                                        label={t(
+                                                            'personaTalk.expertSettingModal.revert'
+                                                        )}
                                                         color="secondly"
                                                         border="gray"
                                                         onClick={() => {
                                                             setExpertPrompt(
-                                                                defaultExpertPrompt
+                                                                t(
+                                                                    'dummy.individualConversationPrompt'
+                                                                )
                                                             )
                                                         }}
                                                     />
@@ -248,13 +272,17 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                     <div className="control">
                                         <div className="buttons">
                                             <Btn
-                                                label="キャンセル"
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.cancel'
+                                                )}
                                                 color="secondly"
                                                 border="gray"
                                                 onClick={handleLargeModalClose}
                                             />
                                             <Btn
-                                                label="保存"
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.save'
+                                                )}
                                                 onClick={handleLargeModalClose}
                                             />
                                         </div>

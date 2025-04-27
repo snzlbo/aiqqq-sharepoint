@@ -10,9 +10,10 @@ type SelectOptionProps = {
 
 type SelectProps = {
     options?: SelectOptionProps[]
+    defaultValue?: string
 }
 
-const Select = ({ options = [] }: SelectProps) => {
+const Select = ({ options = [], defaultValue }: SelectProps) => {
     const pulldownRef = useRef<HTMLDivElement>(null)
     const [isFocused, setIsFocused] = useState(false)
     const [label, setLabel] = useState('')
@@ -22,6 +23,10 @@ const Select = ({ options = [] }: SelectProps) => {
     useEffect(() => {
         if (options?.length !== 0) {
             setLabel(options[0].label)
+        }
+
+        if (options?.length !== 0 && defaultValue) {
+            optionSelect(defaultValue, () => {})
         }
     }, [])
 

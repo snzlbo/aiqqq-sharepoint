@@ -3,9 +3,10 @@ import type {Scene} from "./Scene.type.ts";
 
 interface Props {
     title:string,
-    scenes:Scene[]
+    scenes:Scene[],
+    scenes_en:Scene[]
 }
-const { title, scenes } = Astro.props;
+const { title, scenes, scenes_en } = Astro.props;
 ---
 
 <section>
@@ -22,7 +23,25 @@ const { title, scenes } = Astro.props;
     </ul>
 </section>
 
+<section>
+    <h1>{title}（英語）</h1>
+    <ul>
+        {scenes_en.map((scene) => (
+                <li>
+                    <p>{scene.id}</p>
+                    <a href={scene.url}>{scene.name}</a>
+                    <p>{scene.state}</p>
+                    {scene.description && <p>{scene.description}</p>}
+                </li>
+        ))}
+    </ul>
+</section>
+
 <style>
+
+    body,html {
+        @apply bg-grayscale-0;
+    }
 
     section {
         @apply grid gap-10 p-10;

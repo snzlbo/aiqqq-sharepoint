@@ -3,6 +3,7 @@ import type { PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import TripleArrowShape from '@components/shapes/TripleArrowShape'
 import PersonaProfile from '@components/PersonaProfile'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaRegisterEditorProps {
     draft: PersonaTypes | null
@@ -28,13 +29,14 @@ const PersonaRegisterEditor = ({
     setIsImageSettingModalOpened,
     setIsEditConfirmModalOpened,
 }: PersonaRegisterEditorProps) => {
+    const { t } = useTranslation()
     return (
         <div className="editor">
             <p className="label">
-                ペルソナ説明文章：
+                {t('personaRegister.personaDescription.label')}
                 <br />
                 <span className="notes">
-                    文章は直接編集していただくことも可能です。
+                    {t('personaRegister.personaDescription.notes')}
                 </span>
             </p>
             <div

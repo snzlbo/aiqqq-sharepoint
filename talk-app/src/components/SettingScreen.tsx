@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import {
@@ -15,8 +15,10 @@ import Select from 'package/mock-components/Select'
 import Toggle from 'package/mock-components/Toggle'
 import DialogModal from 'package/mock-components/DialogModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 const SettingScreen = () => {
+    const { t, i18n } = useTranslation()
     const settingRef = useRef<HTMLDivElement>(null)
     const [isExpertModeOnModalOpened, setIsExpertModeOnModalOpened] =
         useState(false)
@@ -69,44 +71,67 @@ const SettingScreen = () => {
                     <div className="inner">
                         <div className="grid gap-16">
                             <div className="grid gap-10">
-                                <h2 className="title">設定</h2>
+                                <h2 className="title">{t('setting.title')}</h2>
                                 <ul className="TermList">
                                     <li className="item">
-                                        <div>言語</div>
+                                        <div>{t('setting.language.label')}</div>
                                         <div>
                                             <Select
                                                 options={[
                                                     {
-                                                        label: '日本語',
+                                                        label: t(
+                                                            'setting.language.options.ja'
+                                                        ),
                                                         value: 'ja',
-                                                        onSelect: () => {},
+                                                        onSelect: () => {
+                                                            i18n.changeLanguage(
+                                                                'ja'
+                                                            )
+                                                        },
                                                     },
                                                     {
-                                                        label: '英語',
+                                                        label: t(
+                                                            'setting.language.options.en'
+                                                        ),
                                                         value: 'en',
-                                                        onSelect: () => {},
+                                                        onSelect: () => {
+                                                            i18n.changeLanguage(
+                                                                'en'
+                                                            )
+                                                        },
                                                     },
                                                 ]}
+                                                defaultValue={t(
+                                                    `setting.language.options.${i18n.language}`
+                                                )}
                                             />
                                         </div>
                                     </li>
                                     <li className="item">
-                                        <div>ペルソナを全て削除する</div>
+                                        <div>
+                                            {t(
+                                                'setting.deleteAllPersona.label'
+                                            )}
+                                        </div>
                                         <div>
                                             <Btn
                                                 size="sm"
-                                                label="削除"
+                                                label={t(
+                                                    'setting.deleteAllPersona.button.label'
+                                                )}
                                                 color="secondly"
                                                 border="gray"
                                             />
                                         </div>
                                     </li>
                                     <li className="item">
-                                        <div>よくあるご質問</div>
+                                        <div>{t('setting.faq.label')}</div>
                                         <div>
                                             <Btn
                                                 size="sm"
-                                                label="FAQ"
+                                                label={t(
+                                                    'setting.faq.button.label'
+                                                )}
                                                 color="secondly"
                                                 border="gray"
                                                 onClick={handleFaqOpen}
@@ -121,11 +146,17 @@ const SettingScreen = () => {
                                         <li className="item item--border-bold-primary">
                                             <div className="grid gap-1">
                                                 <div className="text-base font-bold">
-                                                    エキスパートモード
+                                                    {t(
+                                                        'setting.expertMode.label'
+                                                    )}
                                                 </div>
-                                                <p className="text-[13px] leading-[1.6] text-grayscale-600">
-                                                    エキスパートモードはプロンプトの書き換えが可能になります。
-                                                </p>
+                                                {!isExpertMode && (
+                                                    <p className="text-[13px] leading-[1.6] text-grayscale-600">
+                                                        {t(
+                                                            'setting.expertMode.notes'
+                                                        )}
+                                                    </p>
+                                                )}
                                             </div>
                                             <div>
                                                 <Toggle
@@ -137,39 +168,168 @@ const SettingScreen = () => {
                                             </div>
                                         </li>
                                     </ul>
+                                </div>
+                                <div>
+                                    <h3 className="heading">
+                                        {t('setting.personaExtraction.label')}
+                                    </h3>
                                     <ul className="TermList">
                                         <li className="item">
-                                            <div className="grid gap-1">
-                                                <div>
-                                                    ペルソナ抽出プロンプト
-                                                </div>
-                                                <p className="text-xs leading-[1.6] text-grayscale-600">
-                                                    ファイルからペルソナを抽出するプロンプトを編集できます。
-                                                </p>
+                                            <div>
+                                                {t(
+                                                    'setting.defaultLanguageModel.label'
+                                                )}
                                             </div>
                                             <div>
-                                                <Btn
-                                                    size="sm"
-                                                    label="編集"
-                                                    color="secondly"
-                                                    border="gray"
-                                                />
+                                                {isExpertMode && (
+                                                    <Select
+                                                        options={[
+                                                            {
+                                                                label: 'ChatGPT',
+                                                                value: 'Chatgpt',
+                                                                onSelect:
+                                                                    () => {},
+                                                            },
+                                                            {
+                                                                label: '言語モデル2',
+                                                                value: 'dummy2',
+                                                                onSelect:
+                                                                    () => {},
+                                                            },
+                                                            {
+                                                                label: '言語モデル3',
+                                                                value: 'dummy3',
+                                                                onSelect:
+                                                                    () => {},
+                                                            },
+                                                        ]}
+                                                    />
+                                                )}
                                             </div>
                                         </li>
                                         <li className="item">
                                             <div className="grid gap-1">
-                                                <div>全体会話プロンプト</div>
-                                                <p className="text-xs leading-[1.6] text-grayscale-600">
-                                                    チャット画面での会話の答え方や口調をチューニングできます。
+                                                <p>
+                                                    {t(
+                                                        'setting.personaExtractionPrompt.label'
+                                                    )}
                                                 </p>
+                                                {!isExpertMode && (
+                                                    <p className="text-[13px] leading-[1.6] text-grayscale-600">
+                                                        {t(
+                                                            'setting.personaExtractionPrompt.notes'
+                                                        )}
+                                                    </p>
+                                                )}
                                             </div>
                                             <div>
-                                                <Btn
-                                                    size="sm"
-                                                    label="編集"
-                                                    color="secondly"
-                                                    border="gray"
-                                                />
+                                                {isExpertMode && (
+                                                    <Btn
+                                                        size="sm"
+                                                        label={t(
+                                                            'setting.common.edit'
+                                                        )}
+                                                        color="secondly"
+                                                        border="gray"
+                                                    />
+                                                )}
+                                            </div>
+                                        </li>
+                                        <li className="item">
+                                            <div className="grid gap-1">
+                                                <p>
+                                                    {t(
+                                                        'setting.globalConversationPrompt.label'
+                                                    )}
+                                                </p>
+                                                {!isExpertMode && (
+                                                    <p className="text-[13px] leading-[1.6] text-grayscale-600">
+                                                        {t(
+                                                            'setting.globalConversationPrompt.notes'
+                                                        )}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div>
+                                                {isExpertMode && (
+                                                    <Btn
+                                                        size="sm"
+                                                        label={t(
+                                                            'setting.common.edit'
+                                                        )}
+                                                        color="secondly"
+                                                        border="gray"
+                                                    />
+                                                )}
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h3 className="heading">
+                                        {t('setting.generateImage.label')}
+                                    </h3>
+                                    <ul className="TermList">
+                                        <li className="item">
+                                            <div>
+                                                {t(
+                                                    'setting.defaultImageGenerationModel.label'
+                                                )}
+                                            </div>
+                                            <div>
+                                                {isExpertMode && (
+                                                    <Select
+                                                        options={[
+                                                            {
+                                                                label: 'dall-e-2',
+                                                                value: 'dall-e-2',
+                                                                onSelect:
+                                                                    () => {},
+                                                            },
+                                                            {
+                                                                label: '言語モデル2',
+                                                                value: 'dummy2',
+                                                                onSelect:
+                                                                    () => {},
+                                                            },
+                                                            {
+                                                                label: '言語モデル3',
+                                                                value: 'dummy3',
+                                                                onSelect:
+                                                                    () => {},
+                                                            },
+                                                        ]}
+                                                    />
+                                                )}
+                                            </div>
+                                        </li>
+                                        <li className="item">
+                                            <div className="grid gap-1">
+                                                <p>
+                                                    {t(
+                                                        'setting.profileImageGenerationPrompt.label'
+                                                    )}
+                                                </p>
+                                                {!isExpertMode && (
+                                                    <p className="text-[13px] leading-[1.6] text-grayscale-600">
+                                                        {t(
+                                                            'setting.profileImageGenerationPrompt.notes'
+                                                        )}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div>
+                                                {isExpertMode && (
+                                                    <Btn
+                                                        size="sm"
+                                                        label={t(
+                                                            'setting.common.edit'
+                                                        )}
+                                                        color="secondly"
+                                                        border="gray"
+                                                    />
+                                                )}
                                             </div>
                                         </li>
                                     </ul>
@@ -177,20 +337,28 @@ const SettingScreen = () => {
                             </div>
                             <div>
                                 <h3 className="heading heading--large">
-                                    その他リンク
+                                    {t('setting.otherLinks.label')}
                                 </h3>
                                 <ul className="TermList">
                                     <li className="item">
                                         <div className="grid gap-1">
-                                            <div>AIQQQ FLASHを開く</div>
+                                            <div>
+                                                {t(
+                                                    'setting.openAIQQQFLASH.label'
+                                                )}
+                                            </div>
                                             <p className="text-xs leading-[1.6] text-grayscale-600">
-                                                瞬時にアイデアを生成するAIブレストシステムです。電通やクライアント企業の任意のデータを学習させながら、事業や商品、コミュニケーションなどあらゆるアイデアを生成することができます。
+                                                {t(
+                                                    'setting.openAIQQQFLASH.notes'
+                                                )}
                                             </p>
                                         </div>
                                         <div>
                                             <Btn
                                                 size="sm"
-                                                label="AIQQQ FLASH"
+                                                label={t(
+                                                    'setting.openAIQQQFLASH.button.label'
+                                                )}
                                                 color="secondly"
                                                 border="gray"
                                             />
@@ -202,7 +370,7 @@ const SettingScreen = () => {
                         <div className="flex justify-center mt-[80px]">
                             <Btn
                                 size="sm"
-                                label="ログアウト"
+                                label={t('setting.logout.label')}
                                 color="secondly"
                             />
                         </div>
@@ -222,10 +390,10 @@ const SettingScreen = () => {
 
             {isExpertModeOnModalOpened && (
                 <DialogModal
-                    label={<div>エキスパートモード</div>}
+                    label={<div>{t('setting.expertModeOnModal.label')}</div>}
                     message={
                         <div className="ModalProps--passwordField">
-                            <p>パスワードを入力してください</p>
+                            <p>{t('setting.expertModeOnModal.text')}</p>
                             <div>
                                 <input
                                     className="TextField"
@@ -237,9 +405,11 @@ const SettingScreen = () => {
                                 />
                             </div>
                             <p className="notes">
-                                パスワードの発行は事務局にお問い合わせください。
-                                <br />
-                                sample@sample.com
+                                <Trans
+                                    i18nKey={t(
+                                        'setting.expertModeOnModal.notes'
+                                    )}
+                                />
                             </p>
                         </div>
                     }
@@ -247,7 +417,7 @@ const SettingScreen = () => {
                         <div>
                             <div className="buttons">
                                 <Btn
-                                    label="確定"
+                                    label={t('setting.common.confirm')}
                                     onClick={() => {
                                         exportMode.set(true)
                                         handleDialogModalClose()
@@ -266,25 +436,25 @@ const SettingScreen = () => {
 
             {isExpertModeOffModalOpened && (
                 <DialogModal
-                    label={<div>エキスパートモードをOFFにする</div>}
+                    label={<div>{t('setting.expertModeOffModal.label')}</div>}
                     message={
                         <p>
-                            編集したプロンプトはデフォルトに戻ります。
-                            <br />
-                            よろしいですか？
+                            <Trans
+                                i18nKey={t('setting.expertModeOffModal.text')}
+                            />
                         </p>
                     }
                     control={(handleDialogModalClose) => (
                         <div>
                             <div className="buttons">
                                 <Btn
-                                    label="キャンセル"
+                                    label={t('setting.common.cancel')}
                                     color="secondly"
                                     border="gray"
                                     onClick={handleDialogModalClose}
                                 />
                                 <Btn
-                                    label="確定"
+                                    label={t('setting.common.confirm')}
                                     onClick={() => {
                                         exportMode.set(false)
                                         handleDialogModalClose()

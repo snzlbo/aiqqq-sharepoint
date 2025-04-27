@@ -6,6 +6,7 @@ import Btn from 'package/mock-components/Btn.tsx'
 import CrossShape from 'package/mock-components/shapes/CrossShape.tsx'
 import type { SearchHistory } from '../../types/SearchHistory.types'
 import { listSearchHistories } from 'src/server/database/searchHistory'
+import { useTranslation } from 'react-i18next'
 
 interface SuggestFormProps {
     onChange: (value: string) => void
@@ -20,6 +21,7 @@ const SuggestForm = ({
     suggestWords,
     role = 'set-group',
 }: SuggestFormProps) => {
+    const { t } = useTranslation()
     const suggestWordsOther = suggestWords
 
     const themeFieldRef = useRef<HTMLInputElement>(null)
@@ -42,9 +44,9 @@ const SuggestForm = ({
     const label = () => {
         switch (role) {
             case 'filter-group':
-                return '表示中のグループ'
+                return t('suggestForm.filterGroup.currentGroups')
             default: // 'set-group' のとき
-                return 'その他'
+                return t('suggestForm.setGroup.other')
         }
     }
 
@@ -127,7 +129,9 @@ const SuggestForm = ({
                     className={`field ${currentInput.trim() === '' ? 'field--empty' : 'field--inputted'}`}
                 >
                     <span className="text">
-                        {currentInput ? currentInput : 'グループ名を入力(必須)'}
+                        {currentInput
+                            ? currentInput
+                            : t('suggestForm.enterGroupName')}
                     </span>
                 </button>
             )}
@@ -142,8 +146,8 @@ const SuggestForm = ({
                                 color="secondly"
                                 label={
                                     currentInput.trim() === ''
-                                        ? '絞込'
-                                        : `絞込：${currentInput}`
+                                        ? t('suggestForm.filterGroup.label')
+                                        : `${t('suggestForm.filterGroup.label')}：${currentInput}`
                                 }
                                 onClick={handleThemeFieldFocusToggle}
                             />
@@ -165,7 +169,7 @@ const SuggestForm = ({
                         setIsSuggestKeywordsOpen(!isSuggestKeywordsOpen)
                     }
                     type="text"
-                    placeholder="グループ名を入力(必須)"
+                    placeholder={t('suggestForm.enterGroupName')}
                 />
                 <button
                     className={`delete ${currentInput.trim() === '' ? 'delete--hidden' : ''}`}
@@ -207,8 +211,8 @@ const SuggestForm = ({
                     ) : (
                         <li className="category">
                             {partialMatch.length === 0
-                                ? 'マッチするグループはありません'
-                                : 'マッチしたグループ'}
+                                ? t('suggestForm.noMatchedGroup')
+                                : t('suggestForm.matchedGroup')}
                         </li>
                     )}
 

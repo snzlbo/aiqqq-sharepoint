@@ -14,6 +14,7 @@ export type StoresType = {
     initialCurrentPersonaId?: string
     isOnboardingOpened?: boolean
     isShowOptionalOnboarding?: boolean
+    languageState?: 'ja' | 'en'
     //追加予定
 }
 
@@ -60,6 +61,8 @@ export const sortOrder = atom<'ASC' | 'DESC'>('ASC')
 export const onboardingOpened = atom<boolean>(false)
 
 export const showOptionalOnboarding = atom<boolean>(true)
+
+export const language = atom<'ja' | 'en'>('ja')
 
 export const exportMode = atom<boolean>(false)
 

@@ -97,3 +97,99 @@ export const CombineDummyPersonaData: PersonaTypes[] = [
     ...numberedDummyPersonaData1,
     ...numberedDummyPersonaData2,
 ]
+
+/**
+ * 英語用ダミー配列
+ */
+export const DummyPersonaDataEn: PersonaTypes[] = [
+    {
+        id: 'hash',
+        name: 'Test Taro',
+        profile_description:
+            '## (ダミー)Detailed personality\n\n\n### Values and beliefs: Please select the top 3 most and least important values.\n\n1. Self-directed: Emphasis on independent thought and action, creativity, and exploration.\n\n2. Stimulation: Seeks excitement, novelty, and challenges in life.\n\n3. Hedonism: Pursues personal pleasure and sensory satisfaction.\n\n4. Achievement: Emphasis on demonstrating ability according to social standards through personal success.\n\n5. Power: Emphasis on social rank and status, dominance and control over people and resources.\n6. Safety: Emphasis on safety, harmony, and stability in society, relationships, and self.\n\n7. Conformity: Emphasis on the inhibition of behaviors, tendencies, and impulses that go against societal expectations and norms.\n\n8. Tradition: Emphasis on respect, acceptance, and commitment to the customs and ideas offered by culture and religion.',
+        other_description:
+            'Carefully crafted design Social media influencers Carefully crafted design Carefully crafted design',
+        original_file_path: person1Image.src,
+        thumb_file_path: person1Image.src,
+        created_at: '',
+        extraction_prompt: '',
+        format_extraction_prompt: '',
+        chat_prompt: '',
+        status: 'done',
+        dalle_prompt: '',
+        group: 'HONDA作業',
+    },
+    {
+        id: 'hash',
+        name: 'Eri Tanaka',
+        profile_description:
+            '## (ダミー)Detailed personality\n\n\n### Values and beliefs: Please select the top 3 most and least important values.\n\n1. Self-directed: Emphasis on independent thought and action, creativity, and exploration.\n\n2. Stimulation: Seeks excitement, novelty, and challenges in life.\n\n3. Hedonism: Pursues personal pleasure and sensory satisfaction.\n\n4. Achievement: Emphasis on demonstrating ability according to social standards through personal success.\n\n5. Power: Emphasis on social rank and status, dominance and control over people and resources.\n6. Safety: Emphasis on safety, harmony, and stability in society, relationships, and self.\n\n7. Conformity: Emphasis on the inhibition of behaviors, tendencies, and impulses that go against societal expectations and norms.\n\n8. Tradition: Emphasis on respect, acceptance, and commitment to the customs and ideas offered by culture and religion.',
+        other_description:
+            'Mid-level employee in the CS department of an IT company, living in Tokyo',
+        original_file_path: person2Image.src,
+        thumb_file_path: person2Image.src,
+        created_at: '',
+        extraction_prompt: '',
+        format_extraction_prompt: '',
+        chat_prompt: '',
+        status: 'done',
+        dalle_prompt: '',
+        group: 'Test Group',
+    },
+    {
+        id: 'hash',
+        name: 'For long namesFor long namesFor long namesFor long namesFor long names\n',
+        profile_description:
+            '## (ダミー)Detailed personality\n\n\n### Values and beliefs: Please select the top 3 most and least important values.\n\n1. Self-directed: Emphasis on independent thought and action, creativity, and exploration.\n\n2. Stimulation: Seeks excitement, novelty, and challenges in life.\n\n3. Hedonism: Pursues personal pleasure and sensory satisfaction.\n\n4. Achievement: Emphasis on demonstrating ability according to social standards through personal success.\n\n5. Power: Emphasis on social rank and status, dominance and control over people and resources.\n6. Safety: Emphasis on safety, harmony, and stability in society, relationships, and self.\n\n7. Conformity: Emphasis on the inhibition of behaviors, tendencies, and impulses that go against societal expectations and norms.\n\n8. Tradition: Emphasis on respect, acceptance, and commitment to the customs and ideas offered by culture and religion.',
+        other_description:
+            'Long title influencerLong title influencerLong title influencerLong title influencerLong title influencerLong title influencer\n',
+        original_file_path: person2Image.src,
+        thumb_file_path: person2Image.src,
+        created_at: '',
+        extraction_prompt: '',
+        format_extraction_prompt: '',
+        chat_prompt: '',
+        status: 'done',
+        dalle_prompt: '',
+        group: '',
+    },
+]
+
+export const DummyPersonaGroupDataEn: PersonaGroupTypes[] = [
+    {
+        id: 'dummyGroupHash1',
+        name: 'Home appliance manufacturer website renewal',
+        personaList: [],
+    },
+    {
+        id: 'dummyGroupHash2',
+        name: 'Test Group',
+        personaList: [],
+    },
+]
+
+const expandedDummyPersonaDataEn: PersonaTypes[] = Array.from(
+    { length: DummyPersonaDataEn.length * 4 },
+    (_, i) => DummyPersonaDataEn[i % DummyPersonaDataEn.length]
+)
+const numberedDummyPersonaDataEn1: PersonaTypes[] =
+    expandedDummyPersonaDataEn.map((persona) => ({
+        ...persona,
+        id: Math.random().toString(36).substring(2, 10),
+        group_id: 'dummyGroupHash1',
+        group: 'Home appliance manufacturer website renewal',
+    }))
+numberedDummyPersonaData1[0].id = 'test' //モックの初期表示用の1つ目のペルソナのid
+
+const numberedDummyPersonaDataEn2: PersonaTypes[] =
+    expandedDummyPersonaDataEn.map((persona) => ({
+        ...persona,
+        id: Math.random().toString(36).substring(2, 10),
+        group_id: 'dummyGroupHash2',
+        group: 'Test Group',
+    }))
+
+export const CombineDummyPersonaDataEn: PersonaTypes[] = [
+    ...numberedDummyPersonaDataEn1,
+    ...numberedDummyPersonaDataEn2,
+]

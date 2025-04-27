@@ -7,6 +7,7 @@ import {
     bottomAppBarOpened,
     homeOpened,
     homePositionShift,
+    language,
     personaRegisterOpened,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
@@ -23,14 +24,14 @@ import PersonaRegisterEditor from '@components/PersonaRegisterEditor'
 import DialogModal from 'package/mock-components/DialogModal'
 import ExpertExtractPromptSettingModal from '@components/modals/ExpertExtractPromptSettingModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaRegisterProps {
     onCreate: (persona: PersonaTypes) => void
 }
 
 const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
-    const defaultPrompt =
-        '## 基本情報\n\n- 性別\n- 年齢\n- 職業\n- 年収\n- 在住地域（市町村）\n- 結婚有無\n- 家族構成\n- 生活家族構成\n- 趣味\n\n## 詳細な人格\n\n### ビッグファイブ特性スコア: 各項目を0-100でスコアリング\n\n- 開放性:\n- 誠実性\n- 外向性\n- 協調性\n- 神経症傾向\n\n### 価値観と信念: 最も重視する価値、重視しない価値それぞれのTOP3を選択してください。\n\n1. 自己主導：独立した思考と行動、創造性、探求を重視する。\n2. 刺激：興奮、新規性、人生における挑戦を求める。\n3. 快楽主義：自己の喜びや感覚的な満足を追求する。\n4. 達成：個人的な成功を通じて社会的な基準に従って能力を示すことを重視する。\n5. 権力：社会的地位とステータス、人やリソースの支配や制御を重視する。\n6. 安全：社会、関係、自己の安全性、調和、安定を重視する。\n7. 同調：社会的期待や規範に反する行動、傾向、衝動の抑制を重視する。\n8. 伝統：文化や宗教によって提供される習慣や考えの尊重、受容、関与を重'
+    const { t, i18n } = useTranslation()
     const registerRef = useRef<HTMLDivElement>(null)
     const layoutRef = useRef<HTMLDivElement>(null)
     const isPersonaRegisterOpened = useStore(personaRegisterOpened)
@@ -42,13 +43,15 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
     // 手動入力モードとファイル入力モードそれぞれの状態の定義
     const [isFileMode, setIsFileMode] = useState(false)
-    const [manualPrompt, setManualPrompt] = useState(defaultPrompt)
+    const [manualPrompt, setManualPrompt] = useState('')
     const [manualDraft, setManualDraft] = useState<PersonaTypes | null>(null)
     const [filePrompt, setFilePrompt] = useState('')
     const [fileDraft, setFileDraft] = useState<PersonaTypes | null>(null)
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
     const [isEditConfirmModalOpened, setIsEditConfirmModalOpened] =
+        useState(false)
+    const [isResetConfirmModalOpened, setIsResetConfirmModalOpened] =
         useState(false)
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
@@ -61,6 +64,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const setPrompt = (prompt: string) =>
         isFileMode ? setFilePrompt(prompt) : setManualPrompt(prompt)
 
+    const currentLanguage = useStore(language)
+
     const onBeforeClose = () => {
         useCrossFadeOutSetting(registerRef, homePositionShift)
         homeOpened.set(true)
@@ -72,7 +77,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         setIsFileMode(false)
         setIsExtractedOnce(false)
         setExtractionSource([])
-        setManualPrompt(defaultPrompt)
+        setManualPrompt(t('dummy.personaRegisterDefaultPrompt'))
         setManualDraft(null)
         setFilePrompt('')
         setFileDraft(null)
@@ -112,7 +117,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
             setIsExtractedOnce(true)
             setIsPromptExtracting(false)
             setFilePrompt(
-                '#画像から抽出したプロンプトをここに表示\n\n' + defaultPrompt
+                '#画像から抽出したプロンプトをここに表示\n\n' +
+                    t('dummy.personaRegisterDefaultPrompt')
             )
         }, 3000)
     }
@@ -138,6 +144,10 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     }
 
     useEffect(() => {
+        setManualPrompt(t('dummy.personaRegisterDefaultPrompt'))
+    }, [i18n, currentLanguage])
+
+    useEffect(() => {
         if (isExpertSettingModalOpened) {
             BackfaceScrollingDisabled.set(true)
             return
@@ -156,19 +166,25 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     >
                         <div className="PersonaRegister">
                             <div className="head">
-                                <h2 className="title">ペルソナ生成</h2>
+                                <h2 className="title">
+                                    {t('personaRegister.title')}
+                                </h2>
                                 <div className="grid gap-3">
                                     <div className="toggle">
                                         <KeywordToggle
                                             value={!isFileMode}
                                             trueOption={{
-                                                label: '手動入力',
+                                                label: t(
+                                                    'personaRegister.manualMode.label'
+                                                ),
                                                 onSelect: () => {
                                                     switchInputMode('manual')
                                                 },
                                             }}
                                             falseOption={{
-                                                label: 'ファイルから入力',
+                                                label: t(
+                                                    'personaRegister.fileMode.label'
+                                                ),
                                                 onSelect: () => {
                                                     switchInputMode('file')
                                                 },
@@ -179,14 +195,17 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                         <div className="guide">
                                             {!manualDraft ? (
                                                 <p>
-                                                    ペルソナを規定する文章を入力して生成するを押してください。
-                                                    <br />
+                                                    {t(
+                                                        'personaRegister.manualMode.guide1'
+                                                    )}
                                                 </p>
                                             ) : (
                                                 <p>
-                                                    名前と属性を入力してください。
-                                                    <br />
-                                                    属性はその人となりがわかるような文章にするとあとで探しやすいです。またグループを設定することもできます。
+                                                    <Trans
+                                                        i18nKey={
+                                                            'personaRegister.manualMode.guide2'
+                                                        }
+                                                    />
                                                 </p>
                                             )}
                                         </div>
@@ -237,7 +256,9 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                     className={`group group--center ${!draft ? 'group--show' : 'group--hide'}`}
                                 >
                                     <Btn
-                                        label="生成する"
+                                        label={t(
+                                            'personaRegister.common.generate'
+                                        )}
                                         color="primary"
                                         onClick={handleGenerate}
                                         disabled={
@@ -252,16 +273,18 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                 >
                                     <Btn
                                         size="sm"
-                                        label="戻る"
+                                        label={t('personaRegister.common.back')}
                                         color="secondly"
                                         border="none"
                                         onClick={() =>
-                                            setIsEditConfirmModalOpened(true)
+                                            setIsResetConfirmModalOpened(true)
                                         }
                                     />
                                     <Btn
                                         size="sm"
-                                        label="確定する"
+                                        label={t(
+                                            'personaRegister.common.confirm'
+                                        )}
                                         color="quaternary"
                                         border="none"
                                         onClick={handleRegisterSubmit}
@@ -279,25 +302,37 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
                     {isEditConfirmModalOpened && (
                         <DialogModal
-                            label={<div>ペルソナ説明文章を変更しますか？</div>}
+                            label={
+                                <div>
+                                    {t(
+                                        'personaRegister.editConfirmModal.title'
+                                    )}
+                                </div>
+                            }
                             message={
                                 <p>
-                                    変更すると、生成されたペルソナの
-                                    <br />
-                                    名前や画像、属性などが削除されます。
+                                    <Trans
+                                        i18nKey={
+                                            'personaRegister.editConfirmModal.message'
+                                        }
+                                    />
                                 </p>
                             }
                             control={(handleDialogModalClose) => (
                                 <div>
                                     <div className="buttons">
                                         <Btn
-                                            label="キャンセル"
+                                            label={t(
+                                                'personaRegister.editConfirmModal.cancel'
+                                            )}
                                             color="secondly"
                                             border="gray"
                                             onClick={handleDialogModalClose}
                                         />
                                         <Btn
-                                            label="変更する"
+                                            label={t(
+                                                'personaRegister.editConfirmModal.change'
+                                            )}
                                             onClick={() => {
                                                 setDraft(null)
                                                 handleDialogModalClose()
@@ -308,6 +343,46 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                             )}
                             onModalClose={() =>
                                 setIsEditConfirmModalOpened(false)
+                            }
+                        />
+                    )}
+
+                    {isResetConfirmModalOpened && (
+                        <DialogModal
+                            message={
+                                <p>
+                                    <Trans
+                                        i18nKey={
+                                            'personaRegister.resetConfirmModal.message'
+                                        }
+                                    />
+                                </p>
+                            }
+                            control={(handleDialogModalClose) => (
+                                <div>
+                                    <div className="buttons">
+                                        <Btn
+                                            label={t(
+                                                'personaRegister.resetConfirmModal.no'
+                                            )}
+                                            color="secondly"
+                                            border="gray"
+                                            onClick={handleDialogModalClose}
+                                        />
+                                        <Btn
+                                            label={t(
+                                                'personaRegister.resetConfirmModal.yes'
+                                            )}
+                                            onClick={() => {
+                                                setDraft(null)
+                                                handleDialogModalClose()
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+                            onModalClose={() =>
+                                setIsResetConfirmModalOpened(false)
                             }
                         />
                     )}

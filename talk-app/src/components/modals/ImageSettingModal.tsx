@@ -12,6 +12,7 @@ import { useStore } from '@nanostores/react'
 import { currentPrompts } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
 import { generateImage } from 'src/server/utils/imageApi'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface ImageSettingModalProps {
     isOpened: boolean
@@ -28,6 +29,7 @@ const ImageSettingModal = ({
     setDraft,
     handleGenerateImage,
 }: ImageSettingModalProps) => {
+    const { t } = useTranslation()
     const prompts = useStore(currentPrompts)
     const defaultPrompt = useMemo(() => {
         return prompts?.img_gen_prompt
@@ -72,20 +74,22 @@ const ImageSettingModal = ({
         <div>
             {isOpened && (
                 <DialogModal
-                    label={<div>プロフィール写真変更</div>}
+                    label={<div>{t('imageSetting.title')}</div>}
                     message={
                         <div className="ModalProps--toggleContents">
                             <div className="toggle-switch">
                                 <KeywordToggle
                                     value={isFileMode}
                                     trueOption={{
-                                        label: '画像アップロード',
+                                        label: t('imageSetting.fileMode.label'),
                                         onSelect: () => {
                                             setIsFileMode(true)
                                         },
                                     }}
                                     falseOption={{
-                                        label: '再生成',
+                                        label: t(
+                                            'imageSetting.regenerateMode.label'
+                                        ),
                                         onSelect: () => {
                                             setIsFileMode(false)
                                         },
@@ -108,16 +112,20 @@ const ImageSettingModal = ({
                                         }}
                                     />
                                     <p className="notes">
-                                        形式：jpgもしくはpng
-                                        <br />
-                                        サイズ：XX MBまで
+                                        <Trans
+                                            i18nKey={
+                                                'imageSetting.fileMode.notes'
+                                            }
+                                        />
                                     </p>
                                 </div>
                             ) : (
                                 <div className="ModalProps--promptWithSettings">
                                     <div className="setting-item">
                                         <div className="text-sm">
-                                            モデル選択
+                                            {t(
+                                                'imageSetting.regenerateMode.selectModel.label'
+                                            )}
                                         </div>
                                         <div>
                                             <Select
@@ -157,7 +165,9 @@ const ImageSettingModal = ({
                                             <div className="reset">
                                                 <Btn
                                                     size="sm"
-                                                    label="デフォルトプロンプトに戻す"
+                                                    label={t(
+                                                        'imageSetting.regenerateMode.revert'
+                                                    )}
                                                     color="secondly"
                                                     border="gray"
                                                     onClick={() => {
@@ -174,7 +184,7 @@ const ImageSettingModal = ({
                     control={(handleDialogModalClose) => (
                         <div className="buttons">
                             <Btn
-                                label="確定"
+                                label={t('imageSetting.common.confirm')}
                                 onClick={async () => {
                                     isFileMode
                                         ? handleUploadImage()

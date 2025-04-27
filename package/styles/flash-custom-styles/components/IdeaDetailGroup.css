@@ -63,6 +63,22 @@
                     transform: translate(-580px, -50%);
                 }
             }
+
+            @media screen and (max-width: 1020px) {
+                .btn {
+                    @apply w-[52px] h-[52px];
+                }
+
+                &.navigation--next {
+                    @apply right-0;
+                    transform: translate(0, -50%) rotate(180deg);
+                }
+
+                &.navigation--prev {
+                    @apply left-0;
+                    transform: translate(0, -50%);
+                }
+            }
         }
     }
 }

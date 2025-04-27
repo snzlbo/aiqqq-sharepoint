@@ -7,6 +7,7 @@ import PersonaPlaceholder from '@assets/images/persona-placeholder.webp'
 import SuggestForm from './ui/SuggestForm.tsx'
 import { listGroups } from 'src/server/database/group.ts'
 import type { Group } from 'src/types/Group.types.ts'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaProfileProps {
     isEdit: boolean
@@ -29,6 +30,7 @@ const PersonaProfile = ({
     setGroupName,
     onClickUpdateImage,
 }: PersonaProfileProps) => {
+    const { t } = useTranslation()
     const [groups, setGroups] = useState<Group[]>([])
 
     const groupNames = useMemo(() => {
@@ -154,7 +156,9 @@ const PersonaProfile = ({
                 {draft &&
                     (isEdit || isDuplicate ? (
                         <div className="group">
-                            <div className="text-grayscale-600">グループ</div>
+                            <div className="text-grayscale-600">
+                                {t('persona.group.label')}
+                            </div>
                             <div className="update">
                                 <SuggestForm
                                     onChange={(value) => {

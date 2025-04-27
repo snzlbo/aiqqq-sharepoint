@@ -4,6 +4,7 @@ import CrossShape from 'package/mock-components/shapes/CrossShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
 import { getChatLogsByPersonaId } from 'src/server/database/chatlog.ts'
 import type { Chatlog, ChatlogCreatedAt } from '../types/Chatlog.types.ts'
+import { useTranslation } from 'react-i18next'
 
 
 interface PersonaTalkLogListProps {
@@ -14,6 +15,7 @@ const PersonaTalkLogList = ({
     isLogListOpen,
     setIsLogListOpen,
 }: PersonaTalkLogListProps) => {
+    const { t, i18n } = useTranslation()
     const logListRef = useRef<HTMLDivElement>(null)
 
     const personaId = currentPersonaId.get()
@@ -48,7 +50,9 @@ const PersonaTalkLogList = ({
         >
             <div className="container">
                 <div className="head">
-                    <div className="label">会話履歴</div>
+                    <div className="label">
+                        {t('personaTalk.settings.options.history.label')}
+                    </div>
                     <button
                         className="IconBtn"
                         onClick={() => {

@@ -1,16 +1,18 @@
 import { multipleSelectMode, groupFilterWord, sortOrder } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import { useStore } from '@nanostores/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import SuggestForm from '@components/ui/SuggestForm.tsx'
 import type { PersonaGroupTypes } from '../types/Persona.types.ts'
+import { useTranslation } from 'react-i18next'
 
 interface ListSettingProps {
     personaGroups: PersonaGroupTypes[]
 }
 
 const ListSetting = ({ personaGroups }: ListSettingProps) => {
-    const [currentSortOrderLabel, setCurrentSortOrderLabel] = useState('並替')
+    const { t, i18n } = useTranslation()
+    const [currentSortOrderLabel, setCurrentSortOrderLabel] = useState('')
     const isMultipleSelectMode = useStore(multipleSelectMode)
     const currentSortOrder = useStore(sortOrder)
     const groupNameList: (string | undefined)[] = personaGroups.map(
@@ -20,11 +22,17 @@ const ListSetting = ({ personaGroups }: ListSettingProps) => {
         (groupName) => groupName !== undefined
     )
 
+    useEffect(() => {
+        setCurrentSortOrderLabel(t('listSetting.group.setting.sort.label'))
+    }, [i18n.language])
+
     // ソート機能
     const toggleSortOrder = () => {
         sortOrder.set(currentSortOrder === 'desc' ? 'asc' : 'desc')
         setCurrentSortOrderLabel(
-            sortOrder.get() === 'asc' ? '並替：昇順' : '並替：降順'
+            sortOrder.get() === 'asc'
+                ? `${t('listSetting.group.setting.sort.label')}：${t('listSetting.group.setting.sort.asc')}`
+                : `${t('listSetting.group.setting.sort.label')}：${t('listSetting.group.setting.sort.desc')}`
         )
     }
 
@@ -32,7 +40,9 @@ const ListSetting = ({ personaGroups }: ListSettingProps) => {
         <div className="ListSettings">
             {!isMultipleSelectMode && (
                 <div className="group">
-                    <div className="text-[13px]">グループ</div>
+                    <div className="text-[13px]">
+                        {t('listSetting.group.label')}
+                    </div>
                     <div className="functions">
                         <div className="group-filter">
                             <SuggestForm
@@ -54,20 +64,26 @@ const ListSetting = ({ personaGroups }: ListSettingProps) => {
             )}
 
             <div className="group">
-                <div className="text-[13px]">ペルソナ</div>
+                <div className="text-[13px]">
+                    {t('listSetting.persona.label')}
+                </div>
                 <div className="functions">
                     {isMultipleSelectMode ? (
                         <Btn
                             size="sm-icon"
                             color="primary"
-                            label="選択モードを終了"
+                            label={t(
+                                'listSetting.persona.setting.multipleSelect.exit'
+                            )}
                             onClick={() => multipleSelectMode.set(false)}
                         />
                     ) : (
                         <Btn
                             size="sm-icon"
                             color="secondly"
-                            label="複数選択"
+                            label={t(
+                                'listSetting.persona.setting.multipleSelect.label'
+                            )}
                             onClick={() => multipleSelectMode.set(true)}
                         />
                     )}
