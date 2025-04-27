@@ -9,7 +9,7 @@ import {
     personaTalkOpened,
     talkStarted,
     talkLogRemoving,
-    currentTalkLogConvoId
+    currentTalkLogConvoId,
     language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
