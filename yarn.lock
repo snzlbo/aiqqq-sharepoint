@@ -5007,6 +5007,7 @@ __metadata:
     "@types/react-dom": "npm:^19"
     astro: "npm:^5.2.6"
     autoprefixer: "npm:^10.4.20"
+    i18next: "npm:^25.0.1"
     nanostores: "npm:^0.11.4"
     postcss: "npm:^8.5.2"
     prettier: "npm:^3.5.2"
@@ -5015,6 +5016,7 @@ __metadata:
     react-dom: "npm:^19.0.0"
     react-dropzone: "npm:^14.3.8"
     react-flip-toolkit: "npm:^7.2.4"
+    react-i18next: "npm:^15.5.1"
     tailwindcss: "npm:^3"
     uuidv4: "npm:^6.2.13"
   languageName: unknown
