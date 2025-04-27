@@ -10,6 +10,7 @@ export type StoresType = {
     isSettingOpened?: boolean
     isOnboardingOpened?: boolean
     isShowOptionalOnboarding?: boolean
+    languageState?: 'ja' | 'en'
     //追加予定
     isNoContent?: boolean //モックでコンテンツなしの状態を確認するためのみ使用します
 }
@@ -56,4 +57,5 @@ export const showOptionalOnboarding = atom<boolean>(true)
 
 export const exportMode = atom<boolean>(false)
 
+export const language = atom<'ja' | 'en'>('ja')
 //追加予定

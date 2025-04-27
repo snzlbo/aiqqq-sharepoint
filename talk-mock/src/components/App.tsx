@@ -20,6 +20,7 @@ import {
     multipleSelectMode,
     onboardingOpened,
     showOptionalOnboarding,
+    language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { PersonaGroupTypes, PersonaTypes } from '../types/Persona.types.ts'
@@ -36,8 +37,12 @@ import Onboarding from '@components/Onboarding'
 import {
     DummyPersonaGroupData,
     CombineDummyPersonaData,
+    DummyPersonaGroupDataEn,
+    CombineDummyPersonaDataEn,
 } from '@data/persona.data'
 import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
+import { Trans, useTranslation } from 'react-i18next'
+import '../i18n/config.ts'
 
 const App = ({
     isBackfaceScrollingDisabled = false,
@@ -51,7 +56,9 @@ const App = ({
     initialCurrentPersonaId = 'test',
     isOnboardingOpened = false,
     isShowOptionalOnboarding = true,
+    languageState = 'ja',
 }: StoresType) => {
+    const { t, i18n } = useTranslation()
     let hasRunInitialEffect = false
     const [personaList, setPersonaList] = useState<PersonaTypes[]>(
         CombineDummyPersonaData
@@ -97,8 +104,25 @@ const App = ({
             currentPersonaId.set(initialCurrentPersonaId)
             onboardingOpened.set(isOnboardingOpened)
             showOptionalOnboarding.set(isShowOptionalOnboarding)
+            language.set(languageState)
+            i18n.changeLanguage(languageState)
+
+            if (languageState === 'en') {
+                //setThemeArray(ThemesEn)
+            }
         }
     }, [])
+
+    useEffect(() => {
+        //モック用ダミーデータの切り替え
+        if (i18n.language === 'en') {
+            setPersonaList(CombineDummyPersonaDataEn)
+            setPersonaGroups(DummyPersonaGroupDataEn)
+        } else {
+            setPersonaList(CombineDummyPersonaData)
+            setPersonaGroups(DummyPersonaGroupData)
+        }
+    }, [i18n.language])
 
     /**
      * ホーム画面の開閉時の処理

@@ -1,30 +1,33 @@
 import React, { useRef, useEffect, useState } from 'react'
-import { filterStatus } from '@store/store.ts'
+import { filterStatus, language } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { type FilterCriteria } from '../types/filter.types.ts'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { useTranslation } from 'react-i18next'
 
 const ListSettings = () => {
+    const { t } = useTranslation()
     const pulldownRef = useRef<HTMLDivElement>(null)
-    const [filterLabel, setFilterLabel] = useState('none')
+    const [filterLabel, setFilterLabel] = useState(t('filter.label'))
     const [isFilterFocused, setIsFilterFocused] = useState(false)
     const isFilterStatus = useStore(filterStatus)
+    const currentLanguage = useStore(language)
 
     const getFilterLabel = (filterCriteria: FilterCriteria) => {
         switch (filterCriteria) {
             case 'bookmark':
-                return 'ブックマークで絞り込む'
+                return t('filter.bookmarked')
             case 'url':
-                return '画像生成済で絞り込む'
+                return t('filter.generated')
             case 'none':
             default:
-                return '絞込'
+                return t('filter.label')
         }
     }
 
     useEffect(() => {
         setFilterLabel(getFilterLabel(isFilterStatus))
-    }, [isFilterStatus])
+    }, [isFilterStatus, currentLanguage])
 
     const handleFilterToggle = () => {
         setIsFilterFocused(!isFilterFocused)
@@ -61,7 +64,7 @@ const ListSettings = () => {
                                         handleFilterCriteria('url')
                                     }}
                                 >
-                                    画像生成済で絞り込む
+                                    {t('filter.generated')}
                                 </button>
                             )}
                             {isFilterStatus !== 'bookmark' && (
@@ -72,7 +75,7 @@ const ListSettings = () => {
                                         handleFilterCriteria('bookmark')
                                     }}
                                 >
-                                    ブックマークで絞り込む
+                                    {t('filter.bookmarked')}
                                 </button>
                             )}
                             {isFilterStatus !== 'none' && (
@@ -83,7 +86,7 @@ const ListSettings = () => {
                                         handleFilterCriteria('none')
                                     }}
                                 >
-                                    絞り込み解除
+                                    {t('filter.clear')}
                                 </button>
                             )}
                         </div>

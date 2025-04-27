@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import CheckShape from '@components/shapes/CheckShape'
+import { useTranslation } from 'react-i18next'
 
 const PersonaCard = ({
     id,
@@ -37,6 +38,7 @@ const PersonaCard = ({
     onCreated = () => {},
     ...flipProps
 }: PersonaTypes) => {
+    const { t } = useTranslation()
     const personaCardRef = useRef<HTMLLIElement>(null)
     const [isCreating, setIsCreating] = useState(is_creating)
     const [selected, setSelected] = useState(false)
@@ -121,7 +123,7 @@ const PersonaCard = ({
                             <span>
                                 <PersonShape />
                             </span>
-                            <span>詳細</span>
+                            <span>{t('persona.persona.details')}</span>
                         </button>
                     </div>
                     <div className="item">
@@ -132,7 +134,7 @@ const PersonaCard = ({
                             <span>
                                 <BalloonShape />
                             </span>
-                            <span>トークする</span>
+                            <span>{t('persona.persona.chat')}</span>
                         </button>
                     </div>
                 </div>

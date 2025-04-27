@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react'
 import LoadingDotShape from '@components/shapes/LoadingDotsShape.tsx'
 import DummyImage from '@assets/images/placeholder/image1.webp'
 import CopyShape from 'package/mock-components/shapes/CopyShape.tsx'
+import { useTranslation } from 'react-i18next'
 
 interface IdeaDetailProps {
     theme: IdeaThemeType
@@ -33,6 +34,7 @@ const IdeaDetail = ({
     onGenerateImage,
     onShowImage,
 }: IdeaDetailProps) => {
+    const { t } = useTranslation()
     const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
 
     useEffect(() => {
@@ -57,15 +59,15 @@ const IdeaDetail = ({
         <div className={`IdeaDetail`}>
             <div className="head">
                 <dl className="term">
-                    <dt className="label">theme:</dt>
+                    <dt className="label">{t('idea.theme.label')}:</dt>
                     <dd>{theme.name}</dd>
                 </dl>
                 <dl className="term">
-                    <dt className="label">keywords:</dt>
+                    <dt className="label">{t('idea.group.keyword')}:</dt>
                     <dd>
                         {group.keywords.length !== 0
                             ? group.keywords.join(', ')
-                            : 'なし'}
+                            : t('idea.group.none')}
                     </dd>
                 </dl>
             </div>
@@ -105,7 +107,9 @@ const IdeaDetail = ({
                                             height={30}
                                         />
                                     </div>
-                                    <div className="text">画像を生成する</div>
+                                    <div className="text">
+                                        {t('idea.idea.generateImage')}
+                                    </div>
                                     {idea.is_generating && (
                                         <div className="dot">
                                             <LoadingDotShape />
@@ -130,10 +134,12 @@ const IdeaDetail = ({
                         <div>{idea.description}</div>
                     </div>
                     <div className="copy">
-                        <div className="text-xs">プロンプトのコピー</div>
+                        <div className="text-xs">
+                            {t('idea.idea.copyPrompt')}
+                        </div>
                         <div className="prompts">
                             <Btn
-                                label="アイデア"
+                                label={t('idea.idea.idea')}
                                 color="transparent"
                                 border="gray"
                                 icon={<CopyShape />}
@@ -142,7 +148,7 @@ const IdeaDetail = ({
                                 }
                             />
                             <Btn
-                                label="画像"
+                                label={t('idea.idea.image')}
                                 color="transparent"
                                 border="gray"
                                 icon={<CopyShape />}
@@ -155,7 +161,7 @@ const IdeaDetail = ({
                 </div>
                 <div className="control">
                     <Btn
-                        label="パワーポイントでダウンロードする"
+                        label={t('idea.idea.exportPPT')}
                         color="primary"
                         icon={<DownloadShape />}
                     />

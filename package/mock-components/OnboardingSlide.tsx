@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import ArrowShape from './shapes/ArrowShape.tsx'
 import Btn from './Btn.tsx'
-import SmallCheckShape from './shapes/SmallCheckShape.tsx'
+import SmallCheckShape from './shapes/SmallCheckShape'
+import { useTranslation } from 'react-i18next'
 
 interface OnboardingSlideProps {
     isOpen: boolean
@@ -23,6 +24,7 @@ const OnboardingSlide = ({
     totalSlides = 0,
     requireSlide = false,
 }: OnboardingSlideProps) => {
+    const { t } = useTranslation()
     const [hiddenNextTime, setHiddenNextTime] = useState(false)
     const [slides, setSlides] = useState<number[]>([])
 
@@ -59,7 +61,7 @@ const OnboardingSlide = ({
                                     <SmallCheckShape />
                                 </div>
                                 <span className="text-xs">
-                                    次回から表示しない
+                                    {t('onboardingSlide.dontShowAgain')}
                                 </span>
                             </label>
                         </div>
@@ -82,7 +84,11 @@ const OnboardingSlide = ({
                         </button>
                     )}
                     <Btn
-                        label={requireSlide ? 'はじめる' : '進む'}
+                        label={
+                            requireSlide
+                                ? t('onboardingSlide.confirmed')
+                                : t('onboardingSlide.next')
+                        }
                         onClick={goNext}
                     />
                 </div>

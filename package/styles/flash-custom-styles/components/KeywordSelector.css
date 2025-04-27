@@ -3,7 +3,8 @@
         @apply relative flex flex-wrap gap-2 px-3 py-2 border border-grayscale-150 rounded-lg min-h-[48px] bg-secondly;
 
         .placeholder {
-            @apply absolute top-[1px] left-6 text-sm leading-[46px] text-grayscale-450;
+            @apply absolute top-[1px] left-6 text-sm leading-[46px] text-grayscale-450 overflow-hidden whitespace-nowrap;
+            width: calc(100% - 70px);
         }
 
         .manual {

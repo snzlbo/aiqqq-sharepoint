@@ -4,6 +4,7 @@ import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import PenShape from '@components/shapes/PenShape'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PersonaPlaceholder from '@assets/images/persona-placeholder.webp'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaProfileProps {
     isEdit: boolean
@@ -24,6 +25,7 @@ const PersonaProfile = ({
     setDraft,
     onClickUpdateImage,
 }: PersonaProfileProps) => {
+    const { t } = useTranslation()
     return (
         <div className="PersonaProfile">
             <div className="grid gap-5">
@@ -125,7 +127,9 @@ const PersonaProfile = ({
                 {draft &&
                     (isEdit || isDuplicate ? (
                         <div className="group">
-                            <div className="text-grayscale-600">グループ</div>
+                            <div className="text-grayscale-600">
+                                {t('persona.group.label')}
+                            </div>
                             <div className="update">
                                 <input
                                     type="text"

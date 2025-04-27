@@ -3,6 +3,7 @@ import type { PersonaTypes } from '../types/Persona.types.ts'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PersonaProfile from '@components/PersonaProfile'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaDetailEditorProps {
     isEdit: boolean
@@ -19,6 +20,7 @@ const PersonaDetailEditor = ({
     draft,
     setDraft,
 }: PersonaDetailEditorProps) => {
+    const { t } = useTranslation()
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
     const splitString = (value: string = '') => {
@@ -32,7 +34,9 @@ const PersonaDetailEditor = ({
                     <div className="inner">
                         <div className="title">
                             <div className="label">PERSONA</div>
-                            <div className="text-sm">ペルソナ詳細</div>
+                            <div className="text-sm">
+                                {t('personaDetail.title')}
+                            </div>
                         </div>
                         <PersonaProfile
                             isEdit={isEdit}
@@ -50,7 +54,9 @@ const PersonaDetailEditor = ({
                     className={`detail ${isEdit || isDuplicate ? 'edit' : 'default'}`}
                 >
                     <div className="grid gap-6 text-sm">
-                        <p className="text-grayscale-600">ペルソナ説明文章</p>
+                        <p className="text-grayscale-600">
+                            {t('personaDetail.personaDescription.label')}
+                        </p>
                         <div className="leading-[1.6]">
                             {isEdit || isDuplicate ? (
                                 <div className="update">
@@ -59,7 +65,8 @@ const PersonaDetailEditor = ({
                                         onChange={(e) =>
                                             setDraft({
                                                 ...draft,
-                                                profile_description: e.target.value,
+                                                profile_description:
+                                                    e.target.value,
                                             })
                                         }
                                         minHeight={100}
@@ -69,15 +76,15 @@ const PersonaDetailEditor = ({
                                 </div>
                             ) : (
                                 <div>
-                                    {splitString(value?.profile_description).map(
-                                        (string: string, index: number) => {
-                                            return string.match(/\n/) ? (
-                                                <br key={index} />
-                                            ) : (
-                                                <span key={index}>{string}</span>
-                                            )
-                                        }
-                                    )}
+                                    {splitString(
+                                        value?.profile_description
+                                    ).map((string: string, index: number) => {
+                                        return string.match(/\n/) ? (
+                                            <br key={index} />
+                                        ) : (
+                                            <span key={index}>{string}</span>
+                                        )
+                                    })}
                                 </div>
                             )}
                         </div>
