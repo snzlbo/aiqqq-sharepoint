@@ -33,6 +33,39 @@ export const DummyTalkList = [
     },
 ]
 
+export const DummyTalkListEn = [
+    {
+        date: '2025.3.19',
+        time: '12:21',
+        title: 'Title Title Title Title Title Title Title Title Title',
+    },
+    {
+        date: '2025.3.19',
+        time: '09:12',
+        title: 'Title Title Title Title Title Title Title Title Title',
+    },
+    {
+        date: '2025.3.19',
+        time: '09:00',
+        title: 'Title Title Title Title Title',
+    },
+    {
+        date: '2025.3.16',
+        time: '12:21',
+        title: 'Title Title Title Title Title Title Title Title Title',
+    },
+    {
+        date: '2025.3.16',
+        time: '09:12',
+        title: 'Title Title Title Title Title Title Title Title Title',
+    },
+    {
+        date: '2025.3.16',
+        time: '09:00',
+        title: 'Title Title Title Title Title',
+    },
+]
+
 export const DummyTalkLog: MessageType[] = [
     {
         id: '',
