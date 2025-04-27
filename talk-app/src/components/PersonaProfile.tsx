@@ -40,6 +40,14 @@ const PersonaProfile = ({
         return [...names, '未設定']
     }, [groups])
 
+    const currentGroupName = useMemo(() => {
+        if (value) {
+            const group = groups.find((group) => group.id === value.group_id)
+            return group ? group.name : 'グループが見つかりません'
+        }
+        return 'グループが見つかりません'
+    }, [value, groups])
+
     const fetchData = useCallback(async () => {
         const groupsData = await listGroups()
         setGroups(groupsData)
@@ -171,16 +179,19 @@ const PersonaProfile = ({
                                         }
                                     }}
                                     role="set-group"
+                                    defaultValue={
+                                        groups.find(
+                                            (group) =>
+                                                group.id === draft.group_id
+                                        )?.name ?? ''
+                                    }
                                     onFocus={() => {}}
                                     suggestWords={groupNames}
                                 />
                             </div>
                         </div>
                     ) : (
-                        <div>
-                            {groups.find((group) => group.id === value?.id)
-                                ?.name || 'グループが見つかりません'}
-                        </div>
+                        <div>{currentGroupName}</div>
                     ))}
             </div>
         </div>

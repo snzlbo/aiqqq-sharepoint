@@ -48,7 +48,9 @@ const PersonaRegisterEditor = ({
                     className={'Textarea Textarea--grayscale-100'}
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
-                    disabled={isFileMode && !isExtractedOnce}
+                    disabled={
+                        (isFileMode && !isExtractedOnce) || isPersonaGenerating
+                    }
                 ></textarea>
                 <div
                     className={`dot ${isPromptExtracting ? 'dot--extracting' : ''}`}

@@ -179,8 +179,19 @@ const BottomAppBar = ({
                                     )
                                     const url = URL.createObjectURL(file)
                                     const a = document.createElement('a')
+                                    const now = new Date()
+                                    const formattedDate = new Intl.DateTimeFormat('ja-JP', {
+                                        year: 'numeric',
+                                        month: '2-digit',
+                                        day: '2-digit',
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        second: '2-digit',
+                                        hour12: false,
+                                        timeZone: 'Asia/Tokyo',
+                                    }).format(now).replace(/\//g, '-').replace(/, /g, '_').replace(/:/g, '-')
                                     a.href = url
-                                    a.download = 'personas.json'
+                                    a.download = `Personadata_${formattedDate}.json`
                                     a.click()
                                     URL.revokeObjectURL(url)
                                     onModalClose()

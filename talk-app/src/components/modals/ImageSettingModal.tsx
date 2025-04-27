@@ -47,6 +47,12 @@ const ImageSettingModal = ({
             img_gen_model: value,
         })
     }
+
+    const fileSizeExceeded = useMemo(() => {
+        const totalSize = files.reduce((sum, file) => sum + (file.size || 0), 0)
+        return totalSize > 1 * 1024 * 1024 // 1MB in bytes
+    }, [files])
+
     const handleUploadImage = () => {
         if (files && files[0]) {
             const reader = new FileReader()
@@ -68,7 +74,9 @@ const ImageSettingModal = ({
         }
     }
 
-    useEffect(() => {}, [files])
+    useEffect(() => {
+        setFiles([])
+    }, [isFileMode])
 
     return (
         <div>
@@ -111,13 +119,21 @@ const ImageSettingModal = ({
                                             maxFiles: 1,
                                         }}
                                     />
-                                    <p className="notes">
-                                        <Trans
-                                            i18nKey={
-                                                'imageSetting.fileMode.notes'
-                                            }
-                                        />
-                                    </p>
+                                    {!fileSizeExceeded ? (
+                                        <p className="notes">
+                                            <Trans
+                                                i18nKey={
+                                                    'imageSetting.fileMode.notes'
+                                                }
+                                                values={{ size: '1' }}
+                                            />
+                                        </p>
+                                    ) : (
+                                        <p className="notes">
+                                            File Size exceeded. Please upload a
+                                            smaller file.
+                                        </p>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="ModalProps--promptWithSettings">
@@ -191,7 +207,10 @@ const ImageSettingModal = ({
                                         : handleGenerateImage()
                                     handleDialogModalClose()
                                 }}
-                                disabled={isFileMode && files.length === 0}
+                                disabled={
+                                    isFileMode &&
+                                    (files.length === 0 || fileSizeExceeded)
+                                }
                             />
                         </div>
                     )}

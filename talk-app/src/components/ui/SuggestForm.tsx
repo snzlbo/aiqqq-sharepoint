@@ -12,6 +12,7 @@ interface SuggestFormProps {
     onChange: (value: string) => void
     onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void
     suggestWords: string[]
+    defaultValue?: string
     role?: 'set-group' | 'filter-group'
 }
 
@@ -19,6 +20,7 @@ const SuggestForm = ({
     onChange,
     onFocus,
     suggestWords,
+    defaultValue = '',
     role = 'set-group',
 }: SuggestFormProps) => {
     const { t } = useTranslation()
@@ -30,7 +32,7 @@ const SuggestForm = ({
     const optionsRef = useRef<HTMLUListElement>(null)
     const [isFieldFocused, setIsFieldFocused] = useState(false)
     const [isSuggestKeywordsOpen, setIsSuggestKeywordsOpen] = useState(false)
-    const [currentInput, setCurrentInput] = useState('')
+    const [currentInput, setCurrentInput] = useState(defaultValue)
     const [searchHistories, setSearchHistories] = useState<SearchHistory[]>([])
 
     useEffect(() => {

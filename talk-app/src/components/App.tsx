@@ -71,7 +71,7 @@ const App = ({
     isHomeOpened = false,
     isFaqOpened = false,
     isSettingOpened = false,
-    isOnboardingOpened = false,
+    isOnboardingOpened,
     isShowOptionalOnboarding = true,
     languageState = 'ja',
 }: StoresType) => {
@@ -115,7 +115,7 @@ const App = ({
             : undefined
         const groupedData = await listPersonasByGroup(
             filterGroup?.id,
-            currentSortOrder
+            sortOrder.get()
         )
         setGroups(groupsData)
         setPersonaList(personas)
@@ -150,16 +150,23 @@ const App = ({
             faqOpened.set(isFaqOpened)
             settingOpened.set(isSettingOpened)
             currentPersonaId.set(null)
-            onboardingOpened.set(isOnboardingOpened)
             showOptionalOnboarding.set(isShowOptionalOnboarding)
             language.set(languageState)
             i18n.changeLanguage(languageState)
+            const onboardingStatus = localStorage.getItem('onboardingOpened')
+            if (onboardingStatus !== null) {
+                onboardingOpened.set(onboardingStatus === 'false')
+            }
             if (languageState === 'en') {
                 //setThemeArray(ThemesEn)
             }
         }
         fetchData()
     }, [])
+
+    useEffect(() => {
+        getPersonaList()
+    }, [currentSortOrder])
 
     /**
      * ホーム画面の開閉時の処理
@@ -416,7 +423,6 @@ const App = ({
             </div>
             <PersonaDetail
                 handleGroupSelection={handleGroupSelection}
-                personaList={personaList}
                 onDuplicate={CreatePersona}
                 fetch={getPersonaList}
                 onDelete={async (id: number) => {

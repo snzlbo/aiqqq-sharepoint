@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import {
@@ -18,11 +18,10 @@ import PersonaDetailEditor from '@components/PersonaDetailEditor'
 import BalloonShape from '@components/shapes/BalloonShape'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
-import { updatePersona } from 'src/server/database/persona.ts'
+import { getPersonaById, updatePersona } from 'src/server/database/persona.ts'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaDetailProps {
-    personaList: PersonaTypes[]
     onDuplicate: (
         persona: CreatePersonaDto,
         group_name?: string
@@ -33,7 +32,6 @@ interface PersonaDetailProps {
 }
 
 const PersonaDetail = ({
-    personaList,
     onDuplicate,
     onDelete,
     fetch,
@@ -48,19 +46,32 @@ const PersonaDetail = ({
     const [isRemoveConfirmModalOpened, setIsRemoveConfirmModalOpened] =
         useState(false)
     const isPersonaDetailOpened = useStore(personaDetailOpened)
-    const initialValue: PersonaTypes | undefined = personaList.find(
-        (persona) => persona.id === currentPersonaId.get()
-    )
+    const personaId = useStore(currentPersonaId)
+    // const initialValue: PersonaTypes | undefined = personaList.find(
+    //     (persona) => persona.id === currentPersonaId.get()
+    // )
     const [value, setValue] = useState<PersonaTypes | null>(null) // 表示中の値
     const [draft, setDraft] = useState<PersonaTypes | null>(null) // ドラフトの値
     const [groupName, setGroupName] = useState<string | null>(null)
 
+    const fetchPersona = useCallback(
+        async (id: number) => {
+            const initialValue = await getPersonaById(id)
+            if (initialValue) {
+                setValue(initialValue)
+                setDraft(initialValue)
+            }
+        },
+        [personaId]
+    )
+
     useEffect(() => {
-        if (initialValue) {
-            setValue(initialValue)
-            setDraft(initialValue)
+        if (!personaId) {
+            return
         }
-    }, [initialValue])
+
+        fetchPersona(personaId)
+    }, [personaId])
 
     const onBeforeClose = () => {
         useCrossFadeOutSetting(personaDetailRef, homePositionShift)

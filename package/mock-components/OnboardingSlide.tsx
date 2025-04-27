@@ -10,6 +10,7 @@ interface OnboardingSlideProps {
     goNext: () => void
     goPrev?: () => void
     handleHiddenNextTime?: boolean
+    onHandleHiddenNextTime?: () => void
     slideNumber: number
     totalSlides?: number
     requireSlide?: boolean
@@ -20,6 +21,7 @@ const OnboardingSlide = ({
     goNext,
     goPrev,
     handleHiddenNextTime = false,
+    onHandleHiddenNextTime = () => {},
     slideNumber,
     totalSlides = 0,
     requireSlide = false,
@@ -53,9 +55,10 @@ const OnboardingSlide = ({
                                 <input
                                     type="checkbox"
                                     checked={hiddenNextTime}
-                                    onChange={(e) =>
-                                        setHiddenNextTime(e.target.checked)
-                                    }
+                                    onChange={(e) => {
+                                        setHiddenNextTime(e.target.checked);
+                                        onHandleHiddenNextTime();
+                                    }}
                                 />
                                 <div className="marker">
                                     <SmallCheckShape />

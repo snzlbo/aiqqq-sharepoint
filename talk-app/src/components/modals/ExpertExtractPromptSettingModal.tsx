@@ -1,8 +1,11 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import LargeModal from 'package/mock-components/LargeModal.tsx'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import { useTranslation } from 'react-i18next'
+import { useStore } from '@nanostores/react'
+import { currentPrompts } from '@store/store.ts'
+import useAnimationClose from 'package/hooks/useAnimationClose'
 
 interface ExpertExtractPromptSettingProps {
     isOpened: boolean
@@ -13,8 +16,9 @@ const ExpertExtractPromptSettingModal = ({
     setIsOpened,
 }: ExpertExtractPromptSettingProps) => {
     const { t } = useTranslation()
-    const defaultPrompt = t('dummy.expertExtractPrompt')
-    const defaultFormat = t('dummy.expertExtractFormat')
+    const prompts = useStore(currentPrompts)
+    const defaultPrompt = prompts?.gemini_extract_text_prompt ?? ''
+    const defaultFormat = prompts?.format_extraction_prompt ?? ''
     const [prompt, setPrompt] = useState(defaultPrompt)
     const [format, setFormat] = useState(defaultFormat)
 
@@ -98,7 +102,11 @@ const ExpertExtractPromptSettingModal = ({
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsOpened(false)}
+                    onModalClose={() => {
+                        setIsOpened(false)
+                        setPrompt(defaultPrompt)
+                        setFormat(defaultFormat)
+                    }}
                 />
             )}
         </div>

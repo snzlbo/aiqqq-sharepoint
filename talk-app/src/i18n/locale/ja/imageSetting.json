@@ -12,6 +12,7 @@
     },
     "fileMode": {
         "label": "画像アップロード",
-        "notes": "形式：jpgもしくはpng<br />サイズ：XX MBまで"
+        "notes": "形式：jpgもしくはpng<br />サイズ：{{size}} MBまで",
+        "exceededNotes": "形式：jpgもしくはpng<br />サイズ：{{size}} MBまで"
     }
 }

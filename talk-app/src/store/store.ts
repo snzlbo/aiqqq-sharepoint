@@ -55,9 +55,9 @@ export const selectedPersonaIds = atom<number[]>([])
 
 export const groupFilterWord = atom<string>('')
 
-export const sortOrder = atom<'ASC' | 'DESC'>('ASC')
+export const sortOrder = atom<'ASC' | 'DESC'>('DESC')
 
-export const onboardingOpened = atom<boolean>(false)
+export const onboardingOpened = atom<boolean>(true)
 
 export const showOptionalOnboarding = atom<boolean>(true)
 

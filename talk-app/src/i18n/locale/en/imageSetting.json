@@ -12,6 +12,7 @@
     },
     "fileMode": {
         "label": "Upload Image",
-        "notes": "Format: JPG or PNG, up to XX MB"
+        "notes": "Format: JPG or PNG, up to {{size}} MB",
+        "exceededNotes": "形式：jpgもしくはpng<br />サイズ：{{size}} MBまで"
     }
 }

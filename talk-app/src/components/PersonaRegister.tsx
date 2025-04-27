@@ -59,6 +59,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         useState(false)
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
+    const [isCloseConfirmModalOpened, setIsCloseConfirmModalOpened] =
+        useState(false)
     const [isExtractedOnce, setIsExtractedOnce] = useState(false)
     const [groupName, setGroupName] = useState<string | null>(null)
 
@@ -93,15 +95,26 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         setExtractionSource([])
         setManualPrompt(t('dummy.personaRegisterDefaultPrompt'))
         setManualDraft(null)
+        setIsCloseConfirmModalOpened(false)
         setFilePrompt(
             '#画像から抽出したプロンプトをここに表示\n\n' +
                 t('dummy.personaRegisterDefaultPrompt')
         )
+        setIsPersonaGenerating(false)
+        setIsPromptExtracting(false)
         setFileDraft(null)
     }
 
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
         useAnimationClose(onBeforeClose, onClose)
+
+    const handleOnClose = () => {
+        if (isPersonaGenerating || isPromptExtracting) {
+            setIsCloseConfirmModalOpened(true)
+            return
+        }
+        handleClose()
+    }
 
     const switchInputMode = (mode: 'manual' | 'file') => {
         switch (mode) {
@@ -139,7 +152,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
             (prompts?.img_gen_prompt ?? '') +
                 '\n' +
                 (profile_description ?? prompt),
-            draft?.img_gen_model ?? 'dall-e-3'
+            draft?.img_gen_model ?? 'dall-e-3',
+            
         )
         setDraft((prev) => {
             return {
@@ -284,7 +298,10 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                 />
                             </div>
                         </div>
-                        <button className="IconBtn close" onClick={handleClose}>
+                        <button
+                            className="IconBtn close"
+                            onClick={handleOnClose}
+                        >
                             <LargeCrossShape />
                         </button>
 
@@ -343,6 +360,48 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     />
 
                     {/* 以下、モーダル要素 */}
+
+                    {
+                        // 編集中に閉じようとしたときのダイアログ
+                        isCloseConfirmModalOpened && (
+                            <DialogModal
+                                message={
+                                    <p>
+                                        <Trans
+                                            i18nKey={
+                                                'personaDetail.closeConfirmModal.text'
+                                            }
+                                        />
+                                    </p>
+                                }
+                                control={(handleDialogModalClose) => (
+                                    <div className="buttons">
+                                        <Btn
+                                            label={t(
+                                                'personaDetail.closeConfirmModal.no'
+                                            )}
+                                            color="secondly"
+                                            border="gray"
+                                            onClick={handleDialogModalClose}
+                                        />
+                                        <Btn
+                                            label={t(
+                                                'personaDetail.closeConfirmModal.close'
+                                            )}
+                                            onClick={() => {
+                                                handleClose()
+                                                homeOpened.set(true)
+                                                bottomAppBarOpened.set(true)
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                                onModalClose={() =>
+                                    setIsCloseConfirmModalOpened(false)
+                                }
+                            />
+                        )
+                    }
 
                     {isEditConfirmModalOpened && (
                         <DialogModal

@@ -178,6 +178,9 @@ const Onboarding = ({}: OnboardingProps) => {
                                     goPrev={() => setCurrentSlideNumber(1)}
                                     goNext={() => setIsRequireSlideOpened(true)}
                                     handleHiddenNextTime={true}
+                                    onHandleHiddenNextTime={() => {
+                                        localStorage.setItem('onboardingOpened', 'true')
+                                    }}
                                     slideNumber={2}
                                     totalSlides={totalSlides}
                                 />
