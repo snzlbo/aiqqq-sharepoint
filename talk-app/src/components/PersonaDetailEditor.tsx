@@ -6,6 +6,7 @@ import ImageSettingModal from '@components/modals/ImageSettingModal'
 import { generateImage } from 'src/server/utils/imageApi.ts'
 import { currentPrompts } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaDetailEditorProps {
     isEdit: boolean
@@ -22,8 +23,9 @@ const PersonaDetailEditor = ({
     value,
     draft,
     setDraft,
-    setGroupName
+    setGroupName,
 }: PersonaDetailEditorProps) => {
+    const { t } = useTranslation()
     const prompts = useStore(currentPrompts)
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
@@ -57,7 +59,9 @@ const PersonaDetailEditor = ({
                     <div className="inner">
                         <div className="title">
                             <div className="label">PERSONA</div>
-                            <div className="text-sm">ペルソナ詳細</div>
+                            <div className="text-sm">
+                                {t('personaDetail.title')}
+                            </div>
                         </div>
                         <PersonaProfile
                             isEdit={isEdit}
@@ -77,7 +81,9 @@ const PersonaDetailEditor = ({
                     className={`detail ${isEdit || isDuplicate ? 'edit' : 'default'}`}
                 >
                     <div className="grid gap-6 text-sm">
-                        <p className="text-grayscale-600">ペルソナ説明文章</p>
+                        <p className="text-grayscale-600">
+                            {t('personaDetail.personaDescription.label')}
+                        </p>
                         <div className="leading-[1.6]">
                             {isEdit || isDuplicate ? (
                                 <div className="update">

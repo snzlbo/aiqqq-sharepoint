@@ -22,12 +22,14 @@ import ChatBalloonSelf from '@components/ui/ChatBalloonSelf'
 import ChatBalloonOther from '@components/ui/ChatBalloonPersona'
 import { DummyTalkLog } from '@data/talk.data.ts'
 import { answer } from 'src/server/utils/chatApi.ts'
+import { useTranslation } from 'react-i18next'
 
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
 }
 
 const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
+    const { t } = useTranslation()
     const bottomRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLDivElement>(null)
     const [messages, setMessages] = useState<MessageLog[]>([])
@@ -40,7 +42,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const isTalkLogRemoving = useStore(talkLogRemoving)
     const isTalkCtlKeyMode = useStore(talkCtlKeyMode)
     const personaId = currentPersonaId.get()
-    const [currentPersona, setCurrentPersona] = useState<PersonaTypes>({} as PersonaTypes)
+    const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
+        {} as PersonaTypes
+    )
 
     useEffect(() => {
         if (!personaId) {
@@ -48,15 +52,17 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             return
         }
 
-        getPersonaById(personaId).then((persona) => {
-            if (!persona) {
-                console.error(`Persona with ID ${personaId} not found.`)
-                return
-            }
-            setCurrentPersona(persona)
-        }).catch((error) => {
-            console.error('Error fetching persona:', error)
-        })
+        getPersonaById(personaId)
+            .then((persona) => {
+                if (!persona) {
+                    console.error(`Persona with ID ${personaId} not found.`)
+                    return
+                }
+                setCurrentPersona(persona)
+            })
+            .catch((error) => {
+                console.error('Error fetching persona:', error)
+            })
 
         const storedConversationId = sessionStorage.getItem(
             `conversation_${personaId}`
@@ -133,7 +139,8 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 createChatLog({
                     persona_id: Number(personaId),
                     conversation_id: conversationId,
-                    content: updatedMessages[updatedMessages.length - 1].content,
+                    content:
+                        updatedMessages[updatedMessages.length - 1].content,
                     prompt: '',
                     role: 'assistant',
                     model: 'gpt-4o',
@@ -242,7 +249,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                         <div
                             className={`label ${isTalkStarted ? 'label--hidden' : ''}`}
                         >
-                            トークを開始しましょう
+                            {t('personaTalk.input.initialMessage')}
                         </div>
                         <div ref={inputRef} className="input">
                             <AutoResizingTextarea
@@ -253,7 +260,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                 onCompositionEnd={() => setIsComposing(false)}
                                 minHeight={26}
                                 maxHeight={156}
-                                placeholder="質問してみてください"
+                                placeholder={t('personaTalk.input.placeholder')}
                                 singleLine={true}
                             />
                             <div className="control">

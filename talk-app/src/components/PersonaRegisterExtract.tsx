@@ -4,6 +4,7 @@ import DropZone, {
 } from 'package/mock-components/DropZone'
 import Btn from 'package/mock-components/Btn'
 import TripleArrowShape from '@components/shapes/TripleArrowShape'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaRegisterExtractProps {
     extractionSource: UploadImageProps[]
@@ -19,6 +20,7 @@ const PersonaRegisterExtract = ({
     handleExtract,
     setIsExpertSettingModalOpened,
 }: PersonaRegisterExtractProps) => {
+    const { t } = useTranslation()
     return (
         <div className="extract">
             <div className="grid gap-[6px]">
@@ -33,21 +35,18 @@ const PersonaRegisterExtract = ({
                     }}
                     modifier="DropZone--secondly"
                 />
-                <p className="notes">
-                    アップロードできるファイル形式：Jpeg
-                    (参照したい資料をJpeg画像化してください)
-                </p>
+                <p className="notes">{t('personaRegister.fileMode.notes')}</p>
             </div>
             <div className="submit">
                 <Btn
-                    label="抽出する"
+                    label={t('personaRegister.fileMode.extract')}
                     onClick={handleExtract}
                     disabled={
                         extractionSource.length === 0 || isPromptExtracting
                     }
                 />
                 <Btn
-                    label="高度な抽出設定"
+                    label={t('personaRegister.fileMode.expertSetting')}
                     color="secondly"
                     border="gray"
                     onClick={() => {

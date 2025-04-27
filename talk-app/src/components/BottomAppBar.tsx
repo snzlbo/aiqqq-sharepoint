@@ -8,19 +8,16 @@ import {
     multipleSelectMode,
     selectedPersonaIds,
 } from '@store/store.ts'
-import type { PersonaGroupTypes } from '../types/Persona.types.ts'
 import Btn from 'package/mock-components/Btn'
 import PersonShape from '@components/shapes/PersonShape'
 import DownloadShape from 'package/mock-components/shapes/DownloadShape'
 import MultiPersonaShape from '@components/shapes/MultiPersonaShape'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import DialogModal from 'package/mock-components/DialogModal'
 import SuggestForm from '@components/ui/SuggestForm'
 import PersonaImportModal from '@components/modals/PersonaImportModal'
-import type { Group } from '../types/Group.types.ts'
-import { createGroup, listGroups } from 'src/server/database/group.ts'
 import { exportPersonas } from 'src/server/database/logic.ts'
-import { createSearchHistory } from 'src/server/database/searchHistory.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface BottomAppBarProps {
     deletePersona: (personas: number[]) => void
@@ -38,6 +35,7 @@ const BottomAppBar = ({
     groupNames,
     fetch,
 }: BottomAppBarProps) => {
+    const { t } = useTranslation()
     const [isPersonaImportModalOpened, setIsPersonaImportModalOpened] =
         useState(false)
     const [isPersonaExportModalOpened, setIsPersonaExportModalOpened] =
@@ -93,14 +91,14 @@ const BottomAppBar = ({
                     className={`content ${!isMultipleSelectMode ? 'content--open' : 'content--close'}`}
                 >
                     <Btn
-                        label="新規ペルソナを作る"
+                        label={t('personaRegister.label')}
                         icon={<PersonShape />}
                         onClick={personaRegisterOpen}
                     />
                     <div className="left">
                         <Btn
                             color="tertiary"
-                            label="ペルソナをインポート"
+                            label={t('personaImport.label')}
                             icon={<DownloadShape />}
                             onClick={() => setIsPersonaImportModalOpened(true)}
                         />
@@ -111,19 +109,19 @@ const BottomAppBar = ({
                     className={`content content--multiple ${isMultipleSelectMode ? 'content--open' : 'content--close'}`}
                 >
                     <Btn
-                        label="ペルソナをエクスポートする"
+                        label={t('multipleSelect.exportPersona.label')}
                         icon={<DownloadShape />}
                         onClick={() => setIsPersonaExportModalOpened(true)}
                         disabled={currentSelectedPersonaIds.length === 0}
                     />
                     <Btn
-                        label="グループを設定する"
+                        label={t('multipleSelect.setGroup.label')}
                         icon={<MultiPersonaShape />}
                         onClick={() => setIsGroupSettingModalOpened(true)}
                         disabled={currentSelectedPersonaIds.length === 0}
                     />
                     <Btn
-                        label="削除する"
+                        label={t('multipleSelect.deletePersona.label')}
                         color="secondly"
                         onClick={() => setIsPersonaDeleteModalOpened(true)}
                         disabled={currentSelectedPersonaIds.length === 0}
@@ -141,29 +139,40 @@ const BottomAppBar = ({
 
             {isPersonaExportModalOpened && (
                 <DialogModal
-                    label={<div>ペルソナをエクスポートする</div>}
+                    label={<div>{t('multipleSelect.exportPersona.label')}</div>}
                     message={
                         <div className="ModalProps--messageWithNotes">
                             <p>
-                                選択した{selectedPersonaIds.get().length}
-                                人のペルソナをエクスポートします。
+                                <Trans
+                                    i18nKey={t(
+                                        'multipleSelect.exportPersona.message'
+                                    )}
+                                    values={{
+                                        n: selectedPersonaIds.get().length,
+                                    }}
+                                />
                             </p>
                             <p className="notes">
-                                ※エクスポートしたペルソナファイルは
-                                <br />
-                                ペルソナの新規作成画面から読み込むことができます。
+                                <Trans
+                                    i18nKey={t(
+                                        'multipleSelect.exportPersona.notes'
+                                    )}
+                                    values={{
+                                        n: selectedPersonaIds.get().length,
+                                    }}
+                                />
                             </p>
                         </div>
                     }
                     control={(onModalClose) => (
                         <div className="buttons">
                             <Btn
-                                label="キャンセル"
+                                label={t('multipleSelect.common.cancel')}
                                 color="gray"
                                 onClick={onModalClose}
                             />
                             <Btn
-                                label="エクスポート"
+                                label={t('multipleSelect.exportPersona.export')}
                                 onClick={async () => {
                                     const file = await exportPersonas(
                                         selectedPersonaIds.get()
@@ -185,7 +194,7 @@ const BottomAppBar = ({
 
             {isGroupSettingModalOpened && (
                 <DialogModal
-                    label={<div>グループを設定する</div>}
+                    label={<div>{t('multipleSelect.setGroup.label')}</div>}
                     message={
                         <div className="ModalProps--messageWithNotes">
                             <SuggestForm
@@ -208,8 +217,12 @@ const BottomAppBar = ({
                             <Btn
                                 label={
                                     isGroupExists
-                                        ? 'グループに移動する'
-                                        : '新規グループをつくる'
+                                        ? t(
+                                              'multipleSelect.setGroup.moveToGroup'
+                                          )
+                                        : t(
+                                              'multipleSelect.setGroup.createNewGroup'
+                                          )
                                 }
                                 onClick={() => {
                                     handleUpdatePersonaGroup(
@@ -228,29 +241,33 @@ const BottomAppBar = ({
 
             {isPersonaDeleteModalOpened && (
                 <DialogModal
-                    label={<div>ペルソナを削除する</div>}
+                    label={<div>{t('multipleSelect.deletePersona.title')}</div>}
                     message={
                         <div className="ModalProps--messageWithNotes">
                             <p>
-                                選択した{selectedPersonaIds.get().length}
-                                人のペルソナを削除します。
-                                <br />
-                                本当によろしいですか？
+                                <Trans
+                                    i18nKey={t(
+                                        'multipleSelect.deletePersona.message'
+                                    )}
+                                    values={{
+                                        n: selectedPersonaIds.get().length,
+                                    }}
+                                />
                             </p>
                             <p className="notes">
-                                ※削除したペルソナは復元できません。
+                                {t('multipleSelect.deletePersona.notes')}
                             </p>
                         </div>
                     }
                     control={(onModalClose) => (
                         <div className="buttons">
                             <Btn
-                                label="キャンセル"
+                                label={t('multipleSelect.common.cancel')}
                                 color="gray"
                                 onClick={onModalClose}
                             />
                             <Btn
-                                label="削除する"
+                                label={t('multipleSelect.deletePersona.label')}
                                 onClick={() => {
                                     handleDeletePersona(
                                         selectedPersonaIds.get()
