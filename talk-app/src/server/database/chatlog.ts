@@ -18,7 +18,6 @@ export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
             prompt: data.prompt,
             role: data.role,
             model: data.model,
-            token_count: data.token_count || '',
         },
         { store: 'Persona', key: 'persona_id' }
     )
@@ -57,7 +56,6 @@ export async function getChatLogsByPersonaId(personaId: number) {
             const store = transaction.objectStore('Chatlog')
             const index = store.index('persona_id')
 
-            const chatLogs: Record<string, any[]> = {}
             const chatLogsCreatedAt: Record<string, Record<string, any[]>> = {}
 
             const cursorRequest = index.openCursor(IDBKeyRange.only(personaId))

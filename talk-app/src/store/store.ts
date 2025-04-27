@@ -67,4 +67,6 @@ export const currentPrompts = atom<PromptTemplate | null>(null)
 
 export const selectedTalkLog = atom<Chatlog[] | []>([])
 
+export const currentTalkLogConvoId = atom<string>(0)
+
 //追加予定

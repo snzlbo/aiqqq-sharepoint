@@ -10,7 +10,8 @@ import {
     talkLogChanging,
     talkLogRemoving,
     talkCtlKeyMode,
-    selectedTalkLog
+    selectedTalkLog,
+    currentTalkLogConvoId
 } from '@store/store.ts'
 import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
@@ -72,6 +73,10 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             setConversationId(uuidv4().slice(0, 7))
         }
     }, [personaId])
+
+    useEffect(() => {
+        currentTalkLogConvoId.set(conversationId)
+    }, [conversationId])
 
     const onSend = async () => {
         if (input.trim() === '' || isNewMessageSending) return false

@@ -9,6 +9,7 @@ import {
     personaTalkOpened,
     talkStarted,
     talkLogRemoving,
+    currentTalkLogConvoId
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
@@ -24,13 +25,16 @@ import Btn from 'package/mock-components/Btn'
 import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { updatePersona } from 'src/server/database/persona.ts'
+import { deleteChatLog, getChatLogsByConversationId } from 'src/server/database/chatlog.ts'
+import { getPromptTemplate } from 'src/server/database/prompt.ts'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
 }
 const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
-    const defaultExpertPrompt =
-        '# サンプルプロンプト\n### ビッグファイブ特性スコア: 各項目を0-100でスコアリング\n\n- 開放性:\n- 誠実性\n- 外向性\n- 協調性\n- 神経症傾向'
+    const [defaultExpertPrompt, setDefaultExpertPrompt] = useState('')
+
     const isPersonaTalkOpened = useStore(personaTalkOpened)
     const personaTalkRef = useRef<HTMLDivElement>(null)
     const [isLogListOpen, setIsLogListOpen] = useState(false)
@@ -38,11 +42,30 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
         useState(false)
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
-    const [expertPrompt, setExpertPrompt] = useState(defaultExpertPrompt)
+    const [expertPrompt, setExpertPrompt] = useState('')
 
     const personaData: PersonaTypes | undefined = personaList.find(
         (persona) => persona.id === currentPersonaId.get()
     )
+
+    useEffect(() => {
+        getPromptTemplate()
+            .then((promptTemplate) => {
+                if (promptTemplate) {
+                    const { chat_prompt } = promptTemplate
+                    setDefaultExpertPrompt(chat_prompt)
+                }
+            })
+            .catch((error) => {
+                console.error('Error fetching prompt template:', error)
+            })
+    }, [])
+
+    useEffect(() => {
+        if (personaData) {
+            setExpertPrompt(personaData?.chat_prompt || defaultExpertPrompt)
+        }
+    }, [personaData])
 
     useEffect(() => {
         if (isRemoveConfirmModalOpened) {
@@ -59,6 +82,45 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
         }
         BackfaceScrollingDisabled.set(false)
     }, [isExpertSettingModalOpened])
+
+    const onDeleteCurrentTalklog = () => {
+        const convoId = currentTalkLogConvoId.get()
+        if (convoId) {
+            getChatLogsByConversationId(convoId)
+                .then((chatLogs) => {
+                    if (chatLogs) {
+                        chatLogs.map((log) => {
+                            deleteChatLog(log.id)
+                        })
+                    }
+                })
+                .finally(() => {
+                    setIsRemoveConfirmModalOpened(false)
+                })
+        } else {
+            console.error('convoId is undefined. Update aborted.')
+        }
+    }
+
+    const onUpdateChatPrompt = () => {
+        if (
+            personaData &&
+            personaData.id !== undefined &&
+            expertPrompt != personaData.chat_prompt
+        ) {
+            updatePersona(personaData.id, {
+                chat_prompt: expertPrompt,
+            })
+                .then(() => {
+                    setIsExpertSettingModalOpened(false)
+                })
+                .catch((error) => {
+                    console.error('Error updating persona:', error)
+                })
+        } else {
+            console.error('Persona ID is undefined. Update aborted.')
+        }
+    }
 
     const onBeforeClose = () => {
         useCrossFadeOutSetting(personaTalkRef, homePositionShift)
@@ -123,7 +185,9 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                             loading="lazy"
                                             src={
                                                 personaData?.thumb_file &&
-                                                URL.createObjectURL(personaData.thumb_file)
+                                                URL.createObjectURL(
+                                                    personaData.thumb_file
+                                                )
                                             }
                                             width={960}
                                             height={960}
@@ -193,7 +257,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         label="確定"
                                         onClick={() => {
                                             talkLogRemoving.set(true)
-                                            handleDialogModalClose()
+                                            onDeleteCurrentTalklog()
                                         }}
                                     />
                                 </div>
@@ -256,7 +320,13 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                             />
                                             <Btn
                                                 label="保存"
-                                                onClick={handleLargeModalClose}
+                                                disabled={
+                                                    expertPrompt ===
+                                                    personaData?.chat_prompt
+                                                }
+                                                onClick={
+                                                    onUpdateChatPrompt
+                                                }
                                             />
                                         </div>
                                     </div>
