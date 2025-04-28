@@ -50,8 +50,12 @@ const PersonaGroup = ({
                                 is_deleting={deletingIds.some(
                                     (id) => id === persona.id
                                 )}
-                                onCreated={fetch}
-                                onDelete={fetch}
+                                onCreated={async () => {
+                                    await fetch(creatingIds)
+                                }}
+                                onDelete={async () => {
+                                    await fetch(deletingIds)
+                                }}
                             />
                         </Flipped>
                     ))}

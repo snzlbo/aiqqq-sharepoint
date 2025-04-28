@@ -129,7 +129,9 @@ const PersonaImportModal = ({
                                                 i18nKey={
                                                     'personaImport.importStep.text'
                                                 }
-                                                values={{ n: importedPersonas.length }}
+                                                values={{
+                                                    n: importedPersonas.length,
+                                                }}
                                             />
                                         </p>
                                         <div className="personas">

@@ -212,4 +212,36 @@ const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
     })
 }
 
+export const clearTable = async () => {
+    const db = await openDB()
+    const transaction = db.transaction(
+        ['Persona', 'Group', 'Chatlog', 'PromptTemplate'],
+        'readwrite'
+    )
+    const personasStore = transaction.objectStore('Persona')
+    const groupsStore = transaction.objectStore('Group')
+    const chatlogStore = transaction.objectStore('Chatlog')
+    const promptStore = transaction.objectStore('PromptTemplate')
+
+    await Promise.all([
+        handleRequest(personasStore.clear()),
+        handleRequest(groupsStore.clear()),
+        handleRequest(chatlogStore.clear()),
+        handleRequest(promptStore.clear()),
+    ])
+
+    transaction.oncomplete = () => {
+        const newTransaction = db.transaction('PromptTemplate', 'readwrite')
+        const newPromptStore = newTransaction.objectStore('PromptTemplate')
+        newPromptStore.add({
+            created_at: new Date().toISOString(),
+            chat_prompt: PERSONA_CHAT_PROMPT,
+            gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
+            img_gen_prompt: DALLE_PROMPT,
+            format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
+        })
+        newTransaction.oncomplete = () => db.close()
+    }
+}
+
 export { openDB, addDataWithFK, getStore, handleRequest }

@@ -10,11 +10,11 @@ export interface Chatlog extends BaseEntity {
 }
 
 export interface SessionChatlog {
-    [key: string]: Chatlog[];
+    [key: string]: Chatlog[]
 }
 
 export interface ChatlogCreatedAt {
-    [key: string]: SessionChatlog;
+    [key: string]: SessionChatlog
 }
 
 export interface CreateChatLogDto {

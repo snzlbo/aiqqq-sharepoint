@@ -27,8 +27,11 @@ import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { updatePersona } from 'src/server/database/persona.ts'
-import { deleteChatLog, getChatLogsByConversationId } from 'src/server/database/chatlog.ts'
 import { getExpertMode } from 'src/server/database/expert.ts'
+import {
+    deleteChatLog,
+    getChatLogsByConversationId,
+} from 'src/server/database/chatlog.ts'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaTalkProps {
@@ -354,9 +357,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                     expertPrompt ===
                                                     personaData?.chat_prompt
                                                 }
-                                                onClick={
-                                                    onUpdateChatPrompt
-                                                }
+                                                onClick={onUpdateChatPrompt}
                                             />
                                         </div>
                                     </div>

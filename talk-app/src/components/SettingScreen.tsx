@@ -19,8 +19,9 @@ import { Trans, useTranslation } from 'react-i18next'
 import { EXPERT_PASSWORD } from 'astro:env/client'
 import { getExpertMode, updateExpertMode } from 'src/server/database/expert.ts'
 import type { UpdateExpertModeDto, ExpertMode } from 'src/types/Expert.types.ts'
+import { clearTable } from 'src/server/database/base'
 
-const SettingScreen = () => {
+const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const { t, i18n } = useTranslation()
     const settingRef = useRef<HTMLDivElement>(null)
     const [isExpertModeOnModalOpened, setIsExpertModeOnModalOpened] =
@@ -183,6 +184,10 @@ const SettingScreen = () => {
                                                 )}
                                                 color="secondly"
                                                 border="gray"
+                                                onClick={async () => {
+                                                    await clearTable()
+                                                    await fetch()
+                                                }}
                                             />
                                         </div>
                                     </li>

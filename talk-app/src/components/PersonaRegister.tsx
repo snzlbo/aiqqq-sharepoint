@@ -152,8 +152,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
             (prompts?.img_gen_prompt ?? '') +
                 '\n' +
                 (profile_description ?? prompt),
-            draft?.img_gen_model ?? 'dall-e-3',
-            
+            draft?.img_gen_model ?? 'dall-e-3'
         )
         setDraft((prev) => {
             return {
