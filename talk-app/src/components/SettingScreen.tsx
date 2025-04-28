@@ -60,6 +60,11 @@ const SettingScreen = () => {
         }
     }
 
+    const logout = () => {
+        window.location.href = 'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/_layouts/closeConnection.aspx?loginasanotheruser=true';
+    }
+ 
+
     return (
         <div>
             {isSettingOpened && (
@@ -372,6 +377,7 @@ const SettingScreen = () => {
                                 size="sm"
                                 label={t('setting.logout.label')}
                                 color="secondly"
+                                onClick={logout}
                             />
                         </div>
                     </div>
