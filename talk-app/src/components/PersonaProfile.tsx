@@ -167,7 +167,7 @@ const PersonaProfile = ({
                             <div className="text-grayscale-600">
                                 {t('persona.group.label')}
                             </div>
-                            <div className="update">
+                            <div className="ModalProps--messageWithNotes">
                                 <SuggestForm
                                     onChange={(value) => {
                                         if (setGroupName) {

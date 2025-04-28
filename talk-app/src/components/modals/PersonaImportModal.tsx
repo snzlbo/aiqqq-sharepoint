@@ -82,7 +82,9 @@ const PersonaImportModal = ({
                 }
                 await createPersona(payload)
             }
-            await createSearchHistory(newGroupName)
+            if (groupId && newGroupName && newGroupName?.trim() !== '') {
+                await createSearchHistory(newGroupName)
+            }
             setGroups(await listGroups())
             await fetch()
         } catch (error) {

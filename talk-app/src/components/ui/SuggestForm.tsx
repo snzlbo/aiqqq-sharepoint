@@ -162,6 +162,7 @@ const SuggestForm = ({
             <div ref={popupRef} className={`popup ${popupModifier}`}>
                 <input
                     className={`field ${fieldInPopupModifier}`}
+                    value={currentInput}
                     ref={themeFieldRef}
                     onChange={(event) => setCurrentInput(event.target.value)}
                     onFocus={onFocus}

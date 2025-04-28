@@ -42,6 +42,7 @@ const BottomAppBar = ({
         useState(false)
     const [isGroupSettingModalOpened, setIsGroupSettingModalOpened] =
         useState(false)
+    const [newGroup, setNewGroup] = useState<string | null>(null)
     const [newGroupName, setNewGroupName] = useState<string | null>(null)
     const [isGroupExists, setIsGroupExists] = useState(false)
     const [isPersonaDeleteModalOpened, setIsPersonaDeleteModalOpened] =
@@ -213,6 +214,7 @@ const BottomAppBar = ({
                                     setNewGroupName(
                                         value === '未設定' ? null : value
                                     )
+                                    setNewGroup(value)
                                     const exist = groupNames.some(
                                         (group) => group === value
                                     )
@@ -242,7 +244,7 @@ const BottomAppBar = ({
                                     )
                                     onModalClose()
                                 }}
-                                disabled={!newGroupName}
+                                disabled={!newGroup}
                             />
                         </div>
                     )}

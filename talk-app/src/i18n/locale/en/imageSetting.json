@@ -13,6 +13,6 @@
     "fileMode": {
         "label": "Upload Image",
         "notes": "Format: JPG or PNG, up to {{size}} MB",
-        "exceededNotes": "形式：jpgもしくはpng<br />サイズ：{{size}} MBまで"
+        "exceededNotes": "The file size has exceeded the limit. Please upload a file of less than {{size}} MB."
     }
 }

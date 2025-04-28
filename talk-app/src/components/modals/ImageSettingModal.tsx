@@ -130,8 +130,10 @@ const ImageSettingModal = ({
                                         </p>
                                     ) : (
                                         <p className="notes">
-                                            File Size exceeded. Please upload a
-                                            smaller file.
+                                            {t(
+                                                'imageSetting.fileMode.exceededNotes',
+                                                { size: '1' }
+                                            )}
                                         </p>
                                     )}
                                 </div>

@@ -269,7 +269,7 @@ const App = ({
             )
         )
         await getPersonaList()
-        if (group_name) {
+        if (group_id && group_name && group_name?.trim() !== '') {
             await createSearchHistory(group_name)
         }
 
@@ -329,6 +329,8 @@ const App = ({
         let groupId = null
 
         if (group_name) groupId = await handleGroupSelection(group_name)
+        if (groupId && group_name && group_name?.trim() !== '')
+            await createSearchHistory(group_name)
         persona.group_id = groupId
         homeCurrentGroupId.set(groupId)
 

@@ -20,6 +20,7 @@ import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { getPersonaById, updatePersona } from 'src/server/database/persona.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 
 interface PersonaDetailProps {
     onDuplicate: (
@@ -110,7 +111,9 @@ const PersonaDetail = ({
         if (draft) {
             if (groupName) groupId = await handleGroupSelection(groupName)
             draft.group_id = groupId
-            updatePersona(draft.id, draft)
+            await updatePersona(draft.id, draft)
+            if (groupId && groupName && groupName?.trim() !== '')
+                await createSearchHistory(groupName)
         }
     }
 
