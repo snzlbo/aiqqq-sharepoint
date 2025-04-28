@@ -9,9 +9,8 @@ import Select from 'package/mock-components/Select.tsx'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
 import type { CreatePersonaDto, PersonaTypes } from 'src/types/Persona.types.ts'
 import { useStore } from '@nanostores/react'
-import { currentPrompts } from '@store/store'
+import { currentPrompts, exportMode } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
-import { generateImage } from 'src/server/utils/imageApi'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface ImageSettingModalProps {
@@ -31,12 +30,17 @@ const ImageSettingModal = ({
 }: ImageSettingModalProps) => {
     const { t } = useTranslation()
     const prompts = useStore(currentPrompts)
+    const isExpertMode = useStore(exportMode)
     const defaultPrompt = useMemo(() => {
         return prompts?.img_gen_prompt
     }, [prompts])
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
-    const [prompt, setPrompt] = useState(defaultPrompt)
+    const [prompt, setPrompt] = useState(draft?.img_gen_prompt)
+
+    useEffect(() => {
+        setPrompt(draft?.img_gen_prompt)
+    }, [draft])
 
     const setModel = (value: 'dall-e-3' | 'imagen-3.0-generate-002') => {
         setDraft({
@@ -138,64 +142,70 @@ const ImageSettingModal = ({
                                     )}
                                 </div>
                             ) : (
-                                <div className="ModalProps--promptWithSettings">
-                                    <div className="setting-item">
-                                        <div className="text-sm">
-                                            {t(
-                                                'imageSetting.regenerateMode.selectModel.label'
-                                            )}
-                                        </div>
-                                        <div>
-                                            <Select
-                                                options={[
-                                                    {
-                                                        label: 'Dall-E 3',
-                                                        value: 'dall-e-3',
-                                                        onSelect: () => {
-                                                            setModel('dall-e-3')
+                                isExpertMode && (
+                                    <div className="ModalProps--promptWithSettings">
+                                        <div className="setting-item">
+                                            <div className="text-sm">
+                                                {t(
+                                                    'imageSetting.regenerateMode.selectModel.label'
+                                                )}
+                                            </div>
+                                            <div>
+                                                <Select
+                                                    options={[
+                                                        {
+                                                            label: 'Dall-E 3',
+                                                            value: 'dall-e-3',
+                                                            onSelect: () => {
+                                                                setModel(
+                                                                    'dall-e-3'
+                                                                )
+                                                            },
                                                         },
-                                                    },
-                                                    {
-                                                        label: 'Imagen 3.0',
-                                                        value: 'imagen-3.0-generate-002',
-                                                        onSelect: () => {
-                                                            setModel(
-                                                                'imagen-3.0-generate-002'
-                                                            )
+                                                        {
+                                                            label: 'Imagen 3.0',
+                                                            value: 'imagen-3.0-generate-002',
+                                                            onSelect: () => {
+                                                                setModel(
+                                                                    'imagen-3.0-generate-002'
+                                                                )
+                                                            },
                                                         },
-                                                    },
-                                                ]}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="ModalProps--promptField">
-                                        <AutoResizingTextarea
-                                            value={prompt}
-                                            onChange={(e) => {
-                                                setPrompt(e.target.value)
-                                            }}
-                                            minHeight={216}
-                                            maxHeight={3000}
-                                            singleLine={false}
-                                            modifier={'Textarea'}
-                                        />
-                                        {prompt !== defaultPrompt && (
-                                            <div className="reset">
-                                                <Btn
-                                                    size="sm"
-                                                    label={t(
-                                                        'imageSetting.regenerateMode.revert'
-                                                    )}
-                                                    color="secondly"
-                                                    border="gray"
-                                                    onClick={() => {
-                                                        setPrompt(defaultPrompt)
-                                                    }}
+                                                    ]}
                                                 />
                                             </div>
-                                        )}
+                                        </div>
+                                        <div className="ModalProps--promptField">
+                                            <AutoResizingTextarea
+                                                value={prompt}
+                                                onChange={(e) => {
+                                                    setPrompt(e.target.value)
+                                                }}
+                                                minHeight={216}
+                                                maxHeight={3000}
+                                                singleLine={false}
+                                                modifier={'Textarea'}
+                                            />
+                                            {prompt !== defaultPrompt && (
+                                                <div className="reset">
+                                                    <Btn
+                                                        size="sm"
+                                                        label={t(
+                                                            'imageSetting.regenerateMode.revert'
+                                                        )}
+                                                        color="secondly"
+                                                        border="gray"
+                                                        onClick={() => {
+                                                            setPrompt(
+                                                                defaultPrompt
+                                                            )
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
+                                )
                             )}
                         </div>
                     }
@@ -204,9 +214,19 @@ const ImageSettingModal = ({
                             <Btn
                                 label={t('imageSetting.common.confirm')}
                                 onClick={async () => {
-                                    isFileMode
-                                        ? handleUploadImage()
-                                        : handleGenerateImage()
+                                    if (isFileMode) {
+                                        handleUploadImage()
+                                    } else {
+                                        setDraft({
+                                            ...draft,
+                                            name: draft?.name ?? '',
+                                            other_description:
+                                                draft?.other_description ?? '',
+                                            group_id: draft?.group_id ?? null,
+                                            img_gen_prompt: prompt,
+                                        })
+                                        await handleGenerateImage()
+                                    }
                                     handleDialogModalClose()
                                 }}
                                 disabled={
@@ -218,6 +238,7 @@ const ImageSettingModal = ({
                     )}
                     onModalClose={() => {
                         setFiles([])
+                        setPrompt(draft?.img_gen_prompt)
                         setIsOpened(false)
                     }}
                 />

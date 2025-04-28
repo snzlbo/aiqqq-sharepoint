@@ -13,10 +13,12 @@ import {
 } from '../../static/prompt.ts'
 import { listGroups, updateGroup } from './group.ts'
 import { getStore, handleRequest } from './base.ts'
+import { getPromptTemplate } from './prompt.ts'
 
 export const createPersona = async (
     data: CreatePersonaDto
 ): Promise<number> => {
+    const prompts = await getPromptTemplate()
     const personaData = {
         created_at: new Date().toISOString(),
         name: data.name,
@@ -25,11 +27,12 @@ export const createPersona = async (
         original_file: data.original_file,
         thumb_file: data.thumb_file,
         status: data.status || 1,
-        extraction_prompt: data.extraction_prompt || GEMINI_EXTRACT_TEXT_PROMPT,
+        extraction_prompt:
+            data.extraction_prompt || prompts?.gemini_extract_text_prompt,
         format_extraction_prompt:
-            data.format_extraction_prompt || FORMAT_EXTRACTED_TEXT_PROMPT,
-        chat_prompt: data.chat_prompt || PERSONA_CHAT_PROMPT,
-        img_gen_prompt: data.img_gen_prompt || DALLE_PROMPT,
+            data.format_extraction_prompt || prompts?.format_extraction_prompt,
+        chat_prompt: data.chat_prompt || prompts?.chat_prompt,
+        img_gen_prompt: data.img_gen_prompt || prompts?.img_gen_prompt,
         img_gen_model: data.img_gen_model || 'dall-e-3',
         group_id: data.group_id,
     }

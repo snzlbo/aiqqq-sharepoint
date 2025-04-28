@@ -218,7 +218,18 @@ export const clearTable = async () => {
         handleRequest(promptStore.clear()),
     ])
 
-    transaction.oncomplete = () => db.close()
+    transaction.oncomplete = () => {
+        const newTransaction = db.transaction('PromptTemplate', 'readwrite')
+        const newPromptStore = newTransaction.objectStore('PromptTemplate')
+        newPromptStore.add({
+            created_at: new Date().toISOString(),
+            chat_prompt: PERSONA_CHAT_PROMPT,
+            gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
+            img_gen_prompt: DALLE_PROMPT,
+            format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
+        })
+        newTransaction.oncomplete = () => db.close()
+    }
 }
 
 export { openDB, addDataWithFK, getStore, handleRequest }
