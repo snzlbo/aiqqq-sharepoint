@@ -1,11 +1,16 @@
 import { useRef, useState, useEffect } from 'react'
-import { talkStarted, talkLogChanging, talkLogRemoving, currentPersonaId, selectedTalkLog } from '@store/store.ts'
+import {
+    talkStarted,
+    talkLogChanging,
+    talkLogRemoving,
+    currentPersonaId,
+    selectedTalkLog,
+} from '@store/store.ts'
 import CrossShape from 'package/mock-components/shapes/CrossShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
 import { getChatLogsByPersonaId } from 'src/server/database/chatlog.ts'
 import type { Chatlog, ChatlogCreatedAt } from '../types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
-
 
 interface PersonaTalkLogListProps {
     isLogListOpen: boolean
@@ -24,15 +29,15 @@ const PersonaTalkLogList = ({
     useEffect(() => {
         if (personaId !== null) {
             getChatLogsByPersonaId(personaId).then((data) => {
-                const chatLogs = data as ChatlogCreatedAt;
+                const chatLogs = data as ChatlogCreatedAt
                 if (chatLogs) {
-                    setTalkList(chatLogs);
+                    setTalkList(chatLogs)
                 } else {
-                    setTalkList({});
+                    setTalkList({})
                 }
-            });
+            })
         }
-    }, [personaId]);
+    }, [personaId])
 
     useClickOutside(logListRef, isLogListOpen, () => setIsLogListOpen(false))
 
@@ -69,20 +74,44 @@ const PersonaTalkLogList = ({
                 <div className="logs">
                     {Object.keys(talkList).map((createAt: string) => (
                         <div className="log" key={createAt}>
-                            <div className="date">{createAt.replaceAll("-", ".")}</div>
+                            <div className="date">
+                                {createAt.replaceAll('-', '.')}
+                            </div>
                             <ul className="list">
-                            {Object.keys(talkList[createAt]).map((session: string, index: number) => (
-                                <li className="item" key={index}>
-                                <button
-                                    className="session"
-                                    onClick={() => messagesChange(talkList[createAt][session])}
-                                    onFocus={() => setIsLogListOpen(true)}
-                                >
-                                    <span className="time">{talkList[createAt][session][0].created_at.split("T")[1].substring(0, 5)}</span>
-                                    <span className="title">{talkList[createAt][session][0].content}</span>
-                                </button>
-                                </li>
-                            ))}
+                                {Object.keys(talkList[createAt]).map(
+                                    (session: string, index: number) => (
+                                        <li className="item" key={index}>
+                                            <button
+                                                className="session"
+                                                onClick={() =>
+                                                    messagesChange(
+                                                        talkList[createAt][
+                                                            session
+                                                        ]
+                                                    )
+                                                }
+                                                onFocus={() =>
+                                                    setIsLogListOpen(true)
+                                                }
+                                            >
+                                                <span className="time">
+                                                    {talkList[createAt][
+                                                        session
+                                                    ][0].created_at
+                                                        .split('T')[1]
+                                                        .substring(0, 5)}
+                                                </span>
+                                                <span className="title">
+                                                    {
+                                                        talkList[createAt][
+                                                            session
+                                                        ][0].content
+                                                    }
+                                                </span>
+                                            </button>
+                                        </li>
+                                    )
+                                )}
                             </ul>
                         </div>
                     ))}

@@ -11,7 +11,7 @@ import {
     talkLogRemoving,
     talkCtlKeyMode,
     selectedTalkLog,
-    currentTalkLogConvoId
+    currentTalkLogConvoId,
 } from '@store/store.ts'
 import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
