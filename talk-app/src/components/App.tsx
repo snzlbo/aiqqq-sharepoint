@@ -428,11 +428,12 @@ const App = ({
             <PersonaDetail
                 handleGroupSelection={handleGroupSelection}
                 onDuplicate={CreatePersona}
-                fetch={getPersonaList}
-                onDelete={async (id: number) => {
-                    await DeletePersona(id)
+                fetch={async () => {
                     await getPersonaList()
                     setDeletingIds((prev) => prev.filter((id) => id !== id))
+                }}
+                onDelete={async (id: number) => {
+                    await DeletePersona(id)
                 }}
             />
             <PersonaTalk personaList={personaList} />
