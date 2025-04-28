@@ -58,4 +58,6 @@ export interface PersonaGroupTypes {
     id: number | 'ungrouped'
     name?: string
     personaList: PersonaTypes[]
+    created_at: string
+    updated_at?: string
 }

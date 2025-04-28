@@ -61,9 +61,9 @@ const SettingScreen = () => {
     }
 
     const logout = () => {
-        window.location.href = 'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/_layouts/closeConnection.aspx?loginasanotheruser=true';
+        window.location.href =
+            'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/_layouts/closeConnection.aspx?loginasanotheruser=true'
     }
- 
 
     return (
         <div>
@@ -366,6 +366,12 @@ const SettingScreen = () => {
                                                 )}
                                                 color="secondly"
                                                 border="gray"
+                                                onClick={() => {
+                                                    window.open(
+                                                        'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/Style%20Library/index.aspx',
+                                                        '_blank'
+                                                    )
+                                                }}
                                             />
                                         </div>
                                     </li>

@@ -46,6 +46,7 @@ import {
     createGroup,
     deleteGroup,
     listGroups,
+    updateGroup,
 } from 'src/server/database/group.ts'
 import {
     bulkDeletePersonas,
@@ -271,6 +272,7 @@ const App = ({
         await getPersonaList()
         if (group_id && group_name && group_name?.trim() !== '') {
             await createSearchHistory(group_name)
+            updateGroup(group_id)
         }
 
         //移動先のグループにスクロールする

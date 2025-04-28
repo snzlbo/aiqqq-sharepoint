@@ -136,6 +136,8 @@ export const listPersonasByGroup = async (
             map[group.id] = {
                 id: group.id,
                 name: group.name,
+                created_at: group.created_at,
+                updated_at: group.updated_at,
                 personaList: [],
             }
             return map
@@ -152,13 +154,23 @@ export const listPersonasByGroup = async (
                 id: groupKey,
                 name: groupKey === 'ungrouped' ? '未設定' : '',
                 personaList: [],
+                created_at: '',
+                updated_at: '',
             }
         }
 
         groupMap[groupKey].personaList.push(persona)
     })
 
-    Object.values(groupMap).forEach((groupedItem) => {
+    const sortedGroups = Object.values(groupMap).sort((a, b) => {
+        const dateA = a.updated_at || a.created_at
+        const dateB = b.updated_at || b.created_at
+        return direction === 'ASC'
+            ? new Date(dateA).getTime() - new Date(dateB).getTime()
+            : new Date(dateB).getTime() - new Date(dateA).getTime()
+    })
+
+    sortedGroups.forEach((groupedItem) => {
         if (groupId) {
             if (groupedItem.id === groupId) {
                 grouped.push(groupedItem)
@@ -170,7 +182,6 @@ export const listPersonasByGroup = async (
 
     return grouped
 }
-
 export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
     const store = await getStore('Persona', 'readwrite')
     await Promise.all(ids.map((id) => handleRequest(store.delete(id))))

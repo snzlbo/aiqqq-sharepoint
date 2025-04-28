@@ -72,13 +72,14 @@ const PersonaDetail = ({
         }
 
         fetchPersona(personaId)
-    }, [personaId])
+    }, [personaId, isPersonaDetailOpened])
 
     const onBeforeClose = () => {
         useCrossFadeOutSetting(personaDetailRef, homePositionShift)
     }
 
     const onClose = async () => {
+        setDraft(null)
         setIsEdit(false)
         setIsDuplicate(false)
         setIsCloseConfirmModalOpened(false)
@@ -112,6 +113,7 @@ const PersonaDetail = ({
             if (groupName) groupId = await handleGroupSelection(groupName)
             draft.group_id = groupId
             await updatePersona(draft.id, draft)
+            fetchPersona(draft.id)
             if (groupId && groupName && groupName?.trim() !== '')
                 await createSearchHistory(groupName)
         }
