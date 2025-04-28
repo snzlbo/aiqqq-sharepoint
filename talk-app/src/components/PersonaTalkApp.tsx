@@ -11,7 +11,8 @@ import {
     talkLogRemoving,
     talkCtlKeyMode,
     selectedTalkLog,
-    currentTalkLogConvoId
+    currentTalkLogConvoId,
+    language,
 } from '@store/store.ts'
 import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
@@ -92,8 +93,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         setIsNewMessageSending(true)
         console.log('### currentPersona', currentPersona)
 
-        // TODO: get from global state
-        const language = 'ja'
+        const llmLanguage = language.get()
 
         const userMessage: MessageLog = {
             conversationId: conversationId,
@@ -112,7 +112,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
         try {
             const stream = await answer(
-                language,
+                llmLanguage,
                 conversationId,
                 input,
                 Number(personaId)

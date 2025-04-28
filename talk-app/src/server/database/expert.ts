@@ -1,10 +1,10 @@
 import { addDataWithFK, openDB } from './base.ts'
 import type {
-    PromptTemplate,
-    UpdatePromptTemplateDto,
-} from '../../types/Prompt.types.ts'
+    ExpertMode,
+    UpdateExpertModeDto,
+} from '../../types/Expert.types.ts'
 
-const createPromptTemplate = async ({
+const createExpertMode = async ({
     chat_prompt,
     format_extraction_prompt,
 }: {
@@ -18,18 +18,18 @@ const createPromptTemplate = async ({
             created_at: new Date().toISOString(),
         }
 
-        const promptId = await addDataWithFK('PromptTemplate', promptData)
+        const promptId = await addDataWithFK('ExpertMode', promptData)
         return promptId
     } catch (error) {
         console.error('Error adding prompt template:', error)
     }
 }
 
-const getPromptTemplate = async (): Promise<PromptTemplate | null> => {
+const getExpertMode = async (): Promise<ExpertMode | null> => {
     try {
         const db = await openDB()
-        const tx = db.transaction('PromptTemplate', 'readonly')
-        const store = tx.objectStore('PromptTemplate')
+        const tx = db.transaction('ExpertMode', 'readonly')
+        const store = tx.objectStore('ExpertMode')
         const request = store.getAll()
 
         return new Promise((resolve, reject) => {
@@ -40,18 +40,18 @@ const getPromptTemplate = async (): Promise<PromptTemplate | null> => {
             request.onerror = () => reject(request.error)
         })
     } catch (error) {
-        console.error('Error in getPromptTemplate:', error)
+        console.error('Error in getExpertMode:', error)
         return null
     }
 }
 
-const updatePromptTemplate = async (
-    data: UpdatePromptTemplateDto
+const updateExpertMode = async (
+    data: UpdateExpertModeDto
 ): Promise<boolean> => {
     try {
         const db = await openDB()
-        const tx = db.transaction('PromptTemplate', 'readwrite')
-        const store = tx.objectStore('PromptTemplate')
+        const tx = db.transaction('ExpertMode', 'readwrite')
+        const store = tx.objectStore('ExpertMode')
         const getRequest = store.get(data.id)
 
         return new Promise((resolve, reject) => {
@@ -75,16 +75,16 @@ const updatePromptTemplate = async (
             getRequest.onerror = () => reject(getRequest.error)
         })
     } catch (error) {
-        console.error('Error in updatePromptTemplate:', error)
+        console.error('Error in updateExpertMode:', error)
         return false
     }
 }
 
-const deletePromptTemplate = async (id: number): Promise<boolean> => {
+const deleteExpertMode = async (id: number): Promise<boolean> => {
     try {
         const db = await openDB()
-        const tx = db.transaction('PromptTemplate', 'readwrite')
-        const store = tx.objectStore('PromptTemplate')
+        const tx = db.transaction('ExpertMode', 'readwrite')
+        const store = tx.objectStore('ExpertMode')
         const request = store.delete(id)
 
         return new Promise((resolve, reject) => {
@@ -92,14 +92,14 @@ const deletePromptTemplate = async (id: number): Promise<boolean> => {
             request.onerror = () => reject(request.error)
         })
     } catch (error) {
-        console.error('Error in deletePromptTemplate:', error)
+        console.error('Error in deleteExpertMode:', error)
         return false
     }
 }
 
 export {
-    createPromptTemplate,
-    getPromptTemplate,
-    updatePromptTemplate,
-    deletePromptTemplate,
+    createExpertMode,
+    getExpertMode,
+    updateExpertMode,
+    deleteExpertMode,
 }

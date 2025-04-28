@@ -16,6 +16,9 @@ import Toggle from 'package/mock-components/Toggle'
 import DialogModal from 'package/mock-components/DialogModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import { EXPERT_PASSWORD } from 'astro:env/client'
+import { getExpertMode, updateExpertMode } from 'src/server/database/expert.ts'
+import type { UpdateExpertModeDto, ExpertMode } from 'src/types/Expert.types.ts'
 
 const SettingScreen = () => {
     const { t, i18n } = useTranslation()
@@ -25,9 +28,20 @@ const SettingScreen = () => {
     const [isExpertModeOffModalOpened, setIsExpertModeOffModalOpened] =
         useState(false)
     const [expertModePassword, setExpertModePassword] = useState('')
+    const [currentExpertMode, setCurrentExpertMode] = useState<ExpertMode | null>(null)
     const isSettingOpened = useStore(settingOpened)
     const isFaqOpened = useStore(faqOpened)
     const isExpertMode = useStore(exportMode)
+
+    useEffect(() => {
+        getExpertMode()
+            .then((data) => {
+                if (data) {
+                    setCurrentExpertMode(data)
+                    exportMode.set(data.is_enabled)
+                }
+            })
+    }, [])
 
     const onBeforeClose = () => {
         useCrossFadeOutSetting(settingRef, homePositionShift)
@@ -42,6 +56,49 @@ const SettingScreen = () => {
 
     const onClose = () => {
         settingOpened.set(false)
+    }
+
+    const toggleExpertMode = (toggle: boolean) => {
+        if (toggle) {
+            if (expertModePassword === EXPERT_PASSWORD) {
+                setIsExpertModeOnModalOpened(false)
+                exportMode.set(true)
+                handleUpdate({ is_enabled: true } as UpdateExpertModeDto)
+            } else {
+                alert('パスワードが間違っています。')
+            }
+        } else {
+            setIsExpertModeOffModalOpened(false)
+            exportMode.set(false)
+            handleUpdate({ is_enabled: false } as UpdateExpertModeDto)
+        }
+    }
+
+    const handleUpdate = (updateItem: UpdateExpertModeDto) => {
+        if (currentExpertMode?.id) {
+            const payload = { ...currentExpertMode, ...updateItem }
+            updateExpertMode(payload)
+            .then(() => {
+                alert('エキスパートモードが更新されました。')
+            })
+        } else {
+            console.error('Expert mode ID is missing.')
+        }
+    }
+    const updateImageGenModel = (newValue: string) => {
+        handleUpdate({ img_gen_model: newValue } as UpdateExpertModeDto)
+    }
+
+    const handleImageGenPrompt = (newValue: string) => {
+        handleUpdate({ img_gen_prompt: newValue } as UpdateExpertModeDto)
+    }
+
+    const handleExtractionPrompt = (newValue: string) => {
+        handleUpdate({ gemini_extract_text_prompt: newValue } as UpdateExpertModeDto)
+    }
+
+    const handleChatPrompt = (newValue: string) => {
+        handleUpdate({ chat_prompt: newValue } as UpdateExpertModeDto)
     }
 
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
@@ -190,20 +247,8 @@ const SettingScreen = () => {
                                                     <Select
                                                         options={[
                                                             {
-                                                                label: 'ChatGPT',
-                                                                value: 'Chatgpt',
-                                                                onSelect:
-                                                                    () => {},
-                                                            },
-                                                            {
-                                                                label: '言語モデル2',
-                                                                value: 'dummy2',
-                                                                onSelect:
-                                                                    () => {},
-                                                            },
-                                                            {
-                                                                label: '言語モデル3',
-                                                                value: 'dummy3',
+                                                                label: 'GPT-4o',
+                                                                value: 'gpt-4o',
                                                                 onSelect:
                                                                     () => {},
                                                             },
@@ -287,23 +332,17 @@ const SettingScreen = () => {
                                                     <Select
                                                         options={[
                                                             {
-                                                                label: 'dall-e-2',
-                                                                value: 'dall-e-2',
+                                                                label: 'DALL-E3',
+                                                                value: 'dall-e-3',
                                                                 onSelect:
-                                                                    () => {},
+                                                                    () => { updateImageGenModel('dall-e-3') },
                                                             },
                                                             {
-                                                                label: '言語モデル2',
-                                                                value: 'dummy2',
+                                                                label: 'Imagen-3',
+                                                                value: 'imagen-3.0-generate-002',
                                                                 onSelect:
-                                                                    () => {},
-                                                            },
-                                                            {
-                                                                label: '言語モデル3',
-                                                                value: 'dummy3',
-                                                                onSelect:
-                                                                    () => {},
-                                                            },
+                                                                    () => { updateImageGenModel('imagen-3.0-generate-002') },
+                                                            }
                                                         ]}
                                                     />
                                                 )}
@@ -409,7 +448,7 @@ const SettingScreen = () => {
                             <div>
                                 <input
                                     className="TextField"
-                                    type="text"
+                                    type="password"
                                     value={expertModePassword}
                                     onChange={(e) => {
                                         setExpertModePassword(e.target.value)
@@ -430,10 +469,7 @@ const SettingScreen = () => {
                             <div className="buttons">
                                 <Btn
                                     label={t('setting.common.confirm')}
-                                    onClick={() => {
-                                        exportMode.set(true)
-                                        handleDialogModalClose()
-                                    }}
+                                    onClick={() => toggleExpertMode(true)}
                                     disabled={expertModePassword.trim() === ''}
                                 />
                             </div>
@@ -467,10 +503,7 @@ const SettingScreen = () => {
                                 />
                                 <Btn
                                     label={t('setting.common.confirm')}
-                                    onClick={() => {
-                                        exportMode.set(false)
-                                        handleDialogModalClose()
-                                    }}
+                                    onClick={() => toggleExpertMode(false)}
                                 />
                             </div>
                         </div>

@@ -56,7 +56,7 @@ import {
     listPersonasByGroup,
     updatePersona,
 } from 'src/server/database/persona.ts'
-import { getPromptTemplate } from 'src/server/database/prompt.ts'
+import { getExpertMode } from 'src/server/database/expert.ts'
 import type { Group } from '../types/Group.types.ts'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 
@@ -124,7 +124,7 @@ const App = ({
     }, [])
 
     const fetchData = useCallback(async () => {
-        const prompts = await getPromptTemplate()
+        const prompts = await getExpertMode()
         currentPrompts.set(prompts)
         await getPersonaList()
     }, [])

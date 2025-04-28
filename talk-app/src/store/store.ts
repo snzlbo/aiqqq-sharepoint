@@ -1,4 +1,4 @@
-import type { PromptTemplate } from '../types/Prompt.types.ts'
+import type { ExpertMode } from '../types/Expert.types.ts'
 import type { Chatlog } from '../types/Chatlog.types.ts'
 import { atom } from 'nanostores'
 
@@ -66,10 +66,10 @@ export const language = atom<'ja' | 'en'>('ja')
 
 export const exportMode = atom<boolean>(false)
 
-export const currentPrompts = atom<PromptTemplate | null>(null)
+export const currentPrompts = atom<ExpertMode | null>(null)
 
 export const selectedTalkLog = atom<Chatlog[] | []>([])
 
-export const currentTalkLogConvoId = atom<string>(0)
+export const currentTalkLogConvoId = atom<string>("")
 
 //追加予定

@@ -1,4 +1,4 @@
-import { getPromptTemplate } from './prompt.ts'
+import { getExpertMode } from './expert.ts'
 import type {
     CreatePersonaDto,
     PersonaTypes,
@@ -59,7 +59,7 @@ export const getPersonasFromFile = async (
                 if (typeof reader.result === 'string') {
                     const data = JSON.parse(reader.result)
                     const personas: CreatePersonaDto[] = []
-                    const prompts = await getPromptTemplate()
+                    const prompts = await getExpertMode()
                     for (const persona of data.personas) {
                         const thumb_file = await base64ToBlob(
                             persona.profile_image_base64

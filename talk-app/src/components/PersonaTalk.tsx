@@ -28,7 +28,7 @@ import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { updatePersona } from 'src/server/database/persona.ts'
 import { deleteChatLog, getChatLogsByConversationId } from 'src/server/database/chatlog.ts'
-import { getPromptTemplate } from 'src/server/database/prompt.ts'
+import { getExpertMode } from 'src/server/database/expert.ts'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaTalkProps {
@@ -53,7 +53,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
     )
 
     useEffect(() => {
-        getPromptTemplate()
+        getExpertMode()
             .then((promptTemplate) => {
                 if (promptTemplate) {
                     const { chat_prompt } = promptTemplate

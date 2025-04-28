@@ -3,7 +3,7 @@ import {
     createChatLog,
     getChatLogsByConversationId,
 } from '../database/chatlog.ts'
-import { getPromptTemplate } from '../database/prompt.ts'
+import { getExpertMode } from '../database/expert.ts'
 import { OPENAI_API_KEY } from 'astro:env/client'
 
 export const answer = async (
@@ -13,7 +13,7 @@ export const answer = async (
     personaId: number
 ): Promise<AsyncGenerator<string, void, unknown>> => {
     const persona = await getPersonaById(personaId)
-    const defaultPrompt = await getPromptTemplate()
+    const defaultPrompt = await getExpertMode()
 
     let prompt =
         persona?.chat_prompt +

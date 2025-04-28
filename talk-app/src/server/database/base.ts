@@ -99,18 +99,27 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('group_id', 'group_id', { unique: false })
             }
 
-            // PROMPT TEMPLATE TABLE
-            if (!db.objectStoreNames.contains('PromptTemplate')) {
-                const store = db.createObjectStore('PromptTemplate', {
+            // EXPERT MODE TABLE
+            if (!db.objectStoreNames.contains('ExpertMode')) {
+                const store = db.createObjectStore('ExpertMode', {
                     keyPath: 'id',
                     autoIncrement: true,
                 })
                 store.createIndex('created_at', 'created_at', { unique: false })
                 store.createIndex('updated_at', 'updated_at', { unique: false })
+                store.createIndex('is_enabled', 'is_enabled', {
+                    unique: false,
+                })
                 store.createIndex('chat_prompt', 'chat_prompt', {
                     unique: false,
                 })
+                store.createIndex('chat_model', 'chat_model', {
+                    unique: false,
+                })
                 store.createIndex('img_gen_prompt', 'img_gen_prompt', {
+                    unique: false,
+                })
+                store.createIndex('img_gen_model', 'img_gen_model', {
                     unique: false,
                 })
                 store.createIndex(
@@ -125,14 +134,17 @@ const openDB = (): Promise<IDBDatabase> => {
                 )
 
                 store.transaction.oncomplete = () => {
-                    const promptTemplateStore = db
-                        .transaction('PromptTemplate', 'readwrite')
-                        .objectStore('PromptTemplate')
-                    promptTemplateStore.add({
+                    const ExpertModeStore = db
+                        .transaction('ExpertMode', 'readwrite')
+                        .objectStore('ExpertMode')
+                    ExpertModeStore.add({
                         created_at: new Date().toISOString(),
+                        is_enabled: false,
                         chat_prompt: PERSONA_CHAT_PROMPT,
-                        gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
+                        chat_model: 'gpt-4o',
                         img_gen_prompt: DALLE_PROMPT,
+                        img_gen_model: 'dall-e-3',
+                        gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
                         format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
                     })
                 }
