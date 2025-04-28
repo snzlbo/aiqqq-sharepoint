@@ -200,4 +200,25 @@ const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
     })
 }
 
+export const clearTable = async () => {
+    const db = await openDB()
+    const transaction = db.transaction(
+        ['Persona', 'Group', 'Chatlog', 'PromptTemplate'],
+        'readwrite'
+    )
+    const personasStore = transaction.objectStore('Persona')
+    const groupsStore = transaction.objectStore('Group')
+    const chatlogStore = transaction.objectStore('Chatlog')
+    const promptStore = transaction.objectStore('PromptTemplate')
+
+    await Promise.all([
+        handleRequest(personasStore.clear()),
+        handleRequest(groupsStore.clear()),
+        handleRequest(chatlogStore.clear()),
+        handleRequest(promptStore.clear()),
+    ])
+
+    transaction.oncomplete = () => db.close()
+}
+
 export { openDB, addDataWithFK, getStore, handleRequest }

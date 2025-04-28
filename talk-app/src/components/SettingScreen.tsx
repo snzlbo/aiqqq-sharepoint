@@ -16,8 +16,9 @@ import Toggle from 'package/mock-components/Toggle'
 import DialogModal from 'package/mock-components/DialogModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import { clearTable } from 'src/server/database/base'
 
-const SettingScreen = () => {
+const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const { t, i18n } = useTranslation()
     const settingRef = useRef<HTMLDivElement>(null)
     const [isExpertModeOnModalOpened, setIsExpertModeOnModalOpened] =
@@ -126,6 +127,10 @@ const SettingScreen = () => {
                                                 )}
                                                 color="secondly"
                                                 border="gray"
+                                                onClick={async () => {
+                                                    await clearTable()
+                                                    await fetch()
+                                                }}
                                             />
                                         </div>
                                     </li>

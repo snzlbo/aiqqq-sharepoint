@@ -439,7 +439,7 @@ const App = ({
             <PersonaTalk personaList={personaList} />
             <PersonaRegister onCreate={CreatePersona} />
             <FaqScreen />
-            <SettingScreen />
+            <SettingScreen fetch={getPersonaList}/>
             {isOnboardingOpenedStore && <Onboarding />}
         </div>
     )
