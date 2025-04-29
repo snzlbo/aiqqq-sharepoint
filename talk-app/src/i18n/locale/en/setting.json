@@ -73,5 +73,16 @@
     "expertModeOffModal": {
         "label": "Turn Off Expert Mode",
         "text": "Edited prompts will revert to the default. Are you sure?"
+    },
+    "editPrompts": {
+        "chat": {
+            "title": "Edit Global Conversation Prompt"
+        },
+        "image": {
+            "title": "Edit Profile Image Generation Prompt"
+        },
+        "extract": {
+            "title": "Edit Persona Extraction Prompt"
+        }
     }
 }

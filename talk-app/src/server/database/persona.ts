@@ -13,12 +13,12 @@ import {
 } from '../../static/prompt.ts'
 import { listGroups, updateGroup } from './group.ts'
 import { getStore, handleRequest } from './base.ts'
-import { getPromptTemplate } from './prompt.ts'
+import { getExpertMode } from './expert.ts'
 
 export const createPersona = async (
     data: CreatePersonaDto
 ): Promise<number> => {
-    const prompts = await getPromptTemplate()
+    const prompts = await getExpertMode()
     const personaData = {
         created_at: new Date().toISOString(),
         name: data.name,

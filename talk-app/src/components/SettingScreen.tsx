@@ -8,6 +8,7 @@ import {
     settingOpened,
     faqOpened,
     exportMode,
+    currentExpertData,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
@@ -17,33 +18,53 @@ import DialogModal from 'package/mock-components/DialogModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import { EXPERT_PASSWORD } from 'astro:env/client'
-import { getExpertMode, updateExpertMode } from 'src/server/database/expert.ts'
-import type { UpdateExpertModeDto, ExpertMode } from 'src/types/Expert.types.ts'
+import { updateExpertMode, getExpertMode } from 'src/server/database/expert.ts'
+import type { UpdateExpertModeDto } from 'src/types/Expert.types.ts'
+import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
 import { clearTable } from 'src/server/database/base'
+import LargeModal from 'package/mock-components/LargeModal'
+import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 
 const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const { t, i18n } = useTranslation()
     const settingRef = useRef<HTMLDivElement>(null)
+    const expertData = currentExpertData.get()
     const [isExpertModeOnModalOpened, setIsExpertModeOnModalOpened] =
         useState(false)
     const [isExpertModeOffModalOpened, setIsExpertModeOffModalOpened] =
         useState(false)
+    const [isConvoPromptModalOpened, setIsConvoPromptModalOpened] =
+        useState(false)
+    const [isExtractPromptModalOpened, setIsExtractPromptModalOpened] =
+        useState(false)
+    const [isImageGenModalOpened, setIsImageGenModalOpened] = useState(false)
+    const [convoPrompt, setConvoPrompt] = useState(
+        expertData?.chat_prompt || ''
+    )
+    const [extractPrompt, setExtractPrompt] = useState(
+        expertData?.gemini_extract_text_prompt || ''
+    )
+    const [imageGenPrompt, setImageGenPrompt] = useState(
+        expertData?.img_gen_prompt || ''
+    )
     const [expertModePassword, setExpertModePassword] = useState('')
-    const [currentExpertMode, setCurrentExpertMode] = useState<ExpertMode | null>(null)
     const isSettingOpened = useStore(settingOpened)
     const isFaqOpened = useStore(faqOpened)
     const isExpertMode = useStore(exportMode)
 
     useEffect(() => {
-        getExpertMode()
-            .then((data) => {
-                if (data) {
-                    setCurrentExpertMode(data)
-                    exportMode.set(data.is_enabled)
-                }
-            })
-    }, [])
+        if (expertData) {
+            setConvoPrompt(expertData.chat_prompt)
+            setExtractPrompt(expertData.gemini_extract_text_prompt)
+            setImageGenPrompt(expertData.img_gen_prompt)
+        }
+    }, [expertData])
 
+    const fetchExpertData = () => {
+        getExpertMode().then((data) => {
+            currentExpertData.set(data)
+        })
+    }
     const onBeforeClose = () => {
         useCrossFadeOutSetting(settingRef, homePositionShift)
 
@@ -71,35 +92,37 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
         } else {
             setIsExpertModeOffModalOpened(false)
             exportMode.set(false)
-            handleUpdate({ is_enabled: false } as UpdateExpertModeDto)
+            handleUpdate({ ...defaultExpertModeValues } as UpdateExpertModeDto)
         }
     }
 
     const handleUpdate = (updateItem: UpdateExpertModeDto) => {
-        if (currentExpertMode?.id) {
-            const payload = { ...currentExpertMode, ...updateItem }
-            updateExpertMode(payload)
+        const currentExpertValues = currentExpertData.get()
+        const payload = { ...currentExpertValues, ...updateItem }
+        updateExpertMode(payload)
             .then(() => {
-                alert('エキスパートモードが更新されました。')
+                fetchExpertData()
             })
-        } else {
-            console.error('Expert mode ID is missing.')
-        }
     }
     const updateImageGenModel = (newValue: string) => {
         handleUpdate({ img_gen_model: newValue } as UpdateExpertModeDto)
     }
 
-    const handleImageGenPrompt = (newValue: string) => {
-        handleUpdate({ img_gen_prompt: newValue } as UpdateExpertModeDto)
+    const handleImageGenPrompt = () => {
+        handleUpdate({ img_gen_prompt: imageGenPrompt } as UpdateExpertModeDto)
+        setIsImageGenModalOpened(false)
     }
 
-    const handleExtractionPrompt = (newValue: string) => {
-        handleUpdate({ gemini_extract_text_prompt: newValue } as UpdateExpertModeDto)
+    const handleExtractionPrompt = () => {
+        handleUpdate({
+            gemini_extract_text_prompt: extractPrompt,
+        } as UpdateExpertModeDto)
+        setIsExtractPromptModalOpened(false)
     }
 
-    const handleChatPrompt = (newValue: string) => {
-        handleUpdate({ chat_prompt: newValue } as UpdateExpertModeDto)
+    const handleChatPrompt = () => {
+        handleUpdate({ chat_prompt: convoPrompt } as UpdateExpertModeDto)
+        setIsConvoPromptModalOpened(false)
     }
 
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
@@ -281,6 +304,11 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                 {isExpertMode && (
                                                     <Btn
                                                         size="sm"
+                                                        onClick={() =>
+                                                            setIsExtractPromptModalOpened(
+                                                                true
+                                                            )
+                                                        }
                                                         label={t(
                                                             'setting.common.edit'
                                                         )}
@@ -309,6 +337,11 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                 {isExpertMode && (
                                                     <Btn
                                                         size="sm"
+                                                        onClick={() =>
+                                                            setIsConvoPromptModalOpened(
+                                                                true
+                                                            )
+                                                        }
                                                         label={t(
                                                             'setting.common.edit'
                                                         )}
@@ -340,14 +373,22 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                 label: 'DALL-E3',
                                                                 value: 'dall-e-3',
                                                                 onSelect:
-                                                                    () => { updateImageGenModel('dall-e-3') },
+                                                                    () => {
+                                                                        updateImageGenModel(
+                                                                            'dall-e-3'
+                                                                        )
+                                                                    },
                                                             },
                                                             {
                                                                 label: 'Imagen-3',
                                                                 value: 'imagen-3.0-generate-002',
                                                                 onSelect:
-                                                                    () => { updateImageGenModel('imagen-3.0-generate-002') },
-                                                            }
+                                                                    () => {
+                                                                        updateImageGenModel(
+                                                                            'imagen-3.0-generate-002'
+                                                                        )
+                                                                    },
+                                                            },
                                                         ]}
                                                     />
                                                 )}
@@ -372,6 +413,11 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                 {isExpertMode && (
                                                     <Btn
                                                         size="sm"
+                                                        onClick={() =>
+                                                            setIsImageGenModalOpened(
+                                                                true
+                                                            )
+                                                        }
                                                         label={t(
                                                             'setting.common.edit'
                                                         )}
@@ -514,6 +560,198 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                         </div>
                     )}
                     onModalClose={() => setIsExpertModeOffModalOpened(false)}
+                />
+            )}
+            {isConvoPromptModalOpened && (
+                <LargeModal
+                    title={t('setting.editPrompts.chat.title')}
+                    children={(handleLargeModalClose) => (
+                        <div>
+                            <div className="ModalProps--promptFieldGroup">
+                                <div className="ModalProps--promptField">
+                                    <AutoResizingTextarea
+                                        value={convoPrompt}
+                                        onChange={(e) => {
+                                            setConvoPrompt(e.target.value)
+                                        }}
+                                        minHeight={0} //220
+                                        maxHeight={3000}
+                                        singleLine={false}
+                                        modifier={'Textarea'}
+                                    />
+                                    {convoPrompt !==
+                                        defaultExpertModeValues.chat_prompt && (
+                                        <div className="reset">
+                                            <Btn
+                                                size="sm"
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.revert'
+                                                )}
+                                                color="secondly"
+                                                border="gray"
+                                                onClick={() => {
+                                                    setConvoPrompt(
+                                                        defaultExpertModeValues.chat_prompt
+                                                    )
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="control">
+                                <div className="buttons">
+                                    <Btn
+                                        label={t(
+                                            'personaTalk.expertSettingModal.cancel'
+                                        )}
+                                        color="secondly"
+                                        border="gray"
+                                        onClick={handleLargeModalClose}
+                                    />
+                                    <Btn
+                                        label={t(
+                                            'personaTalk.expertSettingModal.save'
+                                        )}
+                                        disabled={
+                                            convoPrompt ===
+                                            expertData?.chat_prompt
+                                        }
+                                        onClick={handleChatPrompt}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    onModalClose={() => setIsConvoPromptModalOpened(false)}
+                />
+            )}
+            {isExtractPromptModalOpened && (
+                <LargeModal
+                    title={t('setting.editPrompts.extract.title')}
+                    children={(handleLargeModalClose) => (
+                        <div>
+                            <div className="ModalProps--promptFieldGroup">
+                                <div className="ModalProps--promptField">
+                                    <AutoResizingTextarea
+                                        value={extractPrompt}
+                                        onChange={(e) => {
+                                            setExtractPrompt(e.target.value)
+                                        }}
+                                        minHeight={0} //220
+                                        maxHeight={3000}
+                                        singleLine={false}
+                                        modifier={'Textarea'}
+                                    />
+                                    {extractPrompt !==
+                                        defaultExpertModeValues.gemini_extract_text_prompt && (
+                                        <div className="reset">
+                                            <Btn
+                                                size="sm"
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.revert'
+                                                )}
+                                                color="secondly"
+                                                border="gray"
+                                                onClick={() => {
+                                                    setExtractPrompt(
+                                                        defaultExpertModeValues.gemini_extract_text_prompt
+                                                    )
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="control">
+                                <div className="buttons">
+                                    <Btn
+                                        label={t(
+                                            'personaTalk.expertSettingModal.cancel'
+                                        )}
+                                        color="secondly"
+                                        border="gray"
+                                        onClick={handleLargeModalClose}
+                                    />
+                                    <Btn
+                                        label={t(
+                                            'personaTalk.expertSettingModal.save'
+                                        )}
+                                        disabled={
+                                            extractPrompt ===
+                                            expertData?.gemini_extract_text_prompt
+                                        }
+                                        onClick={handleExtractionPrompt}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    onModalClose={() => setIsExtractPromptModalOpened(false)}
+                />
+            )}
+            {isImageGenModalOpened && (
+                <LargeModal
+                    title={t('setting.editPrompts.image.title')}
+                    children={(handleLargeModalClose) => (
+                        <div>
+                            <div className="ModalProps--promptFieldGroup">
+                                <div className="ModalProps--promptField">
+                                    <AutoResizingTextarea
+                                        value={imageGenPrompt}
+                                        onChange={(e) => {
+                                            setImageGenPrompt(e.target.value)
+                                        }}
+                                        minHeight={0} //220
+                                        maxHeight={3000}
+                                        singleLine={false}
+                                        modifier={'Textarea'}
+                                    />
+                                    {imageGenPrompt !==
+                                        defaultExpertModeValues.img_gen_prompt && (
+                                        <div className="reset">
+                                            <Btn
+                                                size="sm"
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.revert'
+                                                )}
+                                                color="secondly"
+                                                border="gray"
+                                                onClick={() => {
+                                                    setImageGenPrompt(
+                                                        defaultExpertModeValues.img_gen_prompt
+                                                    )
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="control">
+                                <div className="buttons">
+                                    <Btn
+                                        label={t(
+                                            'personaTalk.expertSettingModal.cancel'
+                                        )}
+                                        color="secondly"
+                                        border="gray"
+                                        onClick={handleLargeModalClose}
+                                    />
+                                    <Btn
+                                        label={t(
+                                            'personaTalk.expertSettingModal.save'
+                                        )}
+                                        disabled={
+                                            imageGenPrompt ===
+                                            expertData?.img_gen_prompt
+                                        }
+                                        onClick={handleImageGenPrompt}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    onModalClose={() => setIsExtractPromptModalOpened(false)}
                 />
             )}
         </div>

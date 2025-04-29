@@ -8,7 +8,7 @@ import {
     homeOpened,
     homePositionShift,
     personaRegisterOpened,
-    currentPrompts,
+    currentExpertData,
     language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
@@ -33,7 +33,7 @@ interface PersonaRegisterProps {
 
 const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const { t, i18n } = useTranslation()
-    const prompts = useStore(currentPrompts)
+    const expertData = useStore(currentExpertData)
     const registerRef = useRef<HTMLDivElement>(null)
     const layoutRef = useRef<HTMLDivElement>(null)
     const isPersonaRegisterOpened = useStore(personaRegisterOpened)
@@ -149,10 +149,10 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const handleGenerateImage = async (profile_description?: string) => {
         setIsPersonaGenerating(true)
         const generatedBlob = await generateImage(
-            (prompts?.img_gen_prompt ?? '') +
+            (expertData?.img_gen_prompt ?? '') +
                 '\n' +
                 (profile_description ?? prompt),
-            draft?.img_gen_model ?? 'dall-e-3'
+            expertData?.img_gen_model ?? 'dall-e-3'
         )
         setDraft((prev) => {
             return {
@@ -173,9 +173,9 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         if (isFileMode) {
             setIsPromptExtracting(true)
             const prompt =
-                prompts?.gemini_extract_text_prompt +
+                expertData?.gemini_extract_text_prompt +
                 '\n' +
-                prompts?.format_extraction_prompt
+                expertData?.format_extraction_prompt
             const generatedDesc = await image2Text(extractionSource[0], prompt)
             if (generatedDesc) {
                 setFilePrompt(generatedDesc)
