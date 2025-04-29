@@ -51,6 +51,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const isSettingOpened = useStore(settingOpened)
     const isFaqOpened = useStore(faqOpened)
     const isExpertMode = useStore(exportMode)
+    const imageGenModels = {
+        'dall-e-3': 'Dall-E 3',
+        'imagen-3.0-generate-002': 'Imagen 3.0',
+    }
 
     useEffect(() => {
         if (expertData) {
@@ -99,10 +103,9 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const handleUpdate = (updateItem: UpdateExpertModeDto) => {
         const currentExpertValues = currentExpertData.get()
         const payload = { ...currentExpertValues, ...updateItem }
-        updateExpertMode(payload)
-            .then(() => {
-                fetchExpertData()
-            })
+        updateExpertMode(payload).then(() => {
+            fetchExpertData()
+        })
     }
     const updateImageGenModel = (newValue: string) => {
         handleUpdate({ img_gen_model: newValue } as UpdateExpertModeDto)
@@ -368,9 +371,15 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                             <div>
                                                 {isExpertMode && (
                                                     <Select
+                                                        defaultValue={
+                                                            imageGenModels[
+                                                                (expertData?.img_gen_model as keyof typeof imageGenModels) ??
+                                                                    'dall-e-3'
+                                                            ]
+                                                        }
                                                         options={[
                                                             {
-                                                                label: 'DALL-E3',
+                                                                label: 'Dall-E 3',
                                                                 value: 'dall-e-3',
                                                                 onSelect:
                                                                     () => {

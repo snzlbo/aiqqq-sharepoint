@@ -5,12 +5,6 @@ import type {
     UpdatePersonaDto,
     PersonaGroupTypes,
 } from '../../types/Persona.types.ts'
-import {
-    DALLE_PROMPT,
-    FORMAT_EXTRACTED_TEXT_PROMPT,
-    GEMINI_EXTRACT_TEXT_PROMPT,
-    PERSONA_CHAT_PROMPT,
-} from '../../static/prompt.ts'
 import { listGroups, updateGroup } from './group.ts'
 import { getStore, handleRequest } from './base.ts'
 import { getExpertMode } from './expert.ts'
