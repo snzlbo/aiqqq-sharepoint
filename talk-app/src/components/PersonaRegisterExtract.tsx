@@ -5,6 +5,8 @@ import DropZone, {
 import Btn from 'package/mock-components/Btn'
 import TripleArrowShape from '@components/shapes/TripleArrowShape'
 import { Trans, useTranslation } from 'react-i18next'
+import { useStore } from '@nanostores/react'
+import { exportMode } from '@store/store'
 
 interface PersonaRegisterExtractProps {
     extractionSource: UploadImageProps[]
@@ -21,6 +23,7 @@ const PersonaRegisterExtract = ({
     setIsExpertSettingModalOpened,
 }: PersonaRegisterExtractProps) => {
     const { t } = useTranslation()
+    const isExpertMode = useStore(exportMode)
     return (
         <div className="extract">
             <div className="grid gap-[6px]">
@@ -45,14 +48,16 @@ const PersonaRegisterExtract = ({
                         extractionSource.length === 0 || isPromptExtracting
                     }
                 />
-                <Btn
-                    label={t('personaRegister.fileMode.expertSetting')}
-                    color="secondly"
-                    border="gray"
-                    onClick={() => {
-                        setIsExpertSettingModalOpened(true)
-                    }}
-                />
+                {isExpertMode && (
+                    <Btn
+                        label={t('personaRegister.fileMode.expertSetting')}
+                        color="secondly"
+                        border="gray"
+                        onClick={() => {
+                            setIsExpertSettingModalOpened(true)
+                        }}
+                    />
+                )}
             </div>
             <div className="arrow">
                 <TripleArrowShape />

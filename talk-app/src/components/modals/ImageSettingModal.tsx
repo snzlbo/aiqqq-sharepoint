@@ -213,7 +213,7 @@ const ImageSettingModal = ({
                         <div className="buttons">
                             <Btn
                                 label={t('imageSetting.common.confirm')}
-                                onClick={async () => {
+                                onClick={() => {
                                     if (isFileMode) {
                                         handleUploadImage()
                                     } else {
@@ -225,7 +225,7 @@ const ImageSettingModal = ({
                                             group_id: draft?.group_id ?? null,
                                             img_gen_prompt: prompt,
                                         })
-                                        await handleGenerateImage()
+                                        handleGenerateImage()
                                     }
                                     handleDialogModalClose()
                                 }}

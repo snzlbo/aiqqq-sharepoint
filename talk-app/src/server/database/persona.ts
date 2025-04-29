@@ -162,9 +162,7 @@ export const listPersonasByGroup = async (
     const sortedGroups = Object.values(groupMap).sort((a, b) => {
         const dateA = a.updated_at || a.created_at
         const dateB = b.updated_at || b.created_at
-        return direction === 'ASC'
-            ? new Date(dateA).getTime() - new Date(dateB).getTime()
-            : new Date(dateB).getTime() - new Date(dateA).getTime()
+        return new Date(dateB).getTime() - new Date(dateA).getTime()
     })
 
     sortedGroups.forEach((groupedItem) => {
