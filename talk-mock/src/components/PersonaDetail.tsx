@@ -1,141 +1,325 @@
+import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import {
     BackfaceScrollingDisabled,
     personaDetailOpened,
+    personaTalkOpened,
     bottomAppBarOpened,
+    homeOpened,
+    homePositionShift,
+    currentPersonaId,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
+import DialogModal from 'package/mock-components/DialogModal'
+import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
+import TrashShape from 'package/mock-components/shapes/TrashShape'
+import PersonaDetailEditor from '@components/PersonaDetailEditor'
+import BalloonShape from '@components/shapes/BalloonShape'
+import type { PersonaTypes } from '../types/Persona.types.ts'
+import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
-const PersonaDetail = () => {
+interface PersonaDetailProps {
+    personaList: PersonaTypes[]
+    onDuplicate: (persona: PersonaTypes) => void
+    onDelete: (id: string[]) => void
+}
+
+const PersonaDetail = ({
+    personaList,
+    onDuplicate,
+    onDelete,
+}: PersonaDetailProps) => {
+    const { t } = useTranslation()
+    const personaDetailRef = useRef<HTMLDivElement>(null)
+    const [isEdit, setIsEdit] = useState(false)
+    const [isDuplicate, setIsDuplicate] = useState(false)
+    const [isCloseConfirmModalOpened, setIsCloseConfirmModalOpened] =
+        useState(false)
+    const [isRemoveConfirmModalOpened, setIsRemoveConfirmModalOpened] =
+        useState(false)
     const isPersonaDetailOpened = useStore(personaDetailOpened)
+    const initialValue: PersonaTypes | undefined = personaList.find(
+        (persona) => persona.id === currentPersonaId.get()
+    )
+    const [value, setValue] = useState<PersonaTypes | null>(null) // 表示中の値
+    const [draft, setDraft] = useState<PersonaTypes | null>(null) // ドラフトの値
+
+    useEffect(() => {
+        if (initialValue) {
+            setValue(initialValue)
+            setDraft(initialValue)
+        }
+    }, [initialValue])
 
     const onBeforeClose = () => {
-        BackfaceScrollingDisabled.set(false)
+        useCrossFadeOutSetting(personaDetailRef, homePositionShift)
     }
 
     const onClose = () => {
+        setIsEdit(false)
+        setIsDuplicate(false)
+        setIsCloseConfirmModalOpened(false)
+        setIsRemoveConfirmModalOpened(false)
         personaDetailOpened.set(!personaDetailOpened)
-        bottomAppBarOpened.set(true)
     }
 
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
         useAnimationClose(onBeforeClose, onClose)
 
+    const handleOnClose = () => {
+        // 編集中の場合は確認のダイアログを表示
+        if (isEdit) {
+            setIsCloseConfirmModalOpened(true)
+            return
+        }
+        handleClose()
+        homeOpened.set(true)
+        bottomAppBarOpened.set(true)
+    }
+
+    /**
+     * 編集画面
+     */
+    const handleEditConfirm = () => {
+        setIsEdit(false)
+        setValue(draft) //ドラフトの内容を保存する
+    }
+
+    const handleEditCancel = () => {
+        setIsEdit(false)
+        setDraft(value) //ドラフトを保存済みの内容にリセットする
+    }
+
+    /**
+     * 複製画面
+     */
+    const handleDuplicateConfirm = () => {
+        setIsDuplicate(false)
+        if (draft) onDuplicate(draft)
+        handleOnClose()
+    }
+
+    const handleDuplicateCancel = () => {
+        setIsDuplicate(false)
+        setDraft(value) //ドラフトを保存済みの内容にリセットする
+    }
+
+    /**
+     * ペルソナ削除ボタン
+     */
+    const handleDelete = () => {
+        if (value) {
+            onDelete([value.id ? value.id : ''])
+            handleOnClose()
+        }
+    }
+
+    /**
+     * トークするボタン
+     */
+    const personaTalkOpen = () => {
+        handleClose()
+        personaTalkOpened.set(true)
+    }
+
     return (
         <div>
             {isPersonaDetailOpened && (
-                <section
-                    className={`Modal ${isCloseAnimating ? 'Modal--close' : 'Modal--open'}`}
+                <div
+                    ref={personaDetailRef}
+                    className={`PersonaDetail ${isCloseAnimating ? 'PersonaDetail--close' : 'PersonaDetail--open'}`}
                     onAnimationEnd={handleAnimationEnd}
                 >
-                    <button className="overlay" onClick={handleClose}></button>
-                    <div className="content content--lg content--bottom-fix">
-                        <div className="PersonaDetail">
-                            <div className="header">
-                                <div>（仮デザイン）ペルソナ詳細</div>
+                    <div className="editor">
+                        <PersonaDetailEditor
+                            isEdit={isEdit}
+                            isDuplicate={isDuplicate}
+                            value={value}
+                            draft={draft}
+                            setDraft={setDraft}
+                        />
+                    </div>
+                    <div
+                        className={`BottomNavigation ${isEdit ? 'BottomNavigation--edit' : ''} ${isDuplicate ? 'BottomNavigation--duplicate' : ''}`}
+                    >
+                        <div className="navigation">
+                            <div
+                                className={`group group--talk ${!isEdit && !isDuplicate ? 'group--show' : 'group--hide'}`}
+                            >
                                 <Btn
-                                    label="CLOSE"
-                                    onClick={handleClose}
+                                    label={t('personaDetail.chat')}
+                                    icon={<BalloonShape />}
                                     color="primary"
+                                    onClick={personaTalkOpen}
+                                    disabled={isEdit}
                                 />
                             </div>
-                            <div className="profile">プロフィール</div>
-                            <div className="detail">
-                                <div className="grid gap-6 text-sm">
-                                    <p>ペルソナ説明文章</p>
-                                    <p>
-                                        ## 基本情報
-                                        <br />
-                                        <br />
-                                        - 性別
-                                        <br />
-                                        - 年齢
-                                        <br />
-                                        - 職業
-                                        <br />
-                                        - 年収
-                                        <br />
-                                        - 在住地域（市町村）
-                                        <br />
-                                        - 結婚有無
-                                        <br />
-                                        - 家族構成
-                                        <br />
-                                        - 生活家族構成
-                                        <br />
-                                        - 趣味
-                                        <br />
-                                        <br />
-                                        ## 詳細な人格
-                                        <br />
-                                        <br />
-                                        ### ビッグファイブ特性スコア:
-                                        各項目を0-100でスコアリング
-                                        <br />
-                                        <br />
-                                        - 開放性:
-                                        <br />
-                                        - 誠実性
-                                        <br />
-                                        - 外向性
-                                        <br />
-                                        - 協調性
-                                        <br />
-                                        - 神経症傾向
-                                        <br />
-                                        <br />
-                                        ### 価値観と信念:
-                                        最も重視する価値、重視しない価値それぞれのTOP3を選択してください。
-                                        <br />
-                                        <br />
-                                        1.
-                                        自己主導：独立した思考と行動、創造性、探求を重視する。
-                                        <br />
-                                        2.
-                                        刺激：興奮、新規性、人生における挑戦を求める。
-                                        <br />
-                                        3.
-                                        快楽主義：自己の喜びや感覚的な満足を追求する。
-                                        <br />
-                                        4.
-                                        達成：個人的な成功を通じて社会的な基準に従って能力を示すことを重視する。
-                                        <br />
-                                        5.
-                                        権力：社会的地位とステータス、人やリソースの支配や制御を重視する。
-                                        <br />
-                                        6.
-                                        安全：社会、関係、自己の安全性、調和、安定を重視する。
-                                        <br />
-                                        7.
-                                        同調：社会的期待や規範に反する行動、傾向、衝動の抑制を重視する。
-                                        <br />
-                                        8.
-                                        伝統：文化や宗教によって提供される習慣や考えの尊重、受容、関与を重
-                                    </p>
-                                </div>
+                            <div
+                                className={`group ${!isEdit && !isDuplicate ? 'group--show' : 'group--hide'}`}
+                            >
+                                <Btn
+                                    size="sm"
+                                    label={t('personaDetail.edit')}
+                                    color="secondly"
+                                    border="gray"
+                                    onClick={() => setIsEdit(true)}
+                                />
+                                <Btn
+                                    size="sm"
+                                    label={t('personaDetail.duplicate')}
+                                    color="secondly"
+                                    border="gray"
+                                    onClick={() => setIsDuplicate(true)}
+                                />
+                                <Btn
+                                    size="sm-icon"
+                                    label=""
+                                    color="secondly"
+                                    icon={<TrashShape />}
+                                    border="gray"
+                                    onClick={() =>
+                                        setIsRemoveConfirmModalOpened(true)
+                                    }
+                                />
                             </div>
-                            <div className="control">
-                                <Btn label="トークする" color="primary" />
+                            <div
+                                className={`group group--edit ${isEdit ? 'group--show' : 'group--hide'}`}
+                            >
                                 <Btn
-                                    label="編集"
+                                    size="sm"
+                                    label={t('personaDetail.editMode.back')}
                                     color="secondly"
-                                    border="gray"
+                                    border="none"
+                                    onClick={handleEditCancel}
                                 />
                                 <Btn
-                                    label="複製"
+                                    size="sm"
+                                    label={t('personaDetail.editMode.confirm')}
+                                    color="quaternary"
+                                    border="none"
+                                    onClick={handleEditConfirm}
+                                />
+                            </div>
+                            <div
+                                className={`group group--duplicate ${isDuplicate ? 'group--show' : 'group--hide'}`}
+                            >
+                                <Btn
+                                    size="sm"
+                                    label={t(
+                                        'personaDetail.duplicateMode.back'
+                                    )}
                                     color="secondly"
-                                    border="gray"
+                                    border="none"
+                                    onClick={handleDuplicateCancel}
                                 />
                                 <Btn
-                                    label="削除"
-                                    color="secondly"
-                                    border="gray"
+                                    size="sm"
+                                    label={t(
+                                        'personaDetail.duplicateMode.save'
+                                    )}
+                                    color="quaternary"
+                                    border="none"
+                                    onClick={handleDuplicateConfirm}
                                 />
                             </div>
                         </div>
                     </div>
-                </section>
+
+                    <button className="IconBtn close" onClick={handleOnClose}>
+                        <LargeCrossShape />
+                    </button>
+
+                    {/* 以下、モーダル要素 */}
+
+                    {
+                        // 編集中に閉じようとしたときのダイアログ
+                        isCloseConfirmModalOpened && (
+                            <DialogModal
+                                message={
+                                    <p>
+                                        <Trans
+                                            i18nKey={
+                                                'personaDetail.closeConfirmModal.text'
+                                            }
+                                        />
+                                    </p>
+                                }
+                                control={(handleDialogModalClose) => (
+                                    <div className="buttons">
+                                        <Btn
+                                            label={t(
+                                                'personaDetail.closeConfirmModal.no'
+                                            )}
+                                            color="secondly"
+                                            border="gray"
+                                            onClick={handleDialogModalClose}
+                                        />
+                                        <Btn
+                                            label={t(
+                                                'personaDetail.closeConfirmModal.close'
+                                            )}
+                                            onClick={() => {
+                                                handleClose()
+                                                homeOpened.set(true)
+                                                bottomAppBarOpened.set(true)
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                                onModalClose={() =>
+                                    setIsCloseConfirmModalOpened(false)
+                                }
+                            />
+                        )
+                    }
+
+                    {
+                        // 削除時のダイアログ
+                        isRemoveConfirmModalOpened && (
+                            <DialogModal
+                                label={
+                                    <div>
+                                        {t(
+                                            'personaDetail.removeConfirmModal.title'
+                                        )}
+                                    </div>
+                                }
+                                message={
+                                    <p>
+                                        <Trans
+                                            i18nKey={
+                                                'personaDetail.removeConfirmModal.text'
+                                            }
+                                        />
+                                    </p>
+                                }
+                                control={(handleDialogModalClose) => (
+                                    <div className="buttons">
+                                        <Btn
+                                            label={t(
+                                                'personaDetail.removeConfirmModal.no'
+                                            )}
+                                            color="secondly"
+                                            border="gray"
+                                            onClick={handleDialogModalClose}
+                                        />
+                                        <Btn
+                                            label={t(
+                                                'personaDetail.removeConfirmModal.confirm'
+                                            )}
+                                            onClick={handleDelete}
+                                        />
+                                    </div>
+                                )}
+                                onModalClose={() =>
+                                    setIsRemoveConfirmModalOpened(false)
+                                }
+                            />
+                        )
+                    }
+                </div>
             )}
         </div>
     )
