@@ -11,12 +11,14 @@ import {
 import { defaultPrompt } from "@backend/static/defaultPrompt"
 import ArrowShape from 'package/mock-components/shapes/ArrowShape'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
+import { useTranslation } from 'react-i18next'
 
 const getRowsFromHeight = (height: number): number => {
   return Math.max(2, Math.min(20, Math.floor(height / 60)));
 };
 
 const editPromptScreen = () => {
+    const { t } = useTranslation()
     const editPromptRef = useRef<HTMLDivElement>(null)
     const isEditPromptOpened = useStore(editPromptOpened)
     const [ideaPrompt, setIdeaPrompt] = useState('')
@@ -87,8 +89,8 @@ const editPromptScreen = () => {
                     <div className="inner">
                         <div className="grid">
                             <div className="grid gap-10 text-center mb-16">
-                                <h2 className="title">アイディアプロンプト編集</h2>
-                                <p>デフォルトのアイディアプロンプトをお好みの内容にチューニングできます。ご不明な場合はFAQをご確認ください。</p>
+                                <h2 className="title">{t('setting.editPrompt.ideaPromptEdit')}</h2>
+                                <p>{t('setting.editPrompt.ideaPromptCustomInfo')}</p>
                             </div>
                             <div className="relative mb-8">
                                 <textarea
@@ -99,7 +101,7 @@ const editPromptScreen = () => {
                                 />
                                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
                                     <Btn
-                                        label="デフォルトプロンプトに戻す"
+                                        label={t('setting.editPrompt.revertToDefaultPrompt')}
                                         onClick={() => {
                                             revertDefaultPrompt()
                                         }}
@@ -108,14 +110,14 @@ const editPromptScreen = () => {
                             </div>
                             <div className="flex justify-center gap-4">
                                 <Btn
-                                    label="キャンセル"
+                                    label={t('setting.editPrompt.cancel')}
                                     color="gray"
                                     onClick={() => {
                                         handleModalClose('setting')
                                     }}
                                 />
                                 <Btn
-                                    label="保存"
+                                    label={t('setting.editPrompt.save')}
                                     onClick={() => {
                                         save()
                                     }}

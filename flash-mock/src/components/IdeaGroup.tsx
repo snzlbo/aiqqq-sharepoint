@@ -2,7 +2,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useMemo,
   forwardRef,
   useImperativeHandle
 } from "react";
@@ -22,7 +21,6 @@ import Btn from "package/mock-components/Btn";
 import Idea from "@components/Idea";
 import IdeaSkeleton from "@components/IdeaSkeleton";
 import PptxGenJS from "pptxgenjs";
-import { useTheme } from "@hooks/useTheme.ts";
 import { SITE_URL } from "astro:env/client";
 import { useTranslation } from 'react-i18next'
 
@@ -44,7 +42,6 @@ const IdeaGroup = forwardRef(
     const IdeaGroupRef = useRef<HTMLDivElement>(null);
     const [ideaArray, setIdeaArray] = useState<IdeaType[]>(ideas);
     const [start, setStart] = useState(isNew);
-    const { loadGenerations, themeArray } = useTheme()
 
     useImperativeHandle(ref, () => ({
       downloadPpt: downloadPpt

@@ -11,12 +11,14 @@ import {
 import { defaultPrompt } from "@backend/static/defaultPrompt"
 import ArrowShape from 'package/mock-components/shapes/ArrowShape'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
+import { useTranslation } from 'react-i18next'
 
 const getRowsFromHeight = (height: number): number => {
   return Math.max(2, Math.min(20, Math.floor(height / 60)));
 };
 
 const editImagePromptScreen = () => {
+    const { t } = useTranslation()
     const editImagePromptRef = useRef<HTMLDivElement>(null)
     const isEditImagePromptOpened = useStore(editImagePromptOpened)
     const [ideaPrompt, setIdeaPrompt] = useState('')
@@ -74,8 +76,6 @@ const editImagePromptScreen = () => {
         handleClose()
     }
         
-    
-
 
     return (
         <div>
@@ -88,8 +88,8 @@ const editImagePromptScreen = () => {
                     <div className="inner">
                         <div className="grid">
                             <div className="grid gap-10 text-center mb-16">
-                                <h2 className="title">画像プロンプト編集</h2>
-                                <p>デフォルトの画像プロンプトをお好みの内容にチューニングできます。ご不明な場合はFAQをご確認ください。</p>
+                                <h2 className="title">{t('setting.editPrompt.imagePromptEdit')}</h2>
+                                <p>{t('setting.editPrompt.imagePromptEditDescription')}</p>
                             </div>
                             <div className="relative mb-8">
                                 <textarea
@@ -100,7 +100,7 @@ const editImagePromptScreen = () => {
                                 />
                                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
                                     <Btn
-                                        label="デフォルトプロンプトに戻す"
+                                        label={t('setting.editPrompt.revertToDefaultPrompt')}
                                         onClick={() => {
                                             revertDefaultPrompt()
                                         }}
@@ -109,14 +109,14 @@ const editImagePromptScreen = () => {
                             </div>
                             <div className="flex justify-center gap-4">
                                 <Btn
-                                    label="キャンセル"
+                                    label={t('setting.editPrompt.cancel')}
                                     color="gray"
                                     onClick={() => {
                                         handleModalClose('setting')
                                     }}
                                 />
                                 <Btn
-                                    label="保存"
+                                    label={t('setting.editPrompt.save')}
                                     onClick={() => {
                                         save()
                                     }}

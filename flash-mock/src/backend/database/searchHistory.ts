@@ -30,7 +30,7 @@ export const listSearchHistory = async (): Promise<SearchHistory[]> => {
 
       request.onsuccess = () => {
         const cursor = request.result;
-        if (cursor && histories.length < 10) {
+        if (cursor) {
           histories.push({
             ...cursor.value
           });
@@ -41,12 +41,12 @@ export const listSearchHistory = async (): Promise<SearchHistory[]> => {
       };
 
       request.onerror = () => {
-        console.error("Error in listSearchHistory:", request.error);
+        console.error("Error (listSearchHistory): ", request.error);
         reject(request.error);
       };
     });
   } catch (error) {
-    console.error("Error in listSearchHistory:", error);
+    console.error("Error (listSearchHistory): ", error);
     throw error;
   }
 };

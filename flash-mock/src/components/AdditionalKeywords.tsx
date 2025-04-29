@@ -5,9 +5,8 @@ import Btn from 'package/mock-components/Btn'
 import KeywordChip from '@components/ui/KeywordChip'
 import {
     CandidateKeywords,
-    CombinedKeywords,
 } from '@data/group.data.ts'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 
 interface AdditionalKeywordsProps {
     handleKeywordsChange: (keywords: string[]) => void

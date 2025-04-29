@@ -6,7 +6,6 @@ import {
     themeFieldFocused,
     themeInput,
     additionalKeywordsOpen,
-    cloneIdeaId,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import Btn from 'package/mock-components/Btn'
@@ -15,7 +14,6 @@ import SuggestForm from '@components/SuggestForm'
 import AdditionalKeywords from '@components/AdditionalKeywords'
 import LightningShape from '@components/shapes/LightningShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
-import { useTheme } from '@hooks/useTheme'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface GeneratorProps {

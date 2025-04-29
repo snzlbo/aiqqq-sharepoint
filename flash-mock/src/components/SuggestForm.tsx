@@ -27,16 +27,13 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
     const popupRef = useRef<HTMLDivElement>(null)
     const toggleRef = useRef<HTMLButtonElement>(null)
     const optionsRef = useRef<HTMLUListElement>(null)
-    // const [currentSuggestWords, setCurrentSuggestWords] = useState(suggestWords)
+
     const isThemeFieldFocused = useStore(themeFieldFocused)
     const isSuggestKeywordsOpen = useStore(suggestKeywordsOpen)
     const currentThemeInput = useStore(themeInput)
     const languageState = useStore(language)
 
     useEffect(() => {
-        // if (languageState === 'en') {
-        //     setCurrentSuggestWords(suggestWordsEn)
-        // }
     }, [languageState])
 
     const handleThemeFieldFocusToggle = () => {
@@ -77,10 +74,9 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
             const formatHistories = histories.map((history) => {
                 return history.search_query
             })
-            setSearchHistories(Array.from(new Set(formatHistories)));
-        } catch (error) {
-            console.error("Failed to load search histories:", error);
-        }
+            const removeDuplicatedHistories = Array.from(new Set(formatHistories))
+            setSearchHistories(removeDuplicatedHistories.slice(0, 10));
+        } catch (error) {}
     };
 
     const selectSuggestWord = (word: string) => {

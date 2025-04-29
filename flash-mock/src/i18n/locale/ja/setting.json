@@ -26,7 +26,8 @@
     },
     "expertMode": {
         "label": "エキスパートモード",
-        "notes": "言語モデルの選択やプロンプトの書き換えができるモードです。"
+        "notes": "言語モデルの選択やプロンプトの書き換えができるモードです。",
+        "errorMessage": "パスワードが正しくありません。"
     },
     "ideaGeneration": {
         "label": "アイデア生成"
@@ -69,5 +70,30 @@
     "expertModeOffModal": {
         "label": "エキスパートモードをOFFにする",
         "text": "編集したプロンプトはデフォルトに戻ります。<br />よろしいですか？"
+    },
+    "deleteModal": {
+        "areYouSureToDelete": "本当に削除しますか？",
+        "bookmarkedIdeasIncluded1": "ブックマークされているアイディアが(",
+        "bookmarkedIdeasIncluded2": "件)件含まれています。",
+        "deleteTheseToo": "これらも削除しますか？",
+        "deleteAllIdeas1": "全て(",
+        "deleteAllIdeas2": "件)のアイディアを削除します。",
+        "deletedIdeasCannotBeRestored": "※削除したアイディアは復元できません。",
+        "deleteExceptBookmarks": "ブックマーク以外を削除",
+        "deleteAllIncludingBookmarks": "ブックマークも含め全削除",
+        "areYouSureToLogout": "本当にログアウトしますか？",
+        "logoutOfAllOktaServices": "Okta認証が必要な社内サービス（ESQ関連、Microsoftソフト等）から全てログアウトします。",
+        "isThatOkay": "よろしいですか？",
+        "cancel": "キャンセル",
+        "confirm": "確定"
+    },
+    "editPrompt": {
+        "ideaPromptEdit": "アイディアプロンプト編集",
+        "ideaPromptCustomInfo": "デフォルトのアイディアプロンプトをお好みの内容にチューニングできます。ご不明な場合はFAQをご確認ください。",
+        "revertToDefaultPrompt": "デフォルトプロンプトに戻す",
+        "cancel": "キャンセル",
+        "save": "保存",
+        "imagePromptEdit": "Image Prompt Editing",
+        "imagePromptEditDescription": "You can fine-tune the default image prompt to your preferred content. If you have any questions, please refer to the FAQ."
     }
 }

@@ -241,7 +241,7 @@ const SettingScreen = () => {
             setErrorMessage("");
             setIsExpertModeOnModalOpened(false)
         } else {
-            setErrorMessage("パスワードが正しくありません。");
+            setErrorMessage(t('setting.expertMode.errorMessage'));
         }
     }
 
@@ -479,18 +479,18 @@ const SettingScreen = () => {
 
             {isDeleteModalOpened && (
                 <DialogModal
-                label={<div>本当に削除しますか？</div>}
+                label={<div>{t('setting.deleteModal.areYouSureToDelete')}</div>}
                 message={
                     <div>
                         {deleteModalStatus === null ? (
                             <div>
-                                <p>ブックマークされているアイディアが{bannerNumber}件含まれています。</p>
-                                <p>これらも削除しますか？</p>
+                                <p>{t('setting.deleteModal.bookmarkedIdeasIncluded1')}{bannerNumber}{t('setting.deleteModal.bookmarkedIdeasIncluded2')}</p>
+                                <p>{t('setting.deleteModal.deleteTheseToo')}</p>
                             </div>
                         ) : (
                             <div>
-                                <p>全て({bannerNumber}件)のアイディアを削除します。</p>
-                                <p>※削除したアイディアは復元できません。</p>
+                                <p>{t('setting.deleteModal.deleteAllIdeas1')}{bannerNumber}{t('setting.deleteModal.deleteAllIdeas2')}</p>
+                                <p>{t('setting.deleteModal.deletedIdeasCannotBeRestored')}</p>
                             </div>
                         )}
 
@@ -501,14 +501,14 @@ const SettingScreen = () => {
                         {deleteModalStatus === null ? (
                             <div className="buttons flex-col items-center">
                                 <Btn
-                                    label="ブックマーク以外を削除"
+                                    label={t('setting.deleteModal.deleteExceptBookmarks')}
                                     onClick={() => {
                                         handleDelete("except_bookmarks")
                                         setDeleteModalStatus("except_bookmarks")
                                     }}
                                 />
                                 <Btn
-                                    label="ブックマークも含め全削除"
+                                    label={t('setting.deleteModal.deleteAllIncludingBookmarks')}
                                     onClick={() => {
                                         handleDelete("all")
                                         setDeleteModalStatus("all")
@@ -517,11 +517,11 @@ const SettingScreen = () => {
                             </div>
                         ) : <div className="buttons flex-col items-center">
                                 {deleteModalStatus === "except_bookmarks" && (<Btn
-                                    label="ブックマーク以外を削除"
+                                    label={t('setting.deleteModal.deleteExceptBookmarks')}
                                     onClick={handleDeleteExceptBookmark}
                                 />)}
                                 {deleteModalStatus === "all" && (<Btn
-                                    label="ブックマークも含め全削除"
+                                    label={t('setting.deleteModal.deleteAllIncludingBookmarks')}
                                     onClick={handleDeleteAllBanners}
                                     />)}
                             </div>
@@ -535,24 +535,24 @@ const SettingScreen = () => {
 
             {isLogoutModalOpened && (
                 <DialogModal
-                label={<div>本当にログアウトしますか？</div>}
+                label={<div>{t('setting.deleteModal.areYouSureToLogout')}</div>}
                 message={
                     <div>
-                        <p>Okta認証が必要な社内サービス（ESQ関連、Microsoftソフト等）から全てログアウトします。</p>
-                        <p>よろしいですか？</p>
+                        <p>{t('setting.deleteModal.logoutOfAllOktaServices')}</p>
+                        <p>{t('setting.deleteModal.isThatOkay')}</p>
                     </div>
                 }
                 control={() => (
                     <div className="buttons">
                         <Btn
-                            label="キャンセル"
+                            label={t('setting.deleteModal.cancel')}
                             color="gray"
                             onClick={() => {
                                 setIsLogoutModalOpened(false)
                             }}
                         />
                         <Btn
-                            label="確定"
+                            label={t('setting.deleteModal.confirm')}
                             onClick={() => {
                                 logout()
                             }}
