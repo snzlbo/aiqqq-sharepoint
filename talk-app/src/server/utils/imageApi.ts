@@ -93,7 +93,7 @@ async function imagen3(prompt: string, model: 'dall-e-3' | string) {
         prompt: prompt,
         config: {
             numberOfImages: 1,
-            personGeneration: PersonGeneration.ALLOW_ALL,
+            personGeneration: PersonGeneration.ALLOW_ADULT,
             aspectRatio: '1:1',
         },
     })
