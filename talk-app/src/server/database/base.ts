@@ -212,13 +212,13 @@ const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
 export const clearTable = async () => {
     const db = await openDB()
     const transaction = db.transaction(
-        ['Persona', 'Group', 'Chatlog', 'PromptTemplate'],
+        ['Persona', 'Group', 'Chatlog', 'ExpertMode'],
         'readwrite'
     )
     const personasStore = transaction.objectStore('Persona')
     const groupsStore = transaction.objectStore('Group')
     const chatlogStore = transaction.objectStore('Chatlog')
-    const promptStore = transaction.objectStore('PromptTemplate')
+    const promptStore = transaction.objectStore('ExpertMode')
 
     await Promise.all([
         handleRequest(personasStore.clear()),
