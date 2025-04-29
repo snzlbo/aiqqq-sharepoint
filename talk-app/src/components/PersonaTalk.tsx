@@ -10,7 +10,7 @@ import {
     talkStarted,
     talkLogRemoving,
     currentTalkLogConvoId,
-    language,
+    currentExpertData,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
@@ -27,7 +27,7 @@ import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { updatePersona } from 'src/server/database/persona.ts'
-import { getExpertMode } from 'src/server/database/expert.ts'
+
 import {
     deleteChatLog,
     getChatLogsByConversationId,
@@ -38,9 +38,9 @@ interface PersonaTalkProps {
     personaList: PersonaTypes[]
 }
 const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
-    const [defaultExpertPrompt, setDefaultExpertPrompt] = useState('')
+    const defaultExpertPrompt = currentExpertData.get()?.chat_prompt ?? ''
 
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
     const isPersonaTalkOpened = useStore(personaTalkOpened)
     const personaTalkRef = useRef<HTMLDivElement>(null)
     const [isLogListOpen, setIsLogListOpen] = useState(false)
@@ -49,34 +49,16 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
     const [expertPrompt, setExpertPrompt] = useState('')
-    const currentLanguage = useStore(language)
 
     const personaData: PersonaTypes | undefined = personaList.find(
         (persona) => persona.id === currentPersonaId.get()
     )
 
     useEffect(() => {
-        getExpertMode()
-            .then((promptTemplate) => {
-                if (promptTemplate) {
-                    const { chat_prompt } = promptTemplate
-                    setDefaultExpertPrompt(chat_prompt)
-                }
-            })
-            .catch((error) => {
-                console.error('Error fetching prompt template:', error)
-            })
-    }, [])
-
-    useEffect(() => {
         if (personaData) {
             setExpertPrompt(personaData?.chat_prompt || defaultExpertPrompt)
         }
     }, [personaData])
-
-    useEffect(() => {
-        setExpertPrompt(t('dummy.individualConversationPrompt'))
-    }, [i18n, currentLanguage])
 
     useEffect(() => {
         if (isRemoveConfirmModalOpened) {
@@ -316,9 +298,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                 modifier={'Textarea'}
                                             />
                                             {expertPrompt !==
-                                                t(
-                                                    'dummy.individualConversationPrompt'
-                                                ) && (
+                                                defaultExpertPrompt && (
                                                 <div className="reset">
                                                     <Btn
                                                         size="sm"
@@ -329,9 +309,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                         border="gray"
                                                         onClick={() => {
                                                             setExpertPrompt(
-                                                                t(
-                                                                    'dummy.individualConversationPrompt'
-                                                                )
+                                                                defaultExpertPrompt
                                                             )
                                                         }}
                                                     />

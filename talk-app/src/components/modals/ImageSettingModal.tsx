@@ -9,7 +9,7 @@ import Select from 'package/mock-components/Select.tsx'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
 import type { CreatePersonaDto, PersonaTypes } from 'src/types/Persona.types.ts'
 import { useStore } from '@nanostores/react'
-import { currentPrompts, exportMode } from '@store/store'
+import { currentExpertData, exportMode } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -29,7 +29,7 @@ const ImageSettingModal = ({
     handleGenerateImage,
 }: ImageSettingModalProps) => {
     const { t } = useTranslation()
-    const prompts = useStore(currentPrompts)
+    const prompts = useStore(currentExpertData)
     const isExpertMode = useStore(exportMode)
     const defaultPrompt = useMemo(() => {
         return prompts?.img_gen_prompt

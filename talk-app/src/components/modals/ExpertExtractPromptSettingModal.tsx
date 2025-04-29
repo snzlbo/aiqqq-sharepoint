@@ -4,7 +4,7 @@ import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import { useTranslation } from 'react-i18next'
 import { useStore } from '@nanostores/react'
-import { currentPrompts } from '@store/store.ts'
+import { currentExpertData } from '@store/store.ts'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 
 interface ExpertExtractPromptSettingProps {
@@ -16,7 +16,7 @@ const ExpertExtractPromptSettingModal = ({
     setIsOpened,
 }: ExpertExtractPromptSettingProps) => {
     const { t } = useTranslation()
-    const prompts = useStore(currentPrompts)
+    const prompts = useStore(currentExpertData)
     const defaultPrompt = prompts?.gemini_extract_text_prompt ?? ''
     const defaultFormat = prompts?.format_extraction_prompt ?? ''
     const [prompt, setPrompt] = useState(defaultPrompt)

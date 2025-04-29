@@ -18,11 +18,12 @@ import {
     currentPersonaId,
     groupFilterWord,
     multipleSelectMode,
-    currentPrompts,
+    currentExpertData,
     sortOrder,
     onboardingOpened,
     showOptionalOnboarding,
     language,
+    exportMode
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type {
@@ -124,8 +125,9 @@ const App = ({
     }, [])
 
     const fetchData = useCallback(async () => {
-        const prompts = await getExpertMode()
-        currentPrompts.set(prompts)
+        const expertData = await getExpertMode()
+        currentExpertData.set(expertData)
+        exportMode.set(expertData?.is_enabled ?? false)
         await getPersonaList()
     }, [])
 

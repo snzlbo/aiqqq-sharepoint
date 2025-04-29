@@ -13,6 +13,7 @@ import {
     selectedTalkLog,
     currentTalkLogConvoId,
     language,
+    currentExpertData
 } from '@store/store.ts'
 import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
@@ -26,6 +27,7 @@ import ChatBalloonOther from '@components/ui/ChatBalloonPersona'
 import { answer } from 'src/server/utils/chatApi.ts'
 import type { Chatlog } from 'src/types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
+import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
 
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
@@ -45,6 +47,8 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const isTalkLogRemoving = useStore(talkLogRemoving)
     const isTalkCtlKeyMode = useStore(talkCtlKeyMode)
     const personaId = currentPersonaId.get()
+    const llmLanguage = language.get()
+    const expertData = currentExpertData.get()
     const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
         {} as PersonaTypes
     )
@@ -92,8 +96,6 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         talkStarted.set(true)
         setIsNewMessageSending(true)
         console.log('### currentPersona', currentPersona)
-
-        const llmLanguage = language.get()
 
         const userMessage: MessageLog = {
             conversationId: conversationId,
@@ -149,7 +151,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                         updatedMessages[updatedMessages.length - 1].content,
                     prompt: '',
                     role: 'assistant',
-                    model: 'gpt-4o',
+                    model: expertData?.chat_model || defaultExpertModeValues.chat_model,
                 })
                 updatedMessages[updatedMessages.length - 1] = {
                     ...updatedMessages[updatedMessages.length - 1],

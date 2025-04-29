@@ -66,7 +66,7 @@ export const language = atom<'ja' | 'en'>('ja')
 
 export const exportMode = atom<boolean>(false)
 
-export const currentPrompts = atom<ExpertMode | null>(null)
+export const currentExpertData = atom<ExpertMode | null>(null)
 
 export const selectedTalkLog = atom<Chatlog[] | []>([])
 

@@ -4,7 +4,7 @@ import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PersonaProfile from '@components/PersonaProfile'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
 import { generateImage } from 'src/server/utils/imageApi.ts'
-import { currentPrompts } from '@store/store.ts'
+import { currentExpertData } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,7 +26,7 @@ const PersonaDetailEditor = ({
     setGroupName,
 }: PersonaDetailEditorProps) => {
     const { t } = useTranslation()
-    const prompts = useStore(currentPrompts)
+    const prompts = useStore(currentExpertData)
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
     const [isGenerating, setIsGenerating] = useState(false)
