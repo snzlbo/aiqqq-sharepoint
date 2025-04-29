@@ -2,54 +2,177 @@ import { useEffect, useRef, useState } from 'react'
 import {
     type StoresType,
     BackfaceScrollingDisabled,
+    ideaDetailGroupOpened,
     faqOpened,
     settingOpened,
+    filterStatus,
+    onboardingOpened,
+    showOptionalOnboarding,
+    cloneIdeaId,
+    language,
+    additionalKeywordsInput,
 } from '@store/store.ts'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 gsap.registerPlugin(ScrollToPlugin)
+
+import { homeOpened, homePositionShift } from '@store/store.ts'
+import { useStore } from '@nanostores/react'
 import { type IdeaThemeType, type IdeaType } from '../types/idea.types.ts'
 import AppBar from '@components/AppBar'
-import FaqModal from '@components/modals/FaqModal'
-import SettingModal from '@components/modals/SettingModal'
+import FaqScreen from '@components/FaqScreen'
+import EditPromptScreen from '@components/EditPromptScreen'
+import EditImagePromptScreen from '@components/EditImagePromptScreen'
+import SettingScreen from '@components/SettingScreen'
 import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
 import Generator from '@components/Generator'
 import ListSettings from '@components/ListSettings'
 import IdeaTheme from '@components/IdeaTheme'
-
 import {
   insertSearchHistory
 } from "@backend/database/searchHistory.ts";
-
 import { generateIdeas } from "@backend/controller/generateIdeas.ts";
-import { filterGenerations } from "@backend/controller/filter.ts";
+import IdeaDetailGroup from '@components/IdeaDetailGroup.tsx'
+import Onboarding from '@components/Onboarding'
+import DummyImage from '@assets/images/placeholder/image1.webp'
+import { useTheme } from '@hooks/useTheme'
+import { themeArrayStore } from '@store/themeStore'
+import { AdditionalIdeas } from '@data/idea.data.ts'
+import { generateSameIdeas } from '@backend/controller/generateSameIdeas.ts'
+import { Trans, useTranslation } from 'react-i18next'
+import '../i18n/config.ts'
+import { getLastPromptTemplate } from '@backend/database/prompt.ts'
+import { generateImage } from "@backend/controller/generateImage.ts";
 
 const App = ({
     isBackfaceScrollingDisabled = false,
     isAppBarScrolled = false,
+    isHomeOpened = false,
+    isIdeaDetailGroupOpened = false,
     isFaqOpened = false,
     isSettingOpened = false,
+    isOnboardingOpened = false,
+    isShowOptionalOnboarding = true,
+    languageState = 'ja',
+    isNoContent = false, //モックでコンテンツなしの状態を確認するためのみ使用します
 }: StoresType) => {
+    const { t, i18n } = useTranslation()
     let hasRunInitialEffect = false
     const themeRef = useRef(null)
-    const [themeArray, setThemeArray] = useState<IdeaThemeType[]>([])
+
+    const homeOpenedStore = useStore(homeOpened)
+    const homePositionShiftStore = useStore(homePositionShift)
+    const ideaDetailGroupOpenedStore = useStore(ideaDetailGroupOpened)
+
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    const isFilterState = useStore(filterStatus);
+    const languageStore = useStore(language)
+
+    const { themeArray, loadGenerations } = useTheme()
+
+    const isOnboardingOpenedStore = useStore(onboardingOpened)
+
+    const cloneIdeaIdState = useStore(cloneIdeaId)
+    
+
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。
      */
+    
     useEffect(() => {
         if (!hasRunInitialEffect) {
             hasRunInitialEffect = true
             BackfaceScrollingDisabled.set(isBackfaceScrollingDisabled)
+            homeOpened.set(isHomeOpened)
+            ideaDetailGroupOpened.set(isIdeaDetailGroupOpened)
             faqOpened.set(isFaqOpened)
             settingOpened.set(isSettingOpened)
             loadGenerations();
+            onboardingOpened.set(isOnboardingOpened)
+            showOptionalOnboarding.set(isShowOptionalOnboarding)
+
         }
     }, [])
 
+    useEffect(() => {
+        getLastPromptTemplate().then(settings => {
+            if (languageStore !== settings.language) {
+                language.set(settings.language)
+                i18n.changeLanguage(settings.language)
+                additionalKeywordsInput.set([]);
+            }
+        });;
+    }, []);
+    
+    useEffect(() => {
+        if (isFilterState) {
+            loadGenerations(isFilterState);
+        }
+    }, [isFilterState])
+
+    
+    useEffect(() => {
+        const onboardingHiddenNextTime = localStorage.getItem('onboardingHiddenNextTime');
+        if (onboardingHiddenNextTime === '1') {
+            showOptionalOnboarding.set(false)
+        } else {
+            showOptionalOnboarding.set(true)
+        }
+        onboardingOpened.set(true);
+    }, []);
     /**
      * モーダル展開時などの背景スクロールの禁止／許可切り替え
      */
     useBackfaceScrolling(BackfaceScrollingDisabled)
+
+    useEffect(() => {
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+        if (isProcessing) {
+            e.preventDefault();
+            e.returnValue = 'You have an ongoing process. Are you sure you want to leave?';
+            return e.returnValue;
+        }
+        };
+
+        if (isProcessing) {
+            window.addEventListener('beforeunload', handleBeforeUnload);
+        } else {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        }
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [isProcessing]);
+
+    async function handleGenerateSameIdeas(selectedKeywords: string[]) {
+        if (!cloneIdeaIdState) {
+            return
+        }
+        const updatedThemeArray: IdeaThemeType[] = themeArray.map(theme => {
+            if (theme.id === cloneIdeaIdState) {
+                const groups = theme.groups
+                groups.push({
+                    id: 10000,
+                    keywords: selectedKeywords,
+                    isNew: true,
+                    ideas: AdditionalIdeas,
+                    themeName: ""
+                })
+                return { 
+                    ...theme, 
+                    groups,
+                    isNew: true
+                }
+            }
+            return theme
+        })
+        themeArrayStore.set(updatedThemeArray)
+        await generateSameIdeas(cloneIdeaIdState)
+        cloneIdeaId.set(null)
+    }
+    
 
     /**
      * テーマを生成
@@ -59,67 +182,39 @@ const App = ({
             console.log("Theme is required");
             return;
         }
-
-        await insertSearchHistory({ search_query: theme });
-
-        await generateIdeas({
-            theme,
-            keywords
-        });
-        
-        await loadGenerations();
-    }
-
-     const loadGenerations = async () => {
+        setIsProcessing(true)
         try {
-            const generationsWithBanners = await filterGenerations("all");
-            console.log(generationsWithBanners)
-            const formatGenerationsWithBanners: IdeaThemeType[] = generationsWithBanners.map((generation) => {
-                const formatBanners: IdeaType[] = generation.banners.map((banner) => {
-                    let imageUrl = '';
-                    if (banner.image_file) {
-                        imageUrl =  URL.createObjectURL(
-                            banner.image_file instanceof Blob
-                            ? banner.image_file
-                            : new Blob([banner.image_file], { type: "image/png" })
-                        );
-                    }
-                    return {
-                        id: banner.id,
-                        generation_id: banner.generation_id,
-                        title: banner.name,
-                        description: banner.description,
-                        idea_prompt: banner.idea_prompt,
-                        image_prompt: banner.image_prompt,
-                        pinned: banner.pinned,
-                        s3_url: imageUrl,
-                        score: parseInt(banner.score),
-                        hierarchy: 0,
-                        image_file: banner?.image_file
-                    }
-                })
-                const  ideaTheme : IdeaThemeType = {
-                    id: generation.id,
-                    name: generation.theme,
+            if (cloneIdeaIdState !== null) {
+                await handleGenerateSameIdeas(keywords)
+            } else {
+                const newTheme: IdeaThemeType = {
+                    id: 10000,
+                    name: theme,
                     groups: [
                         {
-                            id: 0,
-                            keywords: generation.keywords,
-                            isNew: false,
-                            ideas: formatBanners,
+                            id: 10000,
+                            keywords: keywords,
+                            isNew: true,
+                            ideas: AdditionalIdeas,
+                            themeName: theme
                         },
                     ],
-                    isNew: false,
+                    isNew: true,
                 }
-                return ideaTheme
-            })
-            console.log("formatGenerationsWithBanners: ", formatGenerationsWithBanners)
-            setThemeArray(formatGenerationsWithBanners)
-        } catch (error) {
-            console.error("Failed to load generations:", error);
-        } finally {
-        }
-    };
+                themeArrayStore.set([newTheme, ...themeArray])
+                await generateIdeas({
+                    theme,
+                    keywords
+                });
+                additionalKeywordsInput.set([]);
+            }
+            
+            await insertSearchHistory({ search_query: theme });
+            await loadGenerations();
+        } catch (error) {}
+
+        setIsProcessing(false)
+    }
 
     const handleScrollTop = () => {
         //テーマを生成したらページ冒頭へスクロール
@@ -135,23 +230,98 @@ const App = ({
         }
     }
 
+    /**
+     * Ideaの更新
+     */
+    const updateIdeas = async (
+        theme_id: number,
+        group_id: number,
+        ideas: IdeaType[]
+    ) => {
+        await loadGenerations()
+    }
+
+    /**
+     * Ideaの画像生成
+     */
+    const onGenerateImage = async (
+        idea: IdeaType,
+        setIsShowImageAnimating: (isShowImageAnimating: boolean) => void
+    ) => {
+        try {
+            await generateImage(idea.id);
+            await loadGenerations();
+        } catch (error) {}
+        setIsShowImageAnimating(false)
+        //仮想のロード時間。
+        // setTimeout(() => {
+        //     if (ideaDetailGroupOpened.get()) {
+        //         // IdeaDetailGroup が マウントされている場合は画像切り替えのアニメーションを実行
+        //         setIsShowImageAnimating(true)
+        //     } else {
+        //         // IdeaDetailGroup が既にアンマウントされているなら、そのまま更新する
+        //         onShowImage(idea)
+        //     }
+        // }, 3000)
+    }
+    const onShowImage = (idea: IdeaType) => {
+        if (idea.onUpdate) {
+            idea.onUpdate(idea.id, idea.pinned, DummyImage.src)
+        }
+    }
+
+    /**
+     * モック用 コンテンツなしの状態の画面を確認するために
+     */
+    useEffect(() => {
+        if (isNoContent && themeArray.length !== 0) {
+            themeArrayStore.set([])
+        }
+    }, [])
+
     return (
         <div>
-            <AppBar />
-            <Generator
-                onGenerate={handleGenerate}
-                onScrollTop={handleScrollTop}
-            />
-            <main className="grid gap-6 px-7 pt-6 pb-20">
-                <ListSettings />
-                <div ref={themeRef} className="grid gap-16">
-                    {themeArray.map((theme) => (
-                        <IdeaTheme key={theme.id} {...theme} />
-                    ))}
-                </div>
-            </main>
-            <FaqModal />
-            <SettingModal />
+            <div
+                className={`Home ${homeOpenedStore ? 'open' : 'close'}`}
+                style={{ top: `${-homePositionShiftStore}px` }}
+            >
+                <AppBar />
+                <Generator
+                    onGenerate={handleGenerate}
+                    onScrollTop={handleScrollTop}
+                />
+                <main className="grid gap-6 px-7 pt-6 pb-20">
+                    <ListSettings />
+                    <div ref={themeRef} className="grid gap-16">
+                        {themeArray.map((theme) => (
+                            <IdeaTheme
+                                key={theme.id}
+                                {...theme}
+                                updateIdeas={updateIdeas}
+                            />
+                        ))}
+                    </div>
+                    {themeArray.length === 0 && (
+                        <div className="no-content">
+                            <Trans i18nKey={'idea.noContent.text'} />
+                        </div>
+                    )}
+                </main>
+            </div>
+            {ideaDetailGroupOpenedStore && (
+                <IdeaDetailGroup
+                    themeArray={themeArray}
+                    updateIdeas={updateIdeas}
+                    onGenerateImage={onGenerateImage}
+                    onShowImage={onShowImage}
+                />
+            )}
+            
+            <FaqScreen />
+            <EditPromptScreen />
+            <EditImagePromptScreen />
+            <SettingScreen />
+            {isOnboardingOpenedStore && <Onboarding />}
         </div>
     )
 }

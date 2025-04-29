@@ -6,6 +6,7 @@ import {
     themeFieldFocused,
     themeInput,
     additionalKeywordsOpen,
+    cloneIdeaId,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import Btn from 'package/mock-components/Btn'
@@ -14,6 +15,8 @@ import SuggestForm from '@components/SuggestForm'
 import AdditionalKeywords from '@components/AdditionalKeywords'
 import LightningShape from '@components/shapes/LightningShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { useTheme } from '@hooks/useTheme'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface GeneratorProps {
     onGenerate: (theme: string, keywords: string[]) => void
@@ -21,6 +24,7 @@ interface GeneratorProps {
 }
 
 const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
+    const { t } = useTranslation()
     const generatorRef = useRef<HTMLDivElement>(null)
     const isAppBarScrolled = useStore(AppBarScrolled)
     const isAdditionalKeywordsOpen = useStore(additionalKeywordsOpen)
@@ -56,8 +60,8 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                     node.classList.contains('BaseAppBar')
             )
 
-            //テーマに文字が入力されていればテーマ入力欄のフォーカスだけを外す。
-            if (isBaseAppBar && themeInput.get().trim() !== '') {
+            //テーマ入力欄のフォーカスだけを外す。
+            if (isBaseAppBar) {
                 themeFieldFocused.set(false)
                 return
             }
@@ -119,7 +123,7 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                         <div className="control">
                             <Btn
                                 size="full"
-                                label="生成する"
+                                label={t('generator.themeField.generate')}
                                 icon={<LightningShape />}
                                 onClick={beforeGenerate}
                             />
@@ -138,27 +142,25 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                 </div>
             </div>
 
+            {/* 以下、モーダル要素 */}
+
             {isConfirmModalOpened && (
                 <DialogModal
                     message={
                         <p>
-                            現在絞込中のため、
-                            <br />
-                            生成したアイディアが見えなくなります。
-                            <br />
-                            絞込を解除しますか？
+                            <Trans i18nKey={'generator.confirmModal.text'} />
                         </p>
                     }
                     control={() => (
-                        <div className="flex justify-center gap-3">
+                        <div className="buttons">
                             <Btn
-                                label="解除しない"
+                                label={t('generator.confirmModal.disagree')}
                                 color="secondly"
                                 border="gray"
                                 onClick={() => handleGenerate(false)}
                             />
                             <Btn
-                                label="解除する"
+                                label={t('generator.confirmModal.agree')}
                                 onClick={() => handleGenerate(true)}
                             />
                         </div>

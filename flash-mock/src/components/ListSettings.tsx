@@ -1,30 +1,33 @@
 import React, { useRef, useEffect, useState } from 'react'
-import { filterStatus } from '@store/store.ts'
+import { filterStatus, language } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { type FilterCriteria } from '../types/filter.types.ts'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 const ListSettings = () => {
+    const { t } = useTranslation()
     const pulldownRef = useRef<HTMLDivElement>(null)
-    const [filterLabel, setFilterLabel] = useState('none')
+    const [filterLabel, setFilterLabel] = useState('filter.label')
     const [isFilterFocused, setIsFilterFocused] = useState(false)
     const isFilterStatus = useStore(filterStatus)
+    const currentLanguage = useStore(language)
 
     const getFilterLabel = (filterCriteria: FilterCriteria) => {
         switch (filterCriteria) {
             case 'bookmark':
-                return 'ブックマークで絞り込む'
+                return 'filter.bookmarked'
             case 'url':
-                return '画像生成済で絞り込む'
+                return 'filter.generated'
             case 'none':
             default:
-                return '絞込'
+                return 'filter.label'
         }
     }
 
     useEffect(() => {
         setFilterLabel(getFilterLabel(isFilterStatus))
-    }, [isFilterStatus])
+    }, [isFilterStatus, currentLanguage])
 
     const handleFilterToggle = () => {
         setIsFilterFocused(!isFilterFocused)
@@ -48,43 +51,45 @@ const ListSettings = () => {
                 >
                     <button className="toggle" onClick={handleFilterToggle}>
                         <div className="Btn Btn--sm Btn--pulldown">
-                            {filterLabel}
+                            <Trans i18nKey={filterLabel} />
                         </div>
                     </button>
-                    <div className="options">
-                        {isFilterStatus !== 'url' && (
-                            <button
-                                className="option"
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleFilterCriteria('url')
-                                }}
-                            >
-                                画像生成済で絞り込む
-                            </button>
-                        )}
-                        {isFilterStatus !== 'bookmark' && (
-                            <button
-                                className="option"
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleFilterCriteria('bookmark')
-                                }}
-                            >
-                                ブックマークで絞り込む
-                            </button>
-                        )}
-                        {isFilterStatus !== 'none' && (
-                            <button
-                                className="option option--secondly"
-                                onClick={(event) => {
-                                    event.stopPropagation()
-                                    handleFilterCriteria('none')
-                                }}
-                            >
-                                絞り込み解除
-                            </button>
-                        )}
+                    <div className="cover">
+                        <div className="options">
+                            {isFilterStatus !== 'url' && (
+                                <button
+                                    className="option"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        handleFilterCriteria('url')
+                                    }}
+                                >
+                                    {t('filter.generated')}
+                                </button>
+                            )}
+                            {isFilterStatus !== 'bookmark' && (
+                                <button
+                                    className="option"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        handleFilterCriteria('bookmark')
+                                    }}
+                                >
+                                    {t('filter.bookmarked')}
+                                </button>
+                            )}
+                            {isFilterStatus !== 'none' && (
+                                <button
+                                    className="option option--secondly"
+                                    onClick={(event) => {
+                                        event.stopPropagation()
+                                        handleFilterCriteria('none')
+                                    }}
+                                >
+                                    {t('filter.clear')}
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

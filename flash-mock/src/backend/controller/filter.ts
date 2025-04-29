@@ -2,8 +2,9 @@ import type { Generation } from "../types/index.ts";
 import { listGenerations } from "../database/generation.ts";
 import { listPins } from "../database/pin.ts";
 import { getBannersByGenerationId } from "../database/banner.ts";
+import { type FilterCriteria } from '@types/filter.types.ts'
 
-export const filterGenerations = async (filterType: string) => {
+export const filterGenerations = async (filterType: FilterCriteria = "none") => {
   try {
     const generations = (await listGenerations()) as Generation[];
 
@@ -13,7 +14,6 @@ export const filterGenerations = async (filterType: string) => {
     const generationsWithBanners = await Promise.all(
       generations.map(async (generation) => {
         let banners = await getBannersByGenerationId(generation.id);
-
         banners = banners.sort((a, b) => {
           const aPinned = pinnedBannerIds.has(a.id);
           const bPinned = pinnedBannerIds.has(b.id);
@@ -30,18 +30,26 @@ export const filterGenerations = async (filterType: string) => {
           const weightA = getWeight(aPinned, aGenerated);
           const weightB = getWeight(bPinned, bGenerated);
 
-          return weightB - weightA;
+          if (weightB !== weightA) {
+            return weightB - weightA;
+          }
+
+          // Assuming created_date is a string in ISO format or Date instance
+          // Sort newest first; reverse for oldest first
+          const dateA = a.updated_date ? new Date(a.updated_date).getTime() : 0;
+          const dateB = b.updated_date ? new Date(b.updated_date).getTime() : 0;
+          return dateA - dateB;
         });
 
         let filteredBanners = banners;
 
-        if (filterType === "pinned") {
+        if (filterType === "bookmark") {
           filteredBanners = banners.filter((banner) =>
             pinnedBannerIds.has(banner.id)
           );
         }
 
-        if (filterType === "image_generated") {
+        if (filterType === "url") {
           filteredBanners = banners.filter((banner) => banner.image_generated);
         }
 
@@ -60,41 +68,45 @@ export const filterGenerations = async (filterType: string) => {
     );
 
     // Sort generations based on highest banner weight
+    // const sortedGenerations = generationsWithBanners.sort((a, b) => {
+    //   const getMaxWeight = (banners: any[]) => {
+    //     return Math.max(
+    //       ...banners.map((banner) => {
+    //         const isPinned = pinnedBannerIds.has(banner.id);
+    //         const isGenerated = banner.image_generated;
+    //         if (isPinned && isGenerated) return 3;
+    //         if (isGenerated) return 2;
+    //         if (isPinned) return 1;
+    //         return 0;
+    //       }),
+    //       0
+    //     );
+    //   };
+
+    //   const weightA = getMaxWeight(a.banners);
+    //   const weightB = getMaxWeight(b.banners);
+
+    //   return weightB - weightA;
+    // });
+    // Sort generations by created_date descending (newest first)
     const sortedGenerations = generationsWithBanners.sort((a, b) => {
-      const getMaxWeight = (banners: any[]) => {
-        return Math.max(
-          ...banners.map((banner) => {
-            const isPinned = pinnedBannerIds.has(banner.id);
-            const isGenerated = banner.image_generated;
-            if (isPinned && isGenerated) return 3;
-            if (isGenerated) return 2;
-            if (isPinned) return 1;
-            return 0;
-          }),
-          0
-        );
-      };
-
-      const weightA = getMaxWeight(a.banners);
-      const weightB = getMaxWeight(b.banners);
-
-      return weightB - weightA;
+      return new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
     });
 
     let filteredGenerations;
 
     switch (filterType) {
-      case "pinned":
+      case "bookmark":
         filteredGenerations = sortedGenerations.filter(
           (generation) => generation.banners.length > 0
         );
         break;
-      case "image_generated":
+      case "url":
         filteredGenerations = sortedGenerations.filter((generation) =>
           generation.banners.some((banner) => banner.image_generated)
         );
         break;
-      case "all":
+      case "none":
       default:
         filteredGenerations = sortedGenerations;
         break;

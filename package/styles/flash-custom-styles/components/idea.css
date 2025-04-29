@@ -5,9 +5,11 @@
         .inner {
             @apply relative grid bg-secondly rounded-xl transition duration-600 ease-outExpo h-full;
             grid-template-rows: auto 1fr;
-            user-select: none;
+            /* user-select: none; */
 
             .thumbnail {
+                user-select: none;
+
                 .generate {
                     @apply relative duration-600 ease-outExpo pt-[46%];
                     transition-property: padding-top;
@@ -103,14 +105,10 @@
                     img {
                         @apply block transition duration-600 ease-outExpo opacity-100 w-full object-cover;
                         aspect-ratio: 3/2;
-
-                        &.fade-in {
-                            @apply opacity-0;
-                            animation-name: fadeInThumbnail;
-                            animation-duration: 600ms;
-                            animation-iteration-count: 1;
-                            animation-fill-mode: both;
-                        }
+                        animation-name: fadeInThumbnail;
+                        animation-duration: 600ms;
+                        animation-iteration-count: 1;
+                        animation-fill-mode: both;
                     }
                 }
             }
@@ -172,10 +170,10 @@
                 }
 
                 .text {
-                    @apply text-sm text-grayscale-500 leading-[1.5] h-[4.5em] overflow-hidden;
+                    @apply text-[13px] text-grayscale-500 leading-[1.5] h-[7.5em] overflow-hidden;
                     white-space: none;
                     display: -webkit-box;
-                    -webkit-line-clamp: 3;
+                    -webkit-line-clamp: 5;
                     -webkit-box-orient: vertical;
 
                     &.text--skeleton {

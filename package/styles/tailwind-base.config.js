@@ -4,9 +4,12 @@ module.exports = {
             grayscale: {
                 0: '#FFFFFF',
                 25: '#FAFAFA',
-                50: '#F3F3F5',
+                45: '#F0F0F0',
+                50: '#F4F4F4',
+                75: '#E0E0E2',
                 100: '#E9E9E9',
-                125: '#D0D0D0',
+                110: '#DFDFDF',
+                125: '#D9D9D9',
                 150: '#C0C0C0',
                 300: '#A7A7A7',
                 450: '#999999',
@@ -18,8 +21,11 @@ module.exports = {
                 850: '#444444',
                 875: '#333333',
                 900: '#282828',
-                950: '#1F1F1F',
+                950: '#111111',
                 1000: '#000000',
+            },
+            blueGray: {
+                50: '#F3F3F5',
             },
             accent: {
                 yellowOrange: '#FFDD00',
@@ -28,7 +34,7 @@ module.exports = {
             secondly: '#FFFFFF',
             tertiary: 'rgba(255,255,255,.3)',
             quaternary: '#DBFF00',
-            hoverColor: 'rgba(199,199,208,.2)',
+            hoverColor: 'rgba(199,199,208,.25)',
         },
         fontFamily: {
             poppins: ['Poppins', 'sans-serif'],
@@ -50,6 +56,7 @@ module.exports = {
         },
         transitionTimingFunction: {
             outExpo: 'cubic-bezier(0.19,1,0.22,1)',
+            outCubic: 'cubic-bezier(0.33, 1, 0.68, 1)',
             outBack: 'cubic-bezier(0.18,0.89,0.32,1.27)',
         },
         backdropBlur: {

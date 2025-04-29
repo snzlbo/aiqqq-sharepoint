@@ -4,14 +4,15 @@ import {
     themeInput,
     suggestKeywordsOpen,
     additionalKeywordsOpen,
+    language,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
-import ClockShape from '@components/shapes/ClockShape.tsx'
+import ClockShape from '@components/shapes/ClockShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
+import { useTranslation } from 'react-i18next'
 import {
   listSearchHistory
 } from "@backend/database/searchHistory.ts";
-import type { SearchHistory } from '@backend/types'
 
 interface SuggestFormProps {
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
@@ -21,13 +22,22 @@ interface SuggestFormProps {
 const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
     const [searchHistories, setSearchHistories] = useState<string[]>([]);
 
+    const { t } = useTranslation()
     const themeFieldRef = useRef<HTMLInputElement>(null)
     const popupRef = useRef<HTMLDivElement>(null)
     const toggleRef = useRef<HTMLButtonElement>(null)
     const optionsRef = useRef<HTMLUListElement>(null)
+    // const [currentSuggestWords, setCurrentSuggestWords] = useState(suggestWords)
     const isThemeFieldFocused = useStore(themeFieldFocused)
     const isSuggestKeywordsOpen = useStore(suggestKeywordsOpen)
     const currentThemeInput = useStore(themeInput)
+    const languageState = useStore(language)
+
+    useEffect(() => {
+        // if (languageState === 'en') {
+        //     setCurrentSuggestWords(suggestWordsEn)
+        // }
+    }, [languageState])
 
     const handleThemeFieldFocusToggle = () => {
         //テーマ入力欄にフォーカスするとき、popupと追加キーワード設定欄を表示
@@ -67,7 +77,7 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
             const formatHistories = histories.map((history) => {
                 return history.search_query
             })
-            setSearchHistories(formatHistories);
+            setSearchHistories(Array.from(new Set(formatHistories)));
         } catch (error) {
             console.error("Failed to load search histories:", error);
         }
@@ -96,27 +106,30 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                 <span className="text">
                     {currentThemeInput
                         ? currentThemeInput
-                        : '考えたいテーマを入力する...'}
+                        : t('generator.themeField.placeholder')}
                 </span>
             </button>
             <div
                 ref={popupRef}
-                className={`popup ${isThemeFieldFocused && 'popup--active'} ${!isSuggestKeywordsOpen && 'popup--down'}`}
+                className={`popup ${isThemeFieldFocused && 'popup--active'} ${(!isSuggestKeywordsOpen || currentThemeInput.trim() !== '') && 'popup--down'}`}
             >
                 <input
-                    className={`${!isSuggestKeywordsOpen && 'current'}`}
+                    className={`${(!isSuggestKeywordsOpen || currentThemeInput.trim() !== '') && 'current'}`}
                     ref={themeFieldRef}
                     onChange={onChange}
-                    onFocus={onFocus}
+                    onFocus={(e) => {
+                        loadSearchHistories()
+                        onFocus(e)
+                    }}
                     onClick={() =>
                         suggestKeywordsOpen.set(!isSuggestKeywordsOpen)
                     }
                     type="text"
-                    placeholder="考えたいテーマを入力する..."
+                    placeholder={t('generator.themeField.placeholder')}
                 />
                 <ul
                     ref={optionsRef}
-                    className={`words ${isSuggestKeywordsOpen && 'words--active'}`}
+                    className={`words ${isSuggestKeywordsOpen && currentThemeInput.trim() === '' && 'words--active'}`}
                 >
                     {searchHistories.map((word, index) => (
                         <li key={index} className="word">

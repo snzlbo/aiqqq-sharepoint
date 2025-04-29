@@ -11,15 +11,10 @@ import { generateImage as adobeGenerateImage } from "./fireflyApi.ts";
 
 export const defaultParams = await getLastPromptTemplate();
 
-export const getIdeaPrompt = (theme: string, keywords: string[]) => {
+export const getIdeaPrompt = async (theme: string, keywords: string[]) => {
+  const defaultParams = await getLastPromptTemplate();
   const [keyword1, keyword2, keyword3] = keywords;
   const promptTemplate = defaultParams?.idea_prompt || "";
-
-  console.log("Prompt generation inputs:", {
-    theme,
-    keywords: [keyword1, keyword2, keyword3],
-    templateAvailable: !!defaultParams?.idea_prompt
-  });
 
   const finalPrompt = promptTemplate
     .replace(/\${theme}/g, theme)
@@ -31,30 +26,69 @@ export const getIdeaPrompt = (theme: string, keywords: string[]) => {
   return finalPrompt;
 };
 
-export const getImagePrompt = () => {
+export const getImagePrompt = async () => {
+  const defaultParams = await getLastPromptTemplate();
   return `${defaultParams?.image_prompt}`;
 };
 
-export const vertexaiModel = "gemini-2.0-pro-exp-02-05";
-export const openaiModel = "gpt-4o";
 export const model = {
-  openai: {
+  "gpt-4o": {
+    generateImage: (prompt: string) => {
+      throw new Error("Error in with this model");
+    },
+    generateIdea: (prompt: string) => {
+      return openAiChatAnswer(prompt, "gpt-4o");
+    }
+  },
+  "gpt-4o-mini": {
+    generateImage: (prompt: string) => {
+      throw new Error("Error in with this model");
+    },
+    generateIdea: (prompt: string) => {
+      return openAiChatAnswer(prompt, "gpt-4o-mini");
+    }
+  },
+  "gemini-2.0-flash-001": {
+    generateImage: (prompt: string) => {
+      throw new Error("Error in with this model");
+    },
+    generateIdea: (prompt: string) => {
+      return vertexAiChatAnswer(prompt, "gemini-2.0-flash-001");
+    }
+  },
+  "gemini-2.0-pro-exp-02-05": {
+    generateImage: (prompt: string) => {
+      throw new Error("Error in with this model");
+    },
+    generateIdea: (prompt: string) => {
+      return vertexAiChatAnswer(prompt, "gemini-2.0-pro-exp-02-05");
+    }
+  },
+  "dall-e-3": {
     generateImage: (prompt: string) => {
       return openAiGenerateImage(prompt, "dall-e-3");
     },
     generateIdea: (prompt: string) => {
-      return openAiChatAnswer(prompt, openaiModel);
+      throw new Error("Error in with this model");
     }
   },
-  vertexai: {
+  "dall-e-2": {
+    generateImage: (prompt: string) => {
+      return openAiGenerateImage(prompt, "dall-e-2");
+    },
+    generateIdea: (prompt: string) => {
+      throw new Error("Error in with this model");
+    }
+  },
+  "imagen-3": {
     generateImage: (prompt: string) => {
       return vertexAiGenerateImage(prompt, "imagen-3");
     },
     generateIdea: (prompt: string) => {
-      return vertexAiChatAnswer(prompt, vertexaiModel);
+      throw new Error("Error in with this model");
     }
   },
-  firefly: {
+  "firefly": {
     generateImage: (prompt: string) => {
       return adobeGenerateImage(prompt);
     },

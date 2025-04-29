@@ -6,8 +6,45 @@ import type {
   UnPinDto
 } from "../types/index.ts";
 
+export const getDataByIndex = async (
+  value: any
+): Promise<Pin[]> => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(["Pin"], "readonly");
+    const store = tx.objectStore("Pin");
+    const index = store.index("banner_id");
+
+    return await new Promise<any[]>((resolve, reject) => {
+      const results: Pin[] = [];
+      const request = index.openCursor(IDBKeyRange.only(value));
+      request.onsuccess = (event) => {
+        const cursor = (event.target as IDBRequest<IDBCursorWithValue>).result;
+        if (cursor) {
+          results.push(cursor.value);
+          cursor.continue();
+        } else {
+          resolve(results);
+        }
+      };
+
+      request.onerror = () => reject(request.error);
+    });
+  } catch (error) {
+    console.error("Error in getDataByIndex:", error);
+    throw error;
+  }
+};
+
 export const addPin = async (bannerId: number) => {
   try {
+    const existingPins = await getDataByIndex(bannerId);
+
+    if (existingPins && existingPins.length > 0) {
+      console.warn(`Pin with banner_id ${bannerId} already exists.`);
+      return null; 
+    }
+
     const pinData = {
       banner_id: bannerId,
       created_date: new Date().toLocaleString()
@@ -18,7 +55,6 @@ export const addPin = async (bannerId: number) => {
       key: "banner_id"
     });
 
-    console.log("Pin added with ID:", pinId);
     return pinId;
   } catch (error) {
     console.error("Error adding pin:", error);
@@ -59,7 +95,6 @@ export const updatePin = async (
       getRequest.onsuccess = () => {
         const existingData = getRequest.result;
         if (!existingData) {
-          reject(new Error("Pin not found"));
           return;
         }
 
@@ -83,10 +118,12 @@ export const updatePin = async (
 
 export const deletePin = async (data: UnPinDto): Promise<boolean> => {
   try {
+    const existingPins = await getDataByIndex(data.banner_id);
+
     const db = await openDB();
     const tx = db.transaction("Pin", "readwrite");
     const store = tx.objectStore("Pin");
-    const request = store.delete(data.pin_id);
+    const request = store.delete(existingPins[0].id);
 
     return new Promise((resolve, reject) => {
       request.onsuccess = () => resolve(true);
@@ -183,7 +220,7 @@ export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
           deleteBannerRequest.onsuccess = () => resolve();
           deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
         });
-        console.log("Delete not pinned banner :", notPinnedBannersCount);
+        // console.log("Delete not pinned banner :", notPinnedBannersCount);
         return notPinnedBannersCount;
       })
     );
@@ -240,9 +277,7 @@ export const listPins = async (): Promise<Banner[]> => {
                 type: "image/png"
               });
               resolve({ ...banner, pin_id: pin.id });
-            } else {
-              reject(new Error("Banner not found"));
-            }
+            } 
           };
           request.onerror = () => reject(request.error);
         });

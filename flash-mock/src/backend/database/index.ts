@@ -7,7 +7,6 @@ export const openDB = (): Promise<IDBDatabase> => {
 
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result;
-
       // Generation Table
       if (!db.objectStoreNames.contains("Generation")) {
         const store = db.createObjectStore("Generation", {
@@ -19,6 +18,9 @@ export const openDB = (): Promise<IDBDatabase> => {
         store.createIndex("error_message", "error_message", { unique: false });
         store.createIndex("theme", "theme", { unique: false });
         store.createIndex("idea_prompt", "idea_prompt", {
+          unique: false
+        });
+        store.createIndex("is_new", "is_new", {
           unique: false
         });
       }
@@ -78,7 +80,9 @@ export const openDB = (): Promise<IDBDatabase> => {
       }
     };
 
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      return resolve(request.result)
+    };
     request.onerror = () => reject(request.error);
   });
 };

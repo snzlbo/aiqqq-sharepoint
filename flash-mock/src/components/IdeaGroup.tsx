@@ -8,7 +8,11 @@ import {
 } from "react";
 
 import { Flipper, Flipped } from "react-flip-toolkit";
-import { filterStatus } from "@store/store.ts";
+import {
+    ideaDetailGroupOpened,
+    ideaDetailGroupClosing,
+    cloneIdeaId,
+} from "@store/store.ts";
 import { useStore } from "@nanostores/react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -18,128 +22,75 @@ import Btn from "package/mock-components/Btn";
 import Idea from "@components/Idea";
 import IdeaSkeleton from "@components/IdeaSkeleton";
 import PptxGenJS from "pptxgenjs";
-import logo from "@assets/images/flashlogo.svg?url";
+import { useTheme } from "@hooks/useTheme.ts";
+import { SITE_URL } from "astro:env/client";
+import { useTranslation } from 'react-i18next'
 
 const IdeaGroup = forwardRef(
   (
     {
+      id,
       keywords,
       isNew,
       ideas,
       setInput = (keyword: string[]) => {},
+      updateIdeas = () => {},
+      theme_id = 0,
       themeName = ""
     }: IdeaGroupType,
     ref
   ) => {
+    const { t } = useTranslation()
     const IdeaGroupRef = useRef<HTMLDivElement>(null);
     const [ideaArray, setIdeaArray] = useState<IdeaType[]>(ideas);
     const [start, setStart] = useState(isNew);
-    const isFilterState = useStore(filterStatus);
+    const { loadGenerations, themeArray } = useTheme()
 
     useImperativeHandle(ref, () => ({
       downloadPpt: downloadPpt
     }));
 
-    const filteredItems = useMemo(() => {
-      switch (isFilterState) {
-        case "bookmark":
-          return ideaArray.filter((idea) => idea.pinned);
-        case "url":
-          return ideaArray.filter((idea) => idea.s3_url.trim() !== "");
-        case "none":
-        default:
-          return ideaArray;
-      }
-    }, [ideaArray, isFilterState]);
+    const isIdeaDetailGroupOpened = useStore(ideaDetailGroupOpened)
+    const isIdeaDetailGroupClosing = useStore(ideaDetailGroupClosing)
+
+    useEffect(() => {
+        // IdeaDetailGroup が開いていない状態で ideas が更新されたとき、ideas を ideaArrayにセットし直す
+        if (!isIdeaDetailGroupOpened) {
+            setIdeaArray(ideas)
+        }
+    }, [ideas])
+
+    useEffect(() => {
+        // IdeaDetailGroupを閉じたときに ideas を ideaArrayにセットし直す
+        if (isIdeaDetailGroupClosing) {
+            setIdeaArray(ideas)
+            ideaDetailGroupClosing.set(false)
+        }
+    }, [isIdeaDetailGroupClosing])
+
 
     function handleSetInput() {
-      setInput(keywords);
+        if (ideas.length > 0 && ideas[0].generation_id) {
+          cloneIdeaId.set(ideas[0].generation_id)
+        }
+        
+        setInput(keywords)
+
     }
 
-    function sortIdeas(id: number, pinned: boolean, s3_url: string) {
-      setIdeaArray((prevItems: IdeaType[]) => {
-        // 更新対象のアイテムに対して新しい hierarchy を計算
-        // hierarchy:0 ... s3_urlが空ではなくpinnedがtrue（最優先）
-        // hierarchy:1 ... s3_urlが空ではなくpinnedがfalse
-        // hierarchy:2 ... s3_urlが空でpinnedがtrue
-        // hierarchy:3 ... s3_urlが空でpinnedがfalse
-        const newHierarchy =
-          s3_url.trim() !== "" ? (pinned ? 0 : 1) : pinned ? 2 : 3;
 
-        // 更新対象以外のアイテムはそのまま返す
-        const updatedItems = prevItems.map((idea: IdeaType) => {
-          if (idea.id === id) {
-            let newOrder = idea.order; // 現在のorderを初期値とする
+    async function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
+      updateIdeas(id, ideaArray)
+    }
 
-            // ヒエラルキーが変更されている場合
-            if (idea.hierarchy !== newHierarchy) {
-              if (newHierarchy > idea.hierarchy) {
-                // 降格の場合（ヒエラルキー値が大きくなる場合）
-                // 降格先グループ内の最小の order を取得し、それより前に配置する
-                const minOrder = prevItems
-                  .filter((item) => {
-                    const currentHierarchy =
-                      item.s3_url.trim() !== ""
-                        ? item.pinned
-                          ? 0
-                          : 1
-                        : item.pinned
-                          ? 2
-                          : 3;
-                    return item.id !== id && currentHierarchy === newHierarchy;
-                  })
-                  .reduce(
-                    (acc, item) => Math.min(acc, item.order ?? Infinity),
-                    Infinity
-                  );
-                newOrder = minOrder === Infinity ? 0 : minOrder - 1;
-              } else if (newHierarchy < idea.hierarchy) {
-                // 昇格の場合（ヒエラルキー値が小さくなる場合）
-                // 昇格先グループ内の最大の order を取得し、その末尾に配置する
-                const maxOrder = prevItems
-                  .filter((item) => {
-                    const currentHierarchy =
-                      item.s3_url.trim() !== ""
-                        ? item.pinned
-                          ? 0
-                          : 1
-                        : item.pinned
-                          ? 2
-                          : 3;
-                    return item.id !== id && currentHierarchy === newHierarchy;
-                  })
-                  .reduce(
-                    (acc, item) => Math.max(acc, item.order ?? -Infinity),
-                    -Infinity
-                  );
-                newOrder = maxOrder === -Infinity ? 0 : maxOrder + 1;
-              }
-            }
-            return {
-              ...idea,
-              pinned: pinned,
-              s3_url: s3_url,
-              loaded: true,
-              hierarchy: newHierarchy,
-              order: newOrder
-            };
-          } else {
-            return {
-              ...idea,
-              loaded: true
-            };
-          }
-        });
-
-        updatedItems.sort((a, b) => {
-          if (a.hierarchy !== b.hierarchy) return a.hierarchy - b.hierarchy;
-          if ((a.order ?? 0) !== (b.order ?? 0))
-            return (a.order ?? 0) - (b.order ?? 0);
-          return a.id - b.id;
-        });
-
-        return updatedItems;
-      });
+    function startGenerate(idea_id: number, is_generating: boolean) {
+        // idea_id で指定したアイデアの is_generating を切り替える
+        const updateIdea = ideaArray.map((idea) =>
+            idea.id === idea_id
+                ? { ...idea, is_generating: is_generating }
+                : idea
+        )
+        updateIdeas(id, updateIdea)
     }
 
     // flipKey をリストの順序や状態に依存する値にすることで、順序変更時にアニメーションが発生する
@@ -149,14 +100,6 @@ const IdeaGroup = forwardRef(
           `idea_${idea.id}_${idea.hierarchy ? idea.hierarchy.toString() : "0"}_${idea.pinned}`
       )
       .join(",");
-
-    //新規作成時、生成が終わるまでスケルトンスクリーンを表示する。
-    useEffect(() => {
-      //仮想のロード時間
-      setTimeout(() => {
-        setStart(false);
-      }, 3000);
-    }, []);
 
     const blobToBase64 = (blob: Blob): Promise<string> => {
       return new Promise((resolve, reject) => {
@@ -179,6 +122,19 @@ const IdeaGroup = forwardRef(
       return await blobToBase64(blob);
     };
 
+    const getCurrentDateYYMMDD = (): string => {
+      const now = new Date();
+      const year = now.getFullYear() % 100; 
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+
+      const yearStr = year.toString().padStart(2, '0');
+      const monthStr = month.toString().padStart(2, '0');
+      const dayStr = day.toString().padStart(2, '0');
+
+      return `${yearStr}${monthStr}${dayStr}`;
+    };
+    
     const generatePpt = async (
       themes: any,
       filteredIdeas: (IdeaType & {
@@ -190,7 +146,7 @@ const IdeaGroup = forwardRef(
       })[]
     ) => {
       const pptx = new PptxGenJS();
-      pptx.author = "Sergelen Sukh-Ochir";
+      pptx.author = "AIQQQ Flash";
       pptx.company = "Dentsu Data Artist Mongolia";
       pptx.theme = { bodyFontFace: "Arial Light" };
 
@@ -294,12 +250,12 @@ const IdeaGroup = forwardRef(
             });
 
             const logoW = 1.5;
-            const logoH = 0.5;
+            const logoH = 0.35;
 
             const centerX = imageSectionX + (imageSectionWidth - logoW) / 2;
             const centerY = imageSectionY + (imageSectionHeight - logoH) / 2;
 
-            const logoBase64 = await fetchImageAsBase64(logo);
+            const logoBase64 = await fetchImageAsBase64(`${SITE_URL}/flash_logo.svg`);
 
             slide.addImage({
               data: logoBase64,
@@ -311,8 +267,8 @@ const IdeaGroup = forwardRef(
           }
         }
       }
-
-      pptx.writeFile({ fileName: "PPT.pptx" });
+      const currentDate = getCurrentDateYYMMDD()
+      pptx.writeFile({ fileName: `${currentDate}_テーマ「${themeName}」.pptx` });
     };
 
     const downloadPpt = () => {
@@ -323,7 +279,7 @@ const IdeaGroup = forwardRef(
         }
       ];
 
-      const filteredIdeas = filteredItems.map((idea) => {
+      const filteredIdeas = ideaArray.map((idea) => {
         const imageBlob =
           idea.image_file instanceof Blob ? idea.image_file : undefined;
         return {
@@ -344,7 +300,7 @@ const IdeaGroup = forwardRef(
         <div className="control">
           <div className="keywords">
             <ul className="list">
-              {keywords.length === 0 && <li className="none">なし</li>}
+              {keywords.length === 0 && <li className="none">{t('idea.group.none')}</li>}
               {keywords.map((keyword, index) => (
                 <li key={index}>{keyword}</li>
               ))}
@@ -352,7 +308,7 @@ const IdeaGroup = forwardRef(
             <div data-ignore-click-outside>
               <Btn
                 size="sm-icon"
-                label="この条件を入力"
+                label={t('idea.group.useKeywords')}
                 onClick={handleSetInput}
                 color="transparent"
               />
@@ -361,29 +317,36 @@ const IdeaGroup = forwardRef(
         </div>
         {!start && (
           <Flipper className="ideas" flipKey={flipKey}>
-            {filteredItems.map((idea) => (
+            {ideaArray.map((idea) => (
               <Flipped key={idea.id} flipId={idea.id}>
-                <Idea {...idea} onUpdate={sortIdeas} />
-              </Flipped>
-            ))}
-            {filteredItems.length === 0 && (
-              <div className="ideas empty">
-                <IdeaSkeleton type="empty" />
-                <div className="message">該当するアイディアがありません。</div>
-              </div>
+                <Idea
+                                {...idea}
+                                theme_id={theme_id}
+                                group_id={id}
+                                onUpdate={sortIdeas}
+                                onStartGenerate={startGenerate}
+                            />
+                        </Flipped>
+                    ))}
+                    {ideaArray.length === 0 && (
+                        <div className="ideas empty">
+                            <IdeaSkeleton type="empty" />
+                            <div className="message">
+                                 {t('idea.group.noContent')}
+                            </div>
+                        </div>
+                    )}
+                </Flipper>
             )}
-          </Flipper>
-        )}
-        {start && (
-          <div className="ideas">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <IdeaSkeleton key={index} type="generating" />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-);
+            {start && (
+                <div className="ideas">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                        <IdeaSkeleton key={index} type="generating" />
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+})
 
 export default IdeaGroup;

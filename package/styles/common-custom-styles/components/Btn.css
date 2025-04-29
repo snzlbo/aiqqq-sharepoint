@@ -1,6 +1,6 @@
 @layer components {
     .Btn {
-        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.6] py-[6px] px-5;
+        @apply flex gap-1 items-center justify-center bg-primary text-secondly rounded-full transition-all duration-2400 ease-outExpo box-border h-[40px] min-w-[112px] text-sm leading-[1.4] py-[6px] px-5;
 
         svg {
             path {
@@ -26,13 +26,17 @@
         }
 
         &:disabled {
-            @apply duration-400 opacity-40 pointer-events-none;
+            @apply duration-400 opacity-20 pointer-events-none;
 
             svg {
                 path {
                     @apply duration-400;
                 }
             }
+        }
+
+        &:where(.Modal .control *) {
+            @apply min-w-[148px];
         }
     }
 
@@ -41,15 +45,15 @@
     }
 
     .Btn--sm {
-        @apply h-[32px];
+        @apply text-[13px] h-[32px] min-w-[96px];
     }
 
     .Btn--sm-full {
-        @apply h-[32px]　w-full;
+        @apply text-[13px] h-[32px]　w-full;
     }
 
     .Btn--sm-icon {
-        @apply h-[32px]　min-w-[0] px-3;
+        @apply text-[13px] h-[32px]　min-w-[0] px-3;
     }
 
     .Btn--secondly {
@@ -144,6 +148,10 @@
         @media (hover: hover) {
             &:hover {
                 @apply border-grayscale-150/0;
+
+                &.Btn--transparent {
+                    @apply border border-grayscale-150;
+                }
             }
         }
     }

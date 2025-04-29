@@ -5,9 +5,12 @@ import type {
   IdeaModelDto,
   ImageModelDto,
   IdeaPromptDto,
-  ImagePromptDto
+  ImagePromptDto,
+  IdeaModelType,
+  IdeaImageModelType
 } from "../types/index.ts";
 import { defaultPrompt } from "../static/defaultPrompt.ts";
+import { checkPassword } from "@backend/utils/expertMode.ts";
 
 export const insertPromptTemplate = async (data: PromptTemplate) => {
   try {
@@ -38,6 +41,12 @@ export const insertPromptTemplate = async (data: PromptTemplate) => {
 
 export const getLastPromptTemplate = async (): Promise<PromptTemplate> => {
   try {
+    let expertMode = false
+    const storedPassword = localStorage.getItem('expertModePassword');
+    if (storedPassword) {
+        expertMode = await checkPassword(storedPassword)
+        
+    }
     const db = await openDB();
     const tx = db.transaction("PromptTemplate", "readwrite");
     const store = tx.objectStore("PromptTemplate");
@@ -47,7 +56,7 @@ export const getLastPromptTemplate = async (): Promise<PromptTemplate> => {
     return new Promise((resolve, reject) => {
       request.onsuccess = async () => {
         const cursor = request.result;
-        if (cursor) {
+        if (cursor && expertMode) {
           const lastTemplate = cursor.value;
           resolve({
             ...lastTemplate,
@@ -60,11 +69,8 @@ export const getLastPromptTemplate = async (): Promise<PromptTemplate> => {
             idea_prompt: defaultPrompt.idea_prompt,
             image_prompt: defaultPrompt.image_prompt,
             language: defaultPrompt.language as "ja" | "en",
-            idea_model: defaultPrompt.idea_model as "vertexai" | "openai",
-            image_model: defaultPrompt.image_model as
-              | "vertexai"
-              | "openai"
-              | "firefly",
+            idea_model: defaultPrompt.idea_model as IdeaModelType,
+            image_model: defaultPrompt.image_model as IdeaImageModelType,
             created_date: currentDate,
             updated_date: currentDate
           };
@@ -96,6 +102,7 @@ export const getLastPromptTemplate = async (): Promise<PromptTemplate> => {
     throw error;
   }
 };
+
 export const updateLastDataLanguage = async (
   data: LanguageDto
 ): Promise<string> => {
@@ -153,15 +160,6 @@ export const updateLastDataIdeaModel = async (
     const tx = db.transaction("PromptTemplate", "readwrite");
     const store = tx.objectStore("PromptTemplate");
 
-    let model: string;
-    if (data.idea_model === "vertexai") {
-      model = "vertexai";
-    } else if (data.idea_model === "openai") {
-      model = "openai";
-    } else {
-      throw new Error("Invalid idea model selected");
-    }
-
     return new Promise((resolve, reject) => {
       const getRequest = store.get(lastTemplate.id);
 
@@ -169,7 +167,7 @@ export const updateLastDataIdeaModel = async (
         const existingData = getRequest.result;
         const putRequest = store.put({
           ...existingData,
-          idea_model: model,
+          idea_model: data.idea_model,
           updated_date: new Date().toLocaleString()
         });
 
@@ -205,17 +203,6 @@ export const updateLastDataImageModel = async (
     const tx = db.transaction("PromptTemplate", "readwrite");
     const store = tx.objectStore("PromptTemplate");
 
-    let model: string;
-    if (data.image_model === "vertexai") {
-      model = "vertexai";
-    } else if (data.image_model === "firefly") {
-      model = "firefly";
-    } else if (data.image_model === "openai") {
-      model = "openai";
-    } else {
-      throw new Error("Invalid image model selected");
-    }
-
     return new Promise((resolve, reject) => {
       const getRequest = store.get(lastTemplate.id);
 
@@ -223,7 +210,7 @@ export const updateLastDataImageModel = async (
         const existingData = getRequest.result;
         const putRequest = store.put({
           ...existingData,
-          image_model: model,
+          image_model: data.image_model,
           updated_date: new Date().toLocaleString()
         });
 
@@ -310,6 +297,49 @@ export const updateLastDataImagePrompt = async (
         const putRequest = store.put({
           ...existingData,
           image_prompt: data.image_prompt,
+          updated_date: new Date().toLocaleString()
+        });
+
+        putRequest.onsuccess = () => {
+          console.log("Language update success:", putRequest.result);
+          resolve(putRequest.result.toString());
+        };
+        putRequest.onerror = () => {
+          console.error("Language update error:", putRequest.error);
+          reject(putRequest.error);
+        };
+      };
+
+      getRequest.onerror = () => reject(getRequest.error);
+    });
+  } catch (error) {
+    console.error("Error in updateLastDataLanguage:", error);
+    throw error;
+  }
+};
+
+export const resetSettings = async () => {
+  try {
+    const lastTemplate = await getLastPromptTemplate();
+    if (!lastTemplate) {
+      throw new Error("No template found to update");
+    }
+
+    const db = await openDB();
+    const tx = db.transaction("PromptTemplate", "readwrite");
+    const store = tx.objectStore("PromptTemplate");
+
+    return new Promise((resolve, reject) => {
+      const getRequest = store.get(lastTemplate.id);
+
+      getRequest.onsuccess = () => {
+        const existingData = getRequest.result;
+        const putRequest = store.put({
+          ...existingData,
+          idea_prompt: defaultPrompt.idea_prompt,
+          image_prompt: defaultPrompt.image_prompt,
+          idea_model: defaultPrompt.idea_model as IdeaModelType,
+          image_model: defaultPrompt.image_model as IdeaImageModelType,
           updated_date: new Date().toLocaleString()
         });
 

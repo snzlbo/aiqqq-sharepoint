@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '@nanostores/react'
-import { additionalKeywordsInput } from '@store/store.ts'
+import { additionalKeywordsInput, language } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import KeywordChip from '@components/ui/KeywordChip'
-import { CandidateKeywords, CombinedKeywords } from '@data/group.data.ts'
+import {
+    CandidateKeywords,
+    CombinedKeywords,
+} from '@data/group.data.ts'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface AdditionalKeywordsProps {
     handleKeywordsChange: (keywords: string[]) => void
@@ -12,7 +16,11 @@ interface AdditionalKeywordsProps {
 const AdditionalKeywords = ({
     handleKeywordsChange = () => {},
 }: AdditionalKeywordsProps) => {
+    const { t } = useTranslation()
     const currentAdditionalKeywordsInput = useStore(additionalKeywordsInput)
+    const translateKeywords = CandidateKeywords.map((keyword) => {
+        return t(keyword)
+    })
     const [inputText, setInputText] = useState<string>('') // テキストフィールドの入力値用の状態
     const [isFocused, setIsFocused] = useState(false) // テキストフィールドのフォーカス状態
 
@@ -38,10 +46,19 @@ const AdditionalKeywords = ({
         const tokens = inputText
             .split(/[\s　]+/)
             .filter((token) => token.trim() !== '')
+
         // 最大3件まで（4件目以降は破棄）
         const newKeywords = tokens.slice(0, 3)
         additionalKeywordsInput.set(newKeywords)
         setInputText(newKeywords.join(' '))
+    }
+
+    // エンター押下でフォーカスを外す
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+            e.currentTarget.blur()
+            //e.preventDefault();
+        }
     }
 
     const handleFocus = () => {
@@ -74,9 +91,9 @@ const AdditionalKeywords = ({
      * ランダム入力機能
      */
     const setRandomKeywords = () => {
-        const randomKeywords = CombinedKeywords.sort(
-            () => Math.random() - 0.5
-        ).slice(0, 3)
+        const randomKeywords = translateKeywords
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
         additionalKeywordsInput.set(randomKeywords)
     }
 
@@ -93,12 +110,12 @@ const AdditionalKeywords = ({
         <div className="input">
             <div className="grid gap-2">
                 <div className="text-[13px]">
-                    <div>追加キーワード（オプション）</div>
+                    <div>{t('generator.additionalKeywords.label')}</div>
                 </div>
                 <div className="KeywordSelector">
                     {currentAdditionalKeywordsInput.length === 0 && (
                         <div className="placeholder">
-                            キーワードを追加するとアイディアの幅を広げられます。最大３つ。
+                            {t('generator.additionalKeywords.placeholder')}
                         </div>
                     )}
                     {currentAdditionalKeywordsInput.map((keyword) => (
@@ -115,12 +132,15 @@ const AdditionalKeywords = ({
                         onChange={handleTextChange}
                         onFocus={handleFocus}
                         onBlur={handleBlur}
-                        placeholder="キーワードを追加するとアイディアの幅を広げられます。最大３つ。"
+                        onKeyDown={handleKeyDown}
+                        placeholder={t(
+                            'generator.additionalKeywords.placeholder'
+                        )}
                     />
                     <div className="random">
                         <Btn
                             size="sm"
-                            label="ランダム入力"
+                            label={t('generator.additionalKeywords.random')}
                             color="gray"
                             onClick={setRandomKeywords}
                         />
@@ -129,10 +149,10 @@ const AdditionalKeywords = ({
             </div>
             <div className="grid gap-2">
                 <div className="text-[11px] text-grayscale-600">
-                    キーワード候補
+                    {t('generator.additionalKeywords.suggest')}
                 </div>
                 <ul className="flex flex-wrap gap-2">
-                    {CandidateKeywords.map((keyword) => (
+                    {translateKeywords.map((keyword) => (
                         <li key={keyword}>
                             <label className="keyword">
                                 <input

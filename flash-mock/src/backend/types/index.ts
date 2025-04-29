@@ -1,3 +1,14 @@
+export type IdeaModelType = 
+  "gpt-4o" |
+  "gpt-4o-mini" |
+  "gemini-2.0-flash-001" |
+  "gemini-2.0-pro-exp-02-05";
+
+export type IdeaImageModelType = 
+  "dall-e-3" |
+  "dall-e-2" |
+  "imagen-3"
+
 // Base type
 interface BaseEntity {
   id: number;
@@ -10,6 +21,7 @@ export interface Generation extends BaseEntity {
   keywords: string[];
   idea_prompt: string;
   error_message: string;
+  is_new: boolean;
 }
 
 export interface CreateGenerationDto {
@@ -18,6 +30,7 @@ export interface CreateGenerationDto {
   idea_prompt: string;
   error_message?: string;
   created_date?: string;
+  is_new: boolean;
 }
 
 export interface UpdateGenerationDto {
@@ -26,6 +39,7 @@ export interface UpdateGenerationDto {
   idea_prompt: string;
   error_message?: string;
   updated_date?: string;
+  is_new: boolean;
 }
 
 // Banner Types
@@ -77,13 +91,13 @@ export interface UpdatePinDto {
   updated_date: string;
 }
 export interface UnPinDto {
-  pin_id: number;
+  banner_id: number;
 }
 
 // PromptTemplate Types
 export interface PromptTemplate extends BaseEntity {
-  idea_model: "openai" | "vertexai";
-  image_model: "openai" | "vertexai" | "firefly";
+  idea_model: IdeaModelType;
+  image_model: IdeaImageModelType;
   language: "ja" | "en";
   idea_prompt: string;
   image_prompt: string;
@@ -92,11 +106,11 @@ export interface PromptTemplate extends BaseEntity {
 }
 
 export interface IdeaModelDto {
-  idea_model: "openai" | "vertexai";
+  idea_model: IdeaModelType;
   updated_date?: string;
 }
 export interface ImageModelDto {
-  image_model: "openai" | "vertexai" | "firefly";
+  image_model: IdeaImageModelType;
   updated_date?: string;
 }
 export interface IdeaPromptDto {

@@ -2,6 +2,7 @@ import { openDB, addDataWithFK } from "./index.ts";
 import type {
   Banner,
   CreateBannerDto,
+  Pin,
   UpdateBannerDto
 } from "../types/index.ts";
 
@@ -82,16 +83,34 @@ export const updateBanner = async (
 export const deleteAllBanners = async () => {
   try {
     const db = await openDB();
-    const tx = db.transaction(["Banner", "Generation"], "readwrite");
+    const tx = db.transaction(["Banner", "Generation", "Pin"], "readwrite");
     const bannerStore = tx.objectStore("Banner");
     const generationStore = tx.objectStore("Generation");
-
-    const banners = await new Promise<Banner[]>((resolve, reject) => {
-      const request = bannerStore.getAll();
+    const pinStore = tx.objectStore("Pin");
+    
+    const pins = await new Promise<Pin[]>((resolve, reject) => {
+      const request = pinStore.getAll();
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
 
+    await Promise.all(
+      pins.map(async (pin) => {
+        return new Promise<void>((resolve, reject) => {
+          const deletePinRequest = pinStore.delete(pin.id);
+          deletePinRequest.onsuccess = () => resolve();
+          deletePinRequest.onerror = () => reject(deletePinRequest.error);
+        });
+      })
+    );
+
+    const banners = await new Promise<Banner[]>((resolve, reject) => {
+      const request = bannerStore.getAll();
+      request.onsuccess = () => {
+        return resolve(request.result)
+      };
+      request.onerror = () => reject(request.error);
+    });
     const generationMap = new Map();
     banners.forEach((banner) => {
       if (!generationMap.has(banner.generation_id)) {
@@ -120,14 +139,22 @@ export const deleteAllBanners = async () => {
       })
     );
 
+    await Promise.all(
+      banners.map(async (banner) => {
+        return new Promise<void>((resolve, reject) => {
+          const deleteBannerRequest = bannerStore.delete(banner.id);
+          deleteBannerRequest.onsuccess = () => resolve();
+          deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
+        });
+      })
+    );
+
     return true;
   } catch (error) {
     console.error("Error in deleteAllBanners:", error);
     throw error;
   }
 };
-
-//ashiglagdah magadlltai function uud
 
 export const deleteBanner = async (id: number): Promise<boolean> => {
   const db = await openDB();
@@ -140,3 +167,47 @@ export const deleteBanner = async (id: number): Promise<boolean> => {
     req.onerror = () => reject(req.error);
   });
 };
+
+export const countBanner = async (): Promise<number> => {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("Banner", "readonly");
+    const store = transaction.objectStore("Banner");
+    const countRequest = store.count();
+
+    countRequest.onsuccess = () => {
+      resolve(countRequest.result);
+    };
+    countRequest.onerror = () => {
+      reject(countRequest.error);
+    };
+  });
+}
+
+export const countPinnedBanner = async (): Promise<number> => {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction("Pin", "readonly");
+    const store = transaction.objectStore("Pin");
+    const index = store.index("banner_id"); 
+
+    let count = 0;
+    let lastBannerId: number|undefined = undefined;
+
+    index.openCursor().onsuccess = (event: any) => {
+      const cursor = event.target.result;
+      if (cursor) {
+        if (cursor.key !== lastBannerId) {
+          count++;
+          lastBannerId = cursor.key;
+        }
+        cursor.continue();
+      } else {
+        resolve(count);
+      }
+    };
+    index.openCursor().onerror = () => {
+      reject(index.openCursor().error);
+    };
+  });
+}

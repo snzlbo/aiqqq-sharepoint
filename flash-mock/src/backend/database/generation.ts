@@ -51,15 +51,6 @@ export const listGenerations = async () => {
       generations.map(async (generation) => {
         let banners = await getBannersByGenerationId(generation.id);
 
-        banners = banners.sort((a, b) => {
-          if (a.image_generated && !b.image_generated) return -1;
-          if (!a.image_generated && b.image_generated) return 1;
-
-          const dateA = new Date(a.updated_date).getTime();
-          const dateB = new Date(b.updated_date).getTime();
-          return dateB - dateA;
-        });
-
         return {
           ...generation,
           banners
@@ -71,23 +62,7 @@ export const listGenerations = async () => {
       (generation) => generation.banners.length > 0
     );
 
-    const sortedGenerations = generationsWithNonEmptyBanners.sort((a, b) => {
-      const hasImageFileA = a.banners.some((banner) => banner.image_generated);
-      const hasImageFileB = b.banners.some((banner) => banner.image_generated);
-
-      if (hasImageFileA && !hasImageFileB) return -1;
-      if (!hasImageFileA && hasImageFileB) return 1;
-
-      const latestUpdateA = Math.max(
-        ...a.banners.map((banner) => new Date(banner.updated_date).getTime())
-      );
-      const latestUpdateB = Math.max(
-        ...b.banners.map((banner) => new Date(banner.updated_date).getTime())
-      );
-      return latestUpdateB - latestUpdateA;
-    });
-
-    return sortedGenerations;
+    return generationsWithNonEmptyBanners;
   } catch (error) {
     console.error("Error in listGenerations:", error);
     throw error;
@@ -112,8 +87,6 @@ export const updateGeneration = async (
     getRequest.onerror = () => reject(getRequest.error);
   });
 };
-
-//ashiglagdah magadlaltai function uud
 
 export const deleteGeneration = async (id: number): Promise<boolean> => {
   const db = await openDB();

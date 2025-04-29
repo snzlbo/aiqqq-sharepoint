@@ -30,25 +30,30 @@ const DialogModal = ({
     //呼び出し元のコンポーネントのhandleClose関数と重複しないためにラップ
     const handleDialogModalClose = () => {
         handleClose()
+        onModalClose()
     }
 
     return (
         <div
-            className={`Modal ${isCloseAnimating ? 'Modal--close' : 'Modal--open'}`}
+            className={`Modal Modal--open'}`}
             onAnimationEnd={handleAnimationEnd}
         >
-            <button
-                className="overlay"
-                onClick={handleDialogModalClose}
-            ></button>
-            <div className="content">
-                <button className="close" onClick={handleDialogModalClose}>
-                    <CrossShape />
-                </button>
-                <div className="label">{label}</div>
-                <div className="message">{message}</div>
-                <div className="control">
-                    {control ? control(handleDialogModalClose) : null}
+            <div className="inner">
+                <button
+                    className="overlay"
+                    onClick={handleDialogModalClose}
+                ></button>
+                <div className="content">
+                    <button className="close" onClick={handleDialogModalClose}>
+                        <CrossShape />
+                    </button>
+                    <div className={`label ${!label ? 'label--empty' : ''}`}>
+                        {label}
+                    </div>
+                    <div className="message">{message}</div>
+                    <div className="control">
+                        {control ? control(handleDialogModalClose) : null}
+                    </div>
                 </div>
             </div>
         </div>

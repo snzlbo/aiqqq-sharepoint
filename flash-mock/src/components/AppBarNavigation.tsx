@@ -1,31 +1,30 @@
-import QuestionShape from 'package/mock-components/shapes/QuestionShape.tsx'
-import SettingShape from 'package/mock-components/shapes/SettingShape.tsx'
 import {
-    BackfaceScrollingDisabled,
-    faqOpened,
+    homeOpened,
+    homeScrollingPosition,
+    homePositionShift,
     settingOpened,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
+import SettingShape from 'package/mock-components/shapes/SettingShape.tsx'
 
 const AppBarNavigation = () => {
-    const isFaqOpened = useStore(faqOpened)
     const isSettingOpened = useStore(settingOpened)
-    const faqOpen = () => {
-        faqOpened.set(!isFaqOpened)
-        BackfaceScrollingDisabled.set(true)
-    }
 
     const settingOpen = () => {
-        settingOpened.set(!isSettingOpened)
-        BackfaceScrollingDisabled.set(true)
+        //設定画面を閉じて一覧画面を戻ってきたときにスクロール位置を調整するために現在のスクロール位置を取得。
+        homeScrollingPosition.set(window.scrollY)
+        homePositionShift.set(homeScrollingPosition.get())
+        settingOpened.set(true)
+        homeOpened.set(false)
     }
 
     return (
         <div className={'flex'}>
-            <button onClick={faqOpen} className={'btn flex-1'}>
-                <QuestionShape />
-            </button>
-            <button onClick={settingOpen} className={'btn flex-1'}>
+            <button
+                onClick={settingOpen}
+                className={'btn flex-1'}
+                disabled={isSettingOpened}
+            >
                 <SettingShape />
             </button>
         </div>

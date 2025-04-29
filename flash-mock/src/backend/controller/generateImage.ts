@@ -1,7 +1,9 @@
+import { getLastPromptTemplate } from "@backend/database/prompt.ts";
 import { getBannerById, updateBanner } from "../database/banner.ts";
-import { defaultParams, model } from "../utils/index.ts";
+import { model } from "../utils/index.ts";
 
 export const generateImage = async (banner_id: number) => {
+  const defaultParams = await getLastPromptTemplate();
   const banner = await getBannerById(banner_id);
   if (!banner) {
     throw new Error("Banner not found");

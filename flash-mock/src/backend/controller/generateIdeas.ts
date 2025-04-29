@@ -1,16 +1,14 @@
-import { insertGeneration } from "../database/generation.ts";
+import { insertGeneration, updateGeneration } from "../database/generation.ts";
 import { insertBanner } from "../database/banner.ts";
-import type { CreateGenerationDto, GenerationOptions } from "../types/index.ts";
+import type { CreateGenerationDto, GenerationOptions, UpdateGenerationDto } from "../types/index.ts";
 import { getIdeaPrompt, getImagePrompt } from "../utils/index.ts";
 import { translate } from "../utils/openaiApi.ts";
-import { defaultParams, model } from "../utils/index.ts";
-
-if (!defaultParams) {
-  throw new Error("Prompt template not found");
-}
+import { model } from "../utils/index.ts";
+import { getLastPromptTemplate } from "@backend/database/prompt.ts";
 
 export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
   try {
+    const defaultParams = await getLastPromptTemplate();
     if (!theme || typeof theme !== "string" || theme.trim() === "") {
       throw new Error("Theme cannot be empty.");
     }
@@ -23,20 +21,20 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
       throw new Error("Maximum number of keywords is 3.");
     }
 
-    const ideaPrompt = getIdeaPrompt(theme, keywords);
+    const ideaPrompt = await getIdeaPrompt(theme, keywords);
 
-    const imagePromptTemplate = getImagePrompt();
+    let imagePromptTemplate = await getImagePrompt();
 
     const generationData: CreateGenerationDto = {
       theme,
       keywords,
       idea_prompt: ideaPrompt,
       error_message: "",
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
+      is_new: true
     };
 
     const genId = await insertGeneration(generationData);
-    console.log("idea generate request loading...");
 
     let ideas;
     let response;
@@ -47,39 +45,25 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
       typeof response === "string" ? JSON.parse(response) : response;
     ideas = parsedResponse.ideas;
 
-    let templates: any;
     if (defaultParams?.language === "en") {
-      const translatedContent = await translate(
-        ideas,
-        ideaPrompt,
-        imagePromptTemplate
-      );
-      ideas = translatedContent?.translatedIdeas;
-      templates = translatedContent?.translatedTemplates;
+      ideas = await translate(ideas);
     }
 
     const banners = await Promise.all(
       ideas.map(async (idea: any, index: any) => {
         try {
           const idea = ideas?.[index];
-          const fullImagePrompt = `${
-            templates?.image_prompt_template || imagePromptTemplate
-          } ${idea?.imagePrompt || idea.imagePrompt}`.trim();
-
+          const fullImagePrompt = imagePromptTemplate.replace(/\${generatedImagePrompt}/g, idea.imagePrompt).trim();
           const bannerData = {
             generation_id: genId,
-            name: idea?.name || idea.name || "No Banner provided",
-            description:
-              idea?.description ||
-              idea.description ||
-              "No description provided",
-            idea_prompt: templates?.idea_prompt || ideaPrompt,
+            name: idea?.name || idea?.tagline,
+            description: idea?.description || idea.summary,
+            idea_prompt: ideaPrompt,
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
             created_date: new Date().toLocaleString(),
             updated_date: new Date().toLocaleString()
           };
-
           const bannerId = await insertBanner(bannerData);
           return { ...bannerData, id: bannerId };
         } catch (error) {
@@ -87,6 +71,18 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
           return null;
         }
       })
+    );
+    const newGenerationData: UpdateGenerationDto = {
+      theme,
+      keywords,
+      idea_prompt: ideaPrompt,
+      error_message: "",
+      updated_date: new Date().toLocaleString(),
+      is_new: false
+    };
+    await updateGeneration(
+      genId,
+      newGenerationData
     );
 
     return {

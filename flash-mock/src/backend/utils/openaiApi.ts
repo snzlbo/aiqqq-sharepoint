@@ -1,5 +1,7 @@
 import { loadOpenAIKey } from "./loadKey.ts";
 import type { ChatCompletionResponse, ChatPrompt } from "../types/index.ts";
+
+
 export async function getChatAnswer(
   prompt: string,
   model: "gpt-4o" | Object
@@ -91,7 +93,7 @@ export async function getChatAnswer(
 
 export async function generateImage(
   prompt: string,
-  model: "dall-e-3" | "dall-e-2" | Object
+  model: "dall-e-3" | "dall-e-2"
 ): Promise<Blob> {
   const apiKey = await loadOpenAIKey();
 
@@ -126,68 +128,84 @@ export async function generateImage(
 }
 
 export const translate = async (
-  ideas: any[],
-  idea_prompt: string,
-  image_prompt: string
+  ideas: any[]
 ) => {
   const ideasToTranslate = ideas.map((idea) => ({
-    name: idea.name,
+    name: idea?.name || idea?.tagline,
     score: idea.score,
-    description: idea.description,
+    description: idea?.description || idea?.summary,
     imagePrompt: idea.imagePrompt
   }));
 
-  const prompt = `Translate the following content to English if not already in the expected language.
+  const systemPrompt = `Translate the given JSON content from Japanese to English without altering the JSON format.
 
-Return a JSON object with the following structure:
+Ensure all translations maintain the original JSON structure and adhere to the contextual meaning of the content.
 
-\`\`\`json
-{
-  "translatedIdeas": [
-    {
-      "name": "translated or original name",
-      "description": "translated or original description",
-      "score": "original score",
-      "imagePrompt": "translated or original imagePrompt"
-    }
-    // ... more ideas
-  ],
-  "translatedTemplates": {
-    "idea_prompt": "translated or original idea_prompt",
-    "image_prompt_template": "translated or original image_prompt_template"
-  }
-}
-\`\`\`
+# Output Format
 
-Rules:
-- If texts are already in English, return them as they are without modifying formatting.
-- If they are in a different language, translate them to English.
-- If the language is English, replace "出力は全て日本語です" with "出力はすべて英語です". Otherwise, keep it unchanged.
-- Do not make any other modifications beyond translation.
-
-Here is the content to translate:
-
-Ideas:
-${JSON.stringify(ideasToTranslate, null, 2)}
-
-Templates:
-- idea_prompt: ${idea_prompt}
-- image_prompt_template: ${image_prompt}`;
-  let chatResponse: any;
-
-  console.log("Openai translating...");
-  const model = "gpt-4o";
-  chatResponse = await getChatAnswer(prompt, model);
+The output should be in JSON format, with all Japanese text translated into English while keeping the rest of the structure unchanged.`;
 
   try {
-    const parsedResponse = JSON.parse(chatResponse);
-    console.log("translated ideas: ", parsedResponse);
-    return {
-      translatedIdeas: parsedResponse.translatedIdeas,
-      translatedTemplates: parsedResponse.translatedTemplates
-    };
+    const apiKey = await loadOpenAIKey();
+
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o',
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: `${JSON.stringify(ideasToTranslate, null, 2)}`
+          }
+        ],
+        max_tokens: 8000,
+        temperature: 0.7,
+        top_p: 1,
+        frequency_penalty: 0,
+        presence_penalty: 0
+      })
+    });
+
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("OpenAI API Error Response:", errorText);
+
+      try {
+        const errorJson = JSON.parse(errorText);
+        throw new Error(
+          `OpenAI API Error: ${errorJson.error?.message || "Unknown error"}`
+        );
+      } catch (e) {
+        throw new Error(
+          `OpenAI API Error: ${response.status} ${response.statusText}`
+        );
+      }
+    }
+
+    const data: ChatCompletionResponse = await response.json();
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error("Invalid response format from OpenAI API");
+    }
+
+    const content = data.choices[0].message.content;
+
+
+    const parsedResponse = JSON.parse(content.replace('```json', '').replace('```', ''));
+    console.log("JSON.stringify(parsedResponse): ", JSON.stringify(parsedResponse))
+
+    return parsedResponse
   } catch (error) {
-    console.error("Failed to parse JSON response:", chatResponse, error);
-    return null;
+    console.error("Error in getChatAnswer:", error);
+    throw error;
   }
+
 };

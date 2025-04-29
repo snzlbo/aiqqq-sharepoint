@@ -10,7 +10,8 @@
             "@assets/*": ["src/assets/*"],
             "@store/*": ["src/store/*"],
             "@types/*": ["src/types/*"],
-            "@backend/*": ["src/backend/*"]
+            "@backend/*": ["src/backend/*"],
+            "@hooks/*": ["src/hooks/*"],
         }
     },
     "exclude": ["dist"]

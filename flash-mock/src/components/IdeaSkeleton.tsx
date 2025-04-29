@@ -1,5 +1,3 @@
-import React from 'react'
-
 interface IdeaSkeletonProps {
     type: 'generating' | 'empty'
 }
@@ -25,6 +23,8 @@ const IdeaSkeleton = ({ type }: IdeaSkeletonProps) => {
                         </div>
                     </div>
                     <div className="text text--skeleton">
+                        <div className="inline-placeholder blinking-skeleton"></div>
+                        <div className="inline-placeholder blinking-skeleton"></div>
                         <div className="inline-placeholder blinking-skeleton"></div>
                         <div className="inline-placeholder blinking-skeleton"></div>
                         <div className="inline-placeholder blinking-skeleton"></div>
