@@ -43,6 +43,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const [extractionSource, setExtractionSource] = useState<
         UploadImageProps[]
     >([])
+    // Abort Controller for in processing api call
+    const abortControllerRef = useRef<AbortController | null>(null);
 
     // 手動入力モードとファイル入力モードそれぞれの状態の定義
     const [isFileMode, setIsFileMode] = useState(false)
@@ -109,13 +111,27 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const { isCloseAnimating, handleClose, handleAnimationEnd } =
         useAnimationClose(onBeforeClose, onClose)
 
-    const handleOnClose = () => {
-        if (isPersonaGenerating || isPromptExtracting) {
-            setIsCloseConfirmModalOpened(true)
-            return
-        }
-        handleClose()
-    }
+        const handleOnClose = () => {
+            if (abortControllerRef.current) {
+                abortControllerRef.current.abort();
+            }
+        
+            if (isPersonaGenerating || isPromptExtracting) {
+                setIsCloseConfirmModalOpened(true);
+                return;
+            }
+        
+            handleClose();
+        };
+        
+
+    useEffect(() => {
+        return () => {
+            if (abortControllerRef.current) {
+                abortControllerRef.current.abort();
+            }
+        };
+    }, []);
 
     const switchInputMode = (mode: 'manual' | 'file') => {
         switch (mode) {
@@ -130,6 +146,11 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     }
 
     const handleExtract = async () => {
+        if (!extractionSource[0]) {
+            console.error('No file uploaded.');
+            return;
+        }
+    
         if (layoutRef.current) {
             gsap.to(window, {
                 duration: 0.6,
@@ -138,20 +159,36 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     y: layoutRef.current,
                     offsetY: 30,
                 },
-            })
+            });
         }
-        setFilePrompt('')
-
-        //仮想のロード時間
-        setIsExtractedOnce(true)
-        await handleGenerate()
-    }
+    
+        setFilePrompt('');
+        setIsPromptExtracting(true);
+    
+        try {
+            const extractionPrompt = expertData?.gemini_extract_text_prompt ?? '';
+            const extractedText = await image2Text(extractionSource[0], extractionPrompt);
+    
+            if (extractedText) {
+                setFilePrompt(extractedText);
+            }
+        } catch (error) {
+            console.error('Error extracting text:', error);
+        } finally {
+            setIsPromptExtracting(false);
+            setIsExtractedOnce(true);
+        }
+    };
 
     const handleGenerateImage = async (profile_description?: string) => {
-        setIsPersonaGenerating(true)
+        setIsPersonaGenerating(true);
+
+        abortControllerRef.current = new AbortController();
+        const signal = abortControllerRef.current.signal;
+
         const inputAvatarPrompt = (expertData?.img_gen_prompt ?? '') + '\n' + (profile_description ?? '')
         await jsonAnswer(inputAvatarPrompt).then(async (imagePrompt: string) => {
-            const generatedBlob = await generateImage(imagePrompt, expertData?.img_gen_model ?? 'dall-e-3')
+            const generatedBlob = await generateImage(imagePrompt, expertData?.img_gen_model ?? 'dall-e-3', signal)
             setDraft((prev) => {
                 return {
                     ...prev,
@@ -161,27 +198,25 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     thumb_file: generatedBlob,
                 }
             })
-        }).finally(() => {
+        })
+        .catch((error) => {
+            if (error.name === 'AbortError') {
+                console.log('Request aborted');
+            } else {
+                console.error('Error:', error);
+            }
+        })
+        .finally(() => {
             setIsPersonaGenerating(false)
         })
     }
 
     const handleGenerate = async () => {
-        setIsPersonaGenerating(true)
-        let profile_description = prompt
-
-        if (isFileMode) {
-            setIsPromptExtracting(true)
-            const prompt = expertData?.gemini_extract_text_prompt ?? ''
-            const generatedDesc = await image2Text(extractionSource[0], prompt)
-            if (generatedDesc) {
-                setFilePrompt(generatedDesc)
-                profile_description = generatedDesc
-            }
-            setIsPromptExtracting(false)
-        }
-        await handleGenerateImage(profile_description)
-    }
+        setIsPersonaGenerating(true);
+        const profile_description = prompt; // prompt is already set to filePrompt after extraction
+    
+        await handleGenerateImage(profile_description);
+    };
 
     const handleRegisterSubmit = () => {
         if (draft)

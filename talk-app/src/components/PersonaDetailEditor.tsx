@@ -16,6 +16,7 @@ interface PersonaDetailEditorProps {
     draft: CreatePersonaDto | PersonaTypes | null
     setDraft: (draft: CreatePersonaDto | PersonaTypes | null) => void
     setGroupName: (value: string | null) => void
+    abortControllerRef: React.MutableRefObject<AbortController | null>;
 }
 
 const PersonaDetailEditor = ({
@@ -25,6 +26,7 @@ const PersonaDetailEditor = ({
     draft,
     setDraft,
     setGroupName,
+    abortControllerRef,
 }: PersonaDetailEditorProps) => {
     const { t } = useTranslation()
     const prompts = useStore(currentExpertData)
@@ -35,22 +37,36 @@ const PersonaDetailEditor = ({
         return value.split(/(\n)/)
     }
 
-    const handleGenerateImage = async () => {
-        setIsGenerating(true)
-        const inputAvatarPrompt = (prompts?.img_gen_prompt ?? '') + '\n' + (draft?.profile_description ?? '')
-        await jsonAnswer(inputAvatarPrompt).then(async (imagePrompt: string) => {
-            const generatedBlob = await generateImage(imagePrompt, prompts?.img_gen_model ?? 'dall-e-3')
-            setDraft({
-                ...draft,
-                name: draft?.name ?? '',
-                other_description: draft?.other_description ?? '',
-                group_id: draft?.group_id ?? null,
-                thumb_file: generatedBlob,
+    const handleGenerateImage = async (profile_description?: string, signal?: AbortSignal) => {
+        setIsGenerating(true);
+        const inputAvatarPrompt = (prompts?.img_gen_prompt ?? '') + '\n' + (profile_description ?? draft?.profile_description ?? '');
+    
+        await jsonAnswer(inputAvatarPrompt)
+            .then(async (imagePrompt: string) => {
+                const generatedBlob = await generateImage(
+                    imagePrompt,
+                    prompts?.img_gen_model ?? 'dall-e-3',
+                    signal
+                );
+                setDraft({
+                    ...draft,
+                    name: draft?.name ?? '',
+                    other_description: draft?.other_description ?? '',
+                    group_id: draft?.group_id ?? null,
+                    thumb_file: generatedBlob,
+                });
             })
-        }).finally(() => {
-            setIsGenerating(false)
-        })
-    }
+            .catch((error) => {
+                if (error.name === 'AbortError') {
+                    console.log('Request aborted');
+                } else {
+                    console.error('Error:', error);
+                }
+            })
+            .finally(() => {
+                setIsGenerating(false);
+            });
+    };
 
     return (
         <div className="h-full">
@@ -125,7 +141,11 @@ const PersonaDetailEditor = ({
                 </div>
             </div>
             <ImageSettingModal
-                handleGenerateImage={handleGenerateImage}
+                handleGenerateImage={(prompt) => {
+                    abortControllerRef.current = new AbortController();
+                    const signal = abortControllerRef.current.signal;
+                    return handleGenerateImage(prompt, signal);
+                }}
                 draft={draft}
                 setDraft={setDraft}
                 isOpened={isImageSettingModalOpened}
