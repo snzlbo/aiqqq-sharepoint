@@ -5,6 +5,8 @@ import type {
 } from '../../types/Persona.types.ts'
 import { createGroup, listGroups } from './group.ts'
 import { createPersona, getPersonaById } from './persona.ts'
+import { DummyPersonaData } from '@data/persona.data.ts'
+import PersonaImportModal from '@components/modals/PersonaImportModal.tsx'
 
 export const base64ToBlob = async (base64Image: string): Promise<Blob> => {
     return new Promise((resolve, reject) => {
@@ -129,4 +131,11 @@ export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
     } catch (error) {
         throw new Error('Error exporting personas')
     }
+}
+
+export const createDefaultPersonas = async (): Promise<void> => {
+    const groupId = await createGroup('サンプル')
+    DummyPersonaData.forEach(async (persona) => {
+        await createPersona({ ...persona, group_id: groupId })
+    })
 }

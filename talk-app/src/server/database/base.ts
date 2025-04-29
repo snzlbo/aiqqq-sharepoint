@@ -1,9 +1,11 @@
+import { DummyPersonaData } from '@data/persona.data.ts'
 import {
     PERSONA_CHAT_PROMPT,
     GEMINI_EXTRACT_TEXT_PROMPT,
     DALLE_PROMPT,
 } from '../../static/prompt.ts'
 import { ENV } from 'astro:env/client'
+import { createDefaultPersonas } from './logic.ts'
 
 export const DB_NAME = `TalkAppDB-${ENV}`
 const DB_VERSION = 1
@@ -128,7 +130,8 @@ const openDB = (): Promise<IDBDatabase> => {
                     { unique: false }
                 )
 
-                store.transaction.oncomplete = () => {
+                store.transaction.oncomplete = async () => {
+                    await createDefaultPersonas()
                     const ExpertModeStore = db
                         .transaction('ExpertMode', 'readwrite')
                         .objectStore('ExpertMode')
