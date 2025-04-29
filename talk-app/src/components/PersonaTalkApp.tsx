@@ -70,19 +70,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             .catch((error) => {
                 console.error('Error fetching persona:', error)
             })
-
-        const storedConversationId = sessionStorage.getItem(
-            `conversation_${personaId}`
-        )
-        if (storedConversationId) {
-            setConversationId(storedConversationId)
-        } else {
-            sessionStorage.setItem(
-                `conversation_${personaId}`,
-                uuidv4().slice(0, 7)
-            )
-            setConversationId(uuidv4().slice(0, 7))
-        }
+        setConversationId(uuidv4().slice(0, 7))
     }, [personaId])
 
     useEffect(() => {
@@ -91,7 +79,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const onSend = async () => {
         if (input.trim() === '' || isNewMessageSending) return false
-
+        const inputImage = null
         setInput('')
         talkStarted.set(true)
         setIsNewMessageSending(true)
@@ -117,15 +105,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 llmLanguage,
                 conversationId,
                 input,
-                Number(personaId)
+                Number(personaId),
+                inputImage
             )
             let fullResponse = ''
 
             for await (const chunk of stream) {
-                //   if (abortControllerRef.current?.signal.aborted) {
-                //     break
-                //   }
-
                 const updatedResponse = fullResponse + chunk
                 fullResponse = updatedResponse
 

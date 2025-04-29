@@ -10,7 +10,8 @@ export const answer = async (
     language: 'en' | 'ja',
     conversationId: string,
     question: string,
-    personaId: number
+    personaId: number,
+    image: Blob | null
 ): Promise<AsyncGenerator<string, void, unknown>> => {
     const persona = await getPersonaById(personaId)
     const expertData = await getExpertMode()
@@ -33,20 +34,42 @@ export const answer = async (
     const systemPrompt = prompt
 
     const chatHistory = await getChatLogsByConversationId(conversationId)
+    let messages = []
+    let userChat = { role: 'user', content: question } as { role: string; content: string | {}[] }
+    let userLog = question
+    const chatModel = expertData?.chat_model ?? 'gpt-4o'
 
-    const messages = [
+    if (image) {
+        const base64String = await blobToBase64(image);
+        userLog += " [IMAGE]" 
+        userChat = 
+            {
+                role: 'user',
+                content: [
+                    { type: "text", text: question },
+                    {
+                        type: "image_url",
+                        image_url: {
+                            url: base64String
+                        }
+                    },
+                ],
+            }
+    }
+
+    messages = [
         { role: 'system', content: systemPrompt },
         ...(chatHistory ?? []).map(({ role, content }) => ({ role, content })),
-        { role: 'user', content: question },
+        { ...userChat }
     ]
 
     await createChatLog({
         persona_id: personaId,
         conversation_id: conversationId,
-        content: question,
+        content: userLog,
         prompt: systemPrompt,
         role: 'user',
-        model: 'gpt-4o',
+        model: chatModel,
     })
 
     const apiKey = OPENAI_API_KEY
@@ -59,7 +82,7 @@ export const answer = async (
             Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-            model: expertData?.chat_model ?? 'gpt-4o',
+            model: chatModel,
             messages: messages,
             stream: true, // Enable streaming
         }),
@@ -155,3 +178,14 @@ export const jsonAnswer = async (prompt: string) => {
     const jsonResponse = await response.json() as { choices: { message: { content: string } }[] }
     return jsonResponse.choices[0].message.content
 }
+
+function blobToBase64(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onloadend = () => {
+        resolve(reader.result as string);
+      };
+      reader.readAsDataURL(blob);
+    });
+  }

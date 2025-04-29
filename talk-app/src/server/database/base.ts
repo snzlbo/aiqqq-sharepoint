@@ -5,7 +5,7 @@ import {
 } from '../../static/prompt.ts'
 import { ENV } from 'astro:env/client'
 
-const DB_NAME = `TalkAppDB-${ENV}`
+export const DB_NAME = `TalkAppDB-${ENV}`
 const DB_VERSION = 1
 
 const openDB = (): Promise<IDBDatabase> => {

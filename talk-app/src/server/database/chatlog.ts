@@ -1,5 +1,5 @@
 // chatlog.ts
-import { openDB, addDataWithFK } from './base.ts'
+import { openDB, addDataWithFK, DB_NAME } from './base.ts'
 import type {
     Chatlog,
     CreateChatLogDto,
@@ -48,7 +48,7 @@ export const getChatLogsByConversationId = async (
 
 export async function getChatLogsByPersonaId(personaId: number) {
     return new Promise((resolve, reject) => {
-        const request = indexedDB.open('TalkMock')
+        const request = indexedDB.open(DB_NAME)
 
         request.onsuccess = (event) => {
             const db = (event.target as IDBOpenDBRequest).result
