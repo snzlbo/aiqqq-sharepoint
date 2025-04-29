@@ -1,6 +1,5 @@
 import {
     PERSONA_CHAT_PROMPT,
-    FORMAT_EXTRACTED_TEXT_PROMPT,
     GEMINI_EXTRACT_TEXT_PROMPT,
     DALLE_PROMPT,
 } from '../../static/prompt.ts'
@@ -40,11 +39,6 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('extraction_prompt', 'extraction_prompt', {
                     unique: false,
                 })
-                store.createIndex(
-                    'format_extraction_prompt',
-                    'format_extraction_prompt',
-                    { unique: false }
-                )
                 store.createIndex('chat_prompt', 'chat_prompt', {
                     unique: false,
                 })
@@ -145,7 +139,6 @@ const openDB = (): Promise<IDBDatabase> => {
                         img_gen_prompt: DALLE_PROMPT,
                         img_gen_model: 'dall-e-3',
                         gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
-                        format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
                     })
                 }
             }
@@ -238,7 +231,6 @@ export const clearTable = async () => {
             chat_prompt: PERSONA_CHAT_PROMPT,
             gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
             img_gen_prompt: DALLE_PROMPT,
-            format_extraction_prompt: FORMAT_EXTRACTED_TEXT_PROMPT,
         })
         newTransaction.oncomplete = () => db.close()
     }
