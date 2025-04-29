@@ -71,9 +71,8 @@ export const loadOpenAIKey = async (): Promise<string> => {
 
     return data.OPENAI_API_KEY;
   } catch (error) {
-    console.error("Error loading OpenAI API key:", error);
     throw new Error(
-      "Failed to load OpenAI API key. Please check your configuration."
+      "Failed to load credentials. Please check your configuration."
     );
   }
 };
@@ -100,9 +99,8 @@ export const loadGeminiKey = async (): Promise<string> => {
 
     return data.GEMINI_API_KEY;
   } catch (error) {
-    console.error("Error loading Gemini API key:", error);
     throw new Error(
-      "Failed to load Gemini API key. Please check your configuration."
+      "Failed to load credentials. Please check your configuration."
     );
   }
 };
@@ -126,7 +124,7 @@ export const loadFireflyCredentials = async (): Promise<{
       !data.FIREFLY_SERVICES_CLIENT_SECRET ||
       !data.FIREFLY_SERVICES_ACCESS_TOKEN
     ) {
-      throw new Error("Firefly credentials not found in configuration");
+      throw new Error("Credentials not found in configuration");
     }
 
     return {
@@ -135,9 +133,8 @@ export const loadFireflyCredentials = async (): Promise<{
       accessToken: data.FIREFLY_SERVICES_ACCESS_TOKEN,
     };
   } catch (error) {
-    console.error("Error loading Firefly credentials:", error);
     throw new Error(
-      "Failed to load Firefly credentials. Please check your configuration."
+      "Failed to load credentials. Please check your configuration."
     );
   }
 };

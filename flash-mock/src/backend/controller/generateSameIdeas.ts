@@ -18,7 +18,6 @@ export const generateSameIdeas = async (generationId: number) => {
     const ideaPrompt = await getIdeaPrompt(generation.theme, generation.keywords);
     const imagePromptTemplate = await getImagePrompt();
 
-    console.log("idea prompt by same:", ideaPrompt);
     const newGenerationData: UpdateGenerationDto = {
       theme: generation.theme,
       keywords: generation.keywords,
@@ -27,7 +26,6 @@ export const generateSameIdeas = async (generationId: number) => {
       updated_date: new Date().toLocaleString(),
       is_new: false
     };
-    console.log("generation data", generation);
     const updatedGeneration = await updateGeneration(
       generationId,
       newGenerationData
@@ -83,7 +81,6 @@ export const generateSameIdeas = async (generationId: number) => {
       banners: banners.filter(Boolean)
     };
   } catch (error) {
-    console.error("Generate same banners failed:", error);
     throw error;
   }
 };

@@ -67,28 +67,6 @@ export const filterGenerations = async (filterType: FilterCriteria = "none") => 
       })
     );
 
-    // Sort generations based on highest banner weight
-    // const sortedGenerations = generationsWithBanners.sort((a, b) => {
-    //   const getMaxWeight = (banners: any[]) => {
-    //     return Math.max(
-    //       ...banners.map((banner) => {
-    //         const isPinned = pinnedBannerIds.has(banner.id);
-    //         const isGenerated = banner.image_generated;
-    //         if (isPinned && isGenerated) return 3;
-    //         if (isGenerated) return 2;
-    //         if (isPinned) return 1;
-    //         return 0;
-    //       }),
-    //       0
-    //     );
-    //   };
-
-    //   const weightA = getMaxWeight(a.banners);
-    //   const weightB = getMaxWeight(b.banners);
-
-    //   return weightB - weightA;
-    // });
-    // Sort generations by created_date descending (newest first)
     const sortedGenerations = generationsWithBanners.sort((a, b) => {
       return new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
     });
@@ -114,7 +92,7 @@ export const filterGenerations = async (filterType: FilterCriteria = "none") => 
 
     return filteredGenerations;
   } catch (error) {
-    console.error("Error in filterGenerations:", error);
+    // console.error("Error in filterGenerations:", error);
     throw error;
   }
 };

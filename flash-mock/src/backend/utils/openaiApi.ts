@@ -9,22 +9,7 @@ export async function getChatAnswer(
   try {
     const apiKey = await loadOpenAIKey();
 
-    let parsedPrompt: ChatPrompt;
-    try {
-      parsedPrompt = JSON.parse(prompt);
-    } catch (error) {
-      console.warn("Failed to parse prompt as JSON, using default format");
-      parsedPrompt = {
-        systemPrompt:
-          "You are a helpful assistant that always responds in valid JSON format.",
-        userPrompt: prompt
-      };
-    }
-
-    console.log("Sending request to OpenAI with prompts:", {
-      system: parsedPrompt.systemPrompt,
-      user: parsedPrompt.userPrompt
-    });
+    let parsedPrompt: ChatPrompt = JSON.parse(prompt)
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -53,21 +38,9 @@ export async function getChatAnswer(
       })
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("OpenAI API Error Response:", errorText);
-
-      try {
-        const errorJson = JSON.parse(errorText);
-        throw new Error(
-          `OpenAI API Error: ${errorJson.error?.message || "Unknown error"}`
-        );
-      } catch (e) {
-        throw new Error(
-          `OpenAI API Error: ${response.status} ${response.statusText}`
-        );
-      }
-    }
+    // if (!response.ok) {
+    //   const errorText = await response.text();
+    // }
 
     const data: ChatCompletionResponse = await response.json();
 
@@ -75,16 +48,7 @@ export async function getChatAnswer(
       throw new Error("Invalid response format from OpenAI API");
     }
 
-    const content = data.choices[0].message.content;
-
-    try {
-      JSON.parse(content);
-      console.log("raw data from openai:", content);
-    } catch (e) {
-      throw new Error("OpenAI response is not valid JSON");
-    }
-
-    return content;
+    return data.choices[0].message.content;
   } catch (error) {
     console.error("Error in getChatAnswer:", error);
     throw error;
@@ -177,30 +141,16 @@ The output should be in JSON format, with all Japanese text translated into Engl
     
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("OpenAI API Error Response:", errorText);
-
-      try {
-        const errorJson = JSON.parse(errorText);
-        throw new Error(
-          `OpenAI API Error: ${errorJson.error?.message || "Unknown error"}`
-        );
-      } catch (e) {
-        throw new Error(
-          `OpenAI API Error: ${response.status} ${response.statusText}`
-        );
-      }
     }
 
     const data: ChatCompletionResponse = await response.json();
+
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       throw new Error("Invalid response format from OpenAI API");
     }
 
     const content = data.choices[0].message.content;
-
-
     const parsedResponse = JSON.parse(content.replace('```json', '').replace('```', ''));
-    console.log("JSON.stringify(parsedResponse): ", JSON.stringify(parsedResponse))
 
     return parsedResponse
   } catch (error) {

@@ -21,5 +21,4 @@ export const generateImage = async (banner_id: number) => {
     Number(banner_id),
     update_banner_data
   );
-  // console.log("updated banner data:", updated_data);
 };

@@ -71,7 +71,7 @@ export const loadPassword = async () => {
 
     return data.EXPERT_MODE_PASSWORD;
   } catch (error) {
-    console.error("Error loading password:", error);
+    // console.error("Error loading password:", error);
   }
 };
 

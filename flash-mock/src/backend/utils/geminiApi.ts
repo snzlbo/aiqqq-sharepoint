@@ -41,7 +41,7 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
         parsedJson = { ideas: parsedJson };
       }
     } catch (error) {
-      console.error("Failed to parse JSON:", error);
+      // console.error("Failed to parse JSON:", error);
       throw new Error("Gemini response is not valid JSON");
     }
 
@@ -55,10 +55,10 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
       score: idea.score || "",
       imagePrompt: idea.imagePrompt || ""
     }));
-    console.log("raw data from gemini:", parsedJson);
+    // console.log("raw data from gemini:", parsedJson);
     return parsedJson;
   } catch (error) {
-    console.error("Error generating content from Gemini:", error);
+    // console.error("Error generating content from Gemini:", error);
     throw error;
   }
 };
@@ -91,7 +91,7 @@ export const generateImage = async (prompt: string, model: string) => {
       }
     }
   } catch (error) {
-    console.error('Error generating content from Gemini:', error);
+    // console.error('Error generating content from Gemini:', error);
     throw error;
   }
 };
