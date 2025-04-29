@@ -25,6 +25,7 @@ import DialogModal from 'package/mock-components/DialogModal'
 import ExpertExtractPromptSettingModal from '@components/modals/ExpertExtractPromptSettingModal'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { generateImage, image2Text } from 'src/server/utils/imageApi.ts'
+import { jsonAnswer } from 'src/server/utils/chatApi.ts'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface PersonaRegisterProps {
@@ -148,22 +149,21 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
     const handleGenerateImage = async (profile_description?: string) => {
         setIsPersonaGenerating(true)
-        const generatedBlob = await generateImage(
-            (expertData?.img_gen_prompt ?? '') +
-                '\n' +
-                (profile_description ?? prompt),
-            expertData?.img_gen_model ?? 'dall-e-3'
-        )
-        setDraft((prev) => {
-            return {
-                ...prev,
-                name: prev?.name ?? '',
-                other_description: prev?.other_description ?? '',
-                group_id: prev?.group_id ?? null,
-                thumb_file: generatedBlob,
-            }
+        const inputAvatarPrompt = (expertData?.img_gen_prompt ?? '') + '\n' + (profile_description ?? '')
+        await jsonAnswer(inputAvatarPrompt).then(async (imagePrompt: string) => {
+            const generatedBlob = await generateImage(imagePrompt, expertData?.img_gen_model ?? 'dall-e-3')
+            setDraft((prev) => {
+                return {
+                    ...prev,
+                    name: prev?.name ?? '',
+                    other_description: prev?.other_description ?? '',
+                    group_id: prev?.group_id ?? null,
+                    thumb_file: generatedBlob,
+                }
+            })
+        }).finally(() => {
+            setIsPersonaGenerating(false)
         })
-        setIsPersonaGenerating(false)
     }
 
     const handleGenerate = async () => {
@@ -172,10 +172,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
         if (isFileMode) {
             setIsPromptExtracting(true)
-            const prompt =
-                expertData?.gemini_extract_text_prompt +
-                '\n' +
-                expertData?.format_extraction_prompt
+            const prompt = expertData?.gemini_extract_text_prompt ?? ''
             const generatedDesc = await image2Text(extractionSource[0], prompt)
             if (generatedDesc) {
                 setFilePrompt(generatedDesc)

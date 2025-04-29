@@ -3,8 +3,9 @@ import {
     GEMINI_EXTRACT_TEXT_PROMPT,
     DALLE_PROMPT,
 } from '../../static/prompt.ts'
+import { ENV } from 'astro:env/client'
 
-const DB_NAME = 'TalkMock'
+const DB_NAME = `TalkAppDB-${ENV}`
 const DB_VERSION = 1
 
 const openDB = (): Promise<IDBDatabase> => {

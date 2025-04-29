@@ -7,6 +7,7 @@ import { generateImage } from 'src/server/utils/imageApi.ts'
 import { currentExpertData } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { useTranslation } from 'react-i18next'
+import { jsonAnswer } from 'src/server/utils/chatApi.ts'
 
 interface PersonaDetailEditorProps {
     isEdit: boolean
@@ -36,20 +37,19 @@ const PersonaDetailEditor = ({
 
     const handleGenerateImage = async () => {
         setIsGenerating(true)
-        const generatedBlob = await generateImage(
-            (prompts?.img_gen_prompt ?? '') +
-                '\n' +
-                (draft?.profile_description ?? ''),
-            draft?.img_gen_model ?? 'dall-e-3'
-        )
-        setDraft({
-            ...draft,
-            name: draft?.name ?? '',
-            other_description: draft?.other_description ?? '',
-            group_id: draft?.group_id ?? null,
-            thumb_file: generatedBlob,
+        const inputAvatarPrompt = (prompts?.img_gen_prompt ?? '') + '\n' + (draft?.profile_description ?? '')
+        await jsonAnswer(inputAvatarPrompt).then(async (imagePrompt: string) => {
+            const generatedBlob = await generateImage(imagePrompt, prompts?.img_gen_model ?? 'dall-e-3')
+            setDraft({
+                ...draft,
+                name: draft?.name ?? '',
+                other_description: draft?.other_description ?? '',
+                group_id: draft?.group_id ?? null,
+                thumb_file: generatedBlob,
+            })
+        }).finally(() => {
+            setIsGenerating(false)
         })
-        setIsGenerating(false)
     }
 
     return (

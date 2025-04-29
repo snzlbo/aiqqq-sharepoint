@@ -13,7 +13,7 @@ export const answer = async (
     personaId: number
 ): Promise<AsyncGenerator<string, void, unknown>> => {
     const persona = await getPersonaById(personaId)
-    const defaultPrompt = await getExpertMode()
+    const expertData = await getExpertMode()
 
     let prompt =
         persona?.chat_prompt +
@@ -21,7 +21,7 @@ export const answer = async (
 
     if (!persona?.chat_prompt) {
         prompt =
-            defaultPrompt?.chat_prompt +
+            expertData?.chat_prompt +
             `\n\n「指定名前」：\n${persona?.name}\n\n「指定情報」：\n${persona?.other_description}\n\n「与えられた情報」:\n${persona?.profile_description}`
     }
 
@@ -59,13 +59,8 @@ export const answer = async (
             Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-            model: 'gpt-4o',
+            model: expertData?.chat_model ?? 'gpt-4o',
             messages: messages,
-            max_tokens: 4000,
-            temperature: 0.7,
-            top_p: 1,
-            frequency_penalty: 0,
-            presence_penalty: 0,
             stream: true, // Enable streaming
         }),
     })
@@ -134,4 +129,29 @@ export const answer = async (
     }
 
     return streamResponse()
+}
+
+export const jsonAnswer = async (prompt: string) => {
+    const apiKey = OPENAI_API_KEY
+    const messages = [
+        {
+            role: 'system',
+            content: prompt,
+        },
+    ]
+    const expertData = await getExpertMode()
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+            model: expertData?.chat_model ?? 'gpt-4o',
+            messages: messages
+        }),
+    })
+    const jsonResponse = await response.json() as { choices: { message: { content: string } }[] }
+    return jsonResponse.choices[0].message.content
 }
