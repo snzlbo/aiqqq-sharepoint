@@ -102,16 +102,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                     type: 'text',
                     text: input,
                 },
-                ...(images.length > 0
-                    ? [
-                          {
-                              type: 'image_url' as const,
-                              image_url: {
-                                  url: URL.createObjectURL(images[0]),
-                              },
-                          },
-                      ]
-                    : []),
+                ...images.map((image) => ({
+                    type: 'image_url' as const,
+                    image_url: {
+                        url: URL.createObjectURL(image),
+                    },
+                })),
             ],
             generating: false,
         }
@@ -259,20 +255,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const handleImages = (files: File[]) => {
         if (files && files.length > 0) {
-            let oversizedFound = false
             Array.from(files as File[]).forEach((file: File) => {
-                if (file.size > 5 * 1024 * 1024) {
-                    oversizedFound = true
-                }
-                const reader = new FileReader()
-
-                reader.onload = (e) => {
-                    if (typeof e.target?.result === 'string') {
-                        // this.displayImages.push(e.target.result)
-                    }
-                }
-
-                reader.readAsDataURL(file)
                 setImages((prevImages) => [...prevImages, file])
             })
         }

@@ -80,6 +80,14 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         () => (isFileMode ? filePrompt : manualPrompt),
         [isFileMode, filePrompt, manualPrompt]
     )
+    const extractionPrompt = useMemo(() => {
+        return expertData?.gemini_extract_text_prompt ?? ''
+    }, [expertData])
+
+    const imageGenPrompt = useMemo(() => {
+        return expertData?.img_gen_prompt ?? ''
+    }, [expertData])
+
     const setPrompt = (prompt: string) =>
         isFileMode ? setFilePrompt(prompt) : setManualPrompt(prompt)
 
@@ -165,8 +173,6 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         setIsPromptExtracting(true)
 
         try {
-            const extractionPrompt =
-                expertData?.gemini_extract_text_prompt ?? ''
             const extractedText = await image2Text(
                 extractionSource[0],
                 extractionPrompt
@@ -190,9 +196,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         const signal = abortControllerRef.current.signal
 
         const inputAvatarPrompt =
-            (expertData?.img_gen_prompt ?? '') +
-            '\n' +
-            (profile_description ?? '')
+            imageGenPrompt + '\n' + (profile_description ?? '')
         await jsonAnswer(inputAvatarPrompt)
             .then(async (imagePrompt: string) => {
                 const generatedBlob = await generateImage(
@@ -207,7 +211,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                         other_description: prev?.other_description ?? '',
                         group_id: prev?.group_id ?? null,
                         thumb_file: generatedBlob,
-                        img_gen_prompt: expertData?.img_gen_prompt,
+                        img_gen_prompt: imageGenPrompt,
                     }
                 })
             })

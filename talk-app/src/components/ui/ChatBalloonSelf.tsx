@@ -35,6 +35,10 @@ const ChatBalloonSelf: React.FC<ChatBalloonSelfProps> = ({ contents }) => {
                                         style={{
                                             width: '5rem',
                                             height: '5rem',
+                                            marginBottom:
+                                                index === contents.length - 1
+                                                    ? '0'
+                                                    : '15px', // Remove margin for the last image
                                         }}
                                     >
                                         <img
