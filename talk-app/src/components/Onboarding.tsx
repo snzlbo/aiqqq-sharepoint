@@ -28,7 +28,7 @@ const Onboarding = ({}: OnboardingProps) => {
         }
 
         if (slidesRef.current) setTotalSlides(slidesRef.current.children.length)
-    }, [])
+    }, [showOptionalOnboarding.get()])
 
     const onBeforeClose = () => {
         BackfaceScrollingDisabled.set(false)
@@ -178,12 +178,6 @@ const Onboarding = ({}: OnboardingProps) => {
                                     goPrev={() => setCurrentSlideNumber(1)}
                                     goNext={() => setIsRequireSlideOpened(true)}
                                     handleHiddenNextTime={true}
-                                    onHandleHiddenNextTime={() => {
-                                        localStorage.setItem(
-                                            'onboardingOpened',
-                                            'true'
-                                        )
-                                    }}
                                     slideNumber={2}
                                     totalSlides={totalSlides}
                                 />
