@@ -50,6 +50,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const llmLanguage = language.get()
     const expertData = currentExpertData.get()
     const [images, setImages] = useState<File[]>([])
+    const [hasOversizedImage, setHasOversizedImage] = useState(false)
     const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
         {} as PersonaTypes
     )
@@ -250,7 +251,11 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const handleImages = (files: File[]) => {
         if (files && files.length > 0) {
+            let oversizedFound = false
             Array.from(files as File[]).forEach((file: File) => {
+                if (file.size > 5 * 1024 * 1024) {
+                    oversizedFound = true
+                }
                 const reader = new FileReader()
 
                 reader.onload = (e) => {
@@ -262,6 +267,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 reader.readAsDataURL(file)
                 setImages((prevImages) => [...prevImages, file])
             })
+            setHasOversizedImage(oversizedFound)
         }
     }
 
@@ -303,73 +309,117 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                         >
                             {t('personaTalk.input.initialMessage')}
                         </div>
+
                         {images.length > 0 && (
                             <div
                                 style={{
                                     display: 'flex',
-                                    flexDirection: 'row',
+                                    flexDirection: 'column',
                                     gap: '0.5rem',
                                     padding: '1rem',
                                 }}
                                 className="input"
                             >
-                                {images.map((item, index) => (
-                                    <div
-                                        key={index}
-                                        style={{
-                                            position: 'relative',
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            width: '5rem',
-                                            height: '5rem',
-                                        }}
-                                    >
-                                        <button
-                                            style={{
-                                                position: 'absolute',
-                                                right: '0.25rem',
-                                                top: '0.25rem',
-                                                zIndex: 20,
-                                                width: '1.5rem',
-                                                height: '1.5rem',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                            }}
-                                            className="btn"
-                                            onClick={() =>
-                                                setImages((prevImages) =>
-                                                    prevImages.filter(
-                                                        (_, i) => i !== index
-                                                    )
-                                                )
-                                            }
-                                        >
-                                            ✕
-                                        </button>
-                                        <figure
+                                <div
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'row',
+                                        gap: '0.5rem',
+                                    }}
+                                >
+                                    {images.map((item, index) => (
+                                        <div
+                                            key={index}
                                             style={{
                                                 position: 'relative',
-                                                width: '100%',
-                                                height: '100%',
-                                                overflow: 'hidden',
+                                                display: 'flex',
+                                                justifyContent: 'center',
+                                                width: '5rem',
+                                                height: '5rem',
                                             }}
                                         >
-                                            <img
-                                                src={URL.createObjectURL(item)}
-                                                alt=""
+                                            <button
                                                 style={{
-                                                    borderRadius: '4px',
+                                                    position: 'absolute',
+                                                    right: '0.25rem',
+                                                    top: '0.25rem',
+                                                    zIndex: 20,
+                                                    width: '1.5rem',
+                                                    height: '1.5rem',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                                className="btn"
+                                                onClick={() => {
+                                                    setImages((prevImages) => {
+                                                        const updatedImages =
+                                                            prevImages.filter(
+                                                                (_, i) =>
+                                                                    i !== index
+                                                            )
+                                                        setHasOversizedImage(
+                                                            updatedImages.some(
+                                                                (img) =>
+                                                                    img.size >
+                                                                    5 *
+                                                                        1024 *
+                                                                        1024
+                                                            )
+                                                        )
+                                                        return updatedImages
+                                                    })
+                                                }}
+                                            >
+                                                ✕
+                                            </button>
+                                            <figure
+                                                style={{
+                                                    position: 'relative',
                                                     width: '100%',
                                                     height: '100%',
-                                                    objectFit: 'contain',
+                                                    overflow: 'contain',
                                                 }}
-                                            />
-                                        </figure>
+                                            >
+                                                <img
+                                                    src={URL.createObjectURL(
+                                                        item
+                                                    )}
+                                                    alt=""
+                                                    style={{
+                                                        borderRadius: '4px',
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        objectFit: 'contain',
+                                                    }}
+                                                />
+                                            </figure>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {hasOversizedImage && (
+                                    <div
+                                        style={{
+                                            color: '#721c24',
+                                            backgroundColor: '#f8d7da',
+                                            border: '1px solid #f5c6cb',
+                                            borderRadius: '4px',
+                                            padding: '0.5rem 1rem',
+                                            fontSize: '0.875rem',
+                                            marginTop: '0.5rem',
+                                            width: '100%',
+                                            boxSizing: 'border-box',
+                                        }}
+                                    >
+                                        {t(
+                                            'personaTalk.input.imageSizeExceeded'
+                                        )}
                                     </div>
-                                ))}
+                                )}
                             </div>
                         )}
+
                         <div ref={inputRef} className="input">
                             <AutoResizingTextarea
                                 value={input}
@@ -385,6 +435,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                             <div className="control">
                                 <button
                                     className="btn"
+                                    disabled={isNewMessageSending}
                                     onClick={() => {
                                         const fileInput =
                                             document.createElement('input')
@@ -409,32 +460,14 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                     onClick={onSend}
                                     disabled={
                                         input.trim() === '' ||
-                                        isNewMessageSending
+                                        isNewMessageSending ||
+                                        hasOversizedImage
                                     }
                                 >
                                     <UpperArrowShape />
                                 </button>
                             </div>
                         </div>
-                        {/*
-                        <div
-                            className={`setting ${isTalkStarted ? 'setting--started' : 'setting--before-started'}`}
-                        >
-                            <label>
-                                <input type="checkbox" checked={talkCtlKeyMode.get()} onChange={(e) => talkCtlKeyMode.set(e.target.checked)} />
-                                <div className="marker">
-                                    <SmallCheckShape />
-                                </div>
-                                <span className="flex items-center flex-wrap">
-                                    Ctrl (Macは
-                                    <span className="block px-[2px]">
-                                        <MacCmdKeyShape />
-                                    </span>
-                                    ) ＋Enterで送信
-                                </span>
-                            </label>
-                        </div>
-                        */}
                     </div>
                 </div>
             </div>
