@@ -73,7 +73,7 @@ const App = ({
     isHomeOpened = false,
     isFaqOpened = false,
     isSettingOpened = false,
-    isOnboardingOpened,
+    isOnboardingOpened = false,
     isShowOptionalOnboarding = true,
     languageState = 'ja',
 }: StoresType) => {
@@ -156,15 +156,22 @@ const App = ({
             showOptionalOnboarding.set(isShowOptionalOnboarding)
             language.set(languageState)
             i18n.changeLanguage(languageState)
-            const onboardingStatus = localStorage.getItem('onboardingOpened')
-            if (onboardingStatus !== null) {
-                onboardingOpened.set(onboardingStatus === 'false')
-            }
+            onboardingOpened.set(isOnboardingOpened)
             if (languageState === 'en') {
                 //setThemeArray(ThemesEn)
             }
         }
         fetchData()
+    }, [])
+
+    useEffect(() => {
+        const status = localStorage.getItem('onboardingHiddenNextTime')
+        if (status === '1') {
+            showOptionalOnboarding.set(false)
+        } else {
+            showOptionalOnboarding.set(true)
+        }
+        onboardingOpened.set(true)
     }, [])
 
     useEffect(() => {
