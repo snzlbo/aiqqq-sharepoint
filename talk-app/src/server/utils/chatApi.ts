@@ -35,32 +35,34 @@ export const answer = async (
 
     const chatHistory = await getChatLogsByConversationId(conversationId)
     let messages = []
-    let userChat = { role: 'user', content: question } as { role: string; content: string | {}[] }
+    let userChat = { role: 'user', content: question } as {
+        role: string
+        content: string | {}[]
+    }
     let userLog = question
     const chatModel = expertData?.chat_model ?? 'gpt-4o'
 
     if (image) {
-        const base64String = await blobToBase64(image);
-        userLog += " [IMAGE]" 
-        userChat = 
-            {
-                role: 'user',
-                content: [
-                    { type: "text", text: question },
-                    {
-                        type: "image_url",
-                        image_url: {
-                            url: base64String
-                        }
+        const base64String = await blobToBase64(image)
+        userLog += ' [IMAGE]'
+        userChat = {
+            role: 'user',
+            content: [
+                { type: 'text', text: question },
+                {
+                    type: 'image_url',
+                    image_url: {
+                        url: base64String,
                     },
-                ],
-            }
+                },
+            ],
+        }
     }
 
     messages = [
         { role: 'system', content: systemPrompt },
         ...(chatHistory ?? []).map(({ role, content }) => ({ role, content })),
-        { ...userChat }
+        { ...userChat },
     ]
 
     await createChatLog({
@@ -172,20 +174,22 @@ export const jsonAnswer = async (prompt: string) => {
         },
         body: JSON.stringify({
             model: expertData?.chat_model ?? 'gpt-4o',
-            messages: messages
+            messages: messages,
         }),
     })
-    const jsonResponse = await response.json() as { choices: { message: { content: string } }[] }
+    const jsonResponse = (await response.json()) as {
+        choices: { message: { content: string } }[]
+    }
     return jsonResponse.choices[0].message.content
 }
 
 function blobToBase64(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = reject;
-      reader.onloadend = () => {
-        resolve(reader.result as string);
-      };
-      reader.readAsDataURL(blob);
-    });
-  }
+        const reader = new FileReader()
+        reader.onerror = reject
+        reader.onloadend = () => {
+            resolve(reader.result as string)
+        }
+        reader.readAsDataURL(blob)
+    })
+}

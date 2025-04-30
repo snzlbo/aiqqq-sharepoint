@@ -97,9 +97,4 @@ const deleteExpertMode = async (id: number): Promise<boolean> => {
     }
 }
 
-export {
-    createExpertMode,
-    getExpertMode,
-    updateExpertMode,
-    deleteExpertMode,
-}
+export { createExpertMode, getExpertMode, updateExpertMode, deleteExpertMode }

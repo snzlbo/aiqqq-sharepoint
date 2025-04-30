@@ -1,10 +1,11 @@
-import React from 'react'
+import type { ContentType } from '../../types/Message.type.ts'
+import React, { useEffect } from 'react'
 
 type ChatBalloonSelfProps = {
-    content: string
+    contents: ContentType[]
 }
 
-const ChatBalloonSelf: React.FC<ChatBalloonSelfProps> = ({ content }) => {
+const ChatBalloonSelf: React.FC<ChatBalloonSelfProps> = ({ contents }) => {
     const splitString = (value: string = '') => {
         return value.split(/(\n)/)
     }
@@ -13,17 +14,40 @@ const ChatBalloonSelf: React.FC<ChatBalloonSelfProps> = ({ content }) => {
         <div className="chat chat--self">
             <div className="ChatBalloon ChatBalloon--self">
                 <div className="prose">
-                    <p>
-                        {splitString(content).map(
-                            (string: string, index: number) => {
-                                return string.match(/\n/) ? (
-                                    <br key={`line-break-${index}`} />
-                                ) : (
-                                    <span key={`text-${index}`}>{string}</span>
+                    <div style={{ margin: '15px 0' }}>
+                        {contents.map((content: ContentType, index: number) => {
+                            if (content.type === 'text') {
+                                return splitString(content.text).map(
+                                    (string: string, index: number) => {
+                                        return string.match(/\n/) ? (
+                                            <br key={`line-break-${index}`} />
+                                        ) : (
+                                            <span key={`text-${index}`}>
+                                                {string}
+                                            </span>
+                                        )
+                                    }
+                                )
+                            } else {
+                                return (
+                                    <div
+                                        key={`image-${index}`}
+                                        style={{
+                                            width: '5rem',
+                                            height: '5rem',
+                                        }}
+                                    >
+                                        <img
+                                            style={{ borderRadius: '4px' }}
+                                            src={content.image_url?.url}
+                                            alt="Chat Image"
+                                            className="chat-image"
+                                        />
+                                    </div>
                                 )
                             }
-                        )}
-                    </p>
+                        })}
+                    </div>
                 </div>
             </div>
         </div>

@@ -13,7 +13,7 @@ import {
     selectedTalkLog,
     currentTalkLogConvoId,
     language,
-    currentExpertData
+    currentExpertData,
 } from '@store/store.ts'
 import { getPersonaById } from 'src/server/database/persona.ts'
 import { useStore } from '@nanostores/react'
@@ -49,6 +49,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const personaId = currentPersonaId.get()
     const llmLanguage = language.get()
     const expertData = currentExpertData.get()
+    const [images, setImages] = useState<File[]>([])
     const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
         {} as PersonaTypes
     )
@@ -79,7 +80,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const onSend = async () => {
         if (input.trim() === '' || isNewMessageSending) return false
-        const inputImage = null
+        const inputImage = images[0]
         setInput('')
         talkStarted.set(true)
         setIsNewMessageSending(true)
@@ -88,14 +89,35 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         const userMessage: MessageLog = {
             conversationId: conversationId,
             role: 'user',
-            content: input,
+            content: [
+                {
+                    type: 'text',
+                    text: input,
+                },
+                ...(images.length > 0
+                    ? [
+                          {
+                              type: 'image_url' as const,
+                              image_url: {
+                                  url: URL.createObjectURL(images[0]),
+                              },
+                          },
+                      ]
+                    : []),
+            ],
             generating: false,
         }
+        setImages([])
 
         const botMessage: MessageLog = {
             conversationId: conversationId,
             role: 'assistant',
-            content: input,
+            content: [
+                {
+                    type: 'text',
+                    text: input,
+                },
+            ],
             generating: true,
         }
         setMessages([...messages, userMessage, botMessage])
@@ -118,7 +140,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                     const updatedMessages = [...prevMessages]
                     updatedMessages[updatedMessages.length - 1] = {
                         ...updatedMessages[updatedMessages.length - 1],
-                        content: updatedResponse,
+                        content: [
+                            {
+                                type: 'text',
+                                text: updatedResponse,
+                            },
+                        ],
                     }
                     return updatedMessages
                 })
@@ -132,11 +159,13 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 createChatLog({
                     persona_id: Number(personaId),
                     conversation_id: conversationId,
-                    content:
-                        updatedMessages[updatedMessages.length - 1].content,
+                    content: updatedMessages[updatedMessages.length - 1]
+                        .content[0].text as string,
                     prompt: '',
                     role: 'assistant',
-                    model: expertData?.chat_model || defaultExpertModeValues.chat_model,
+                    model:
+                        expertData?.chat_model ||
+                        defaultExpertModeValues.chat_model,
                 })
                 updatedMessages[updatedMessages.length - 1] = {
                     ...updatedMessages[updatedMessages.length - 1],
@@ -198,7 +227,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 return {
                     conversationId: log.conversation_id,
                     role: log.role,
-                    content: log.content,
+                    content: [
+                        {
+                            type: 'text',
+                            text: log.content,
+                        },
+                    ],
                     generating: false,
                 } as MessageLog
             })
@@ -216,6 +250,23 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         }
     }
 
+    const handleImages = (files: File[]) => {
+        if (files && files.length > 0) {
+            Array.from(files as File[]).forEach((file: File) => {
+                const reader = new FileReader()
+
+                reader.onload = (e) => {
+                    if (typeof e.target?.result === 'string') {
+                        // this.displayImages.push(e.target.result)
+                    }
+                }
+
+                reader.readAsDataURL(file)
+                setImages((prevImages) => [...prevImages, file])
+            })
+        }
+    }
+
     return (
         <div>
             <div
@@ -224,7 +275,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             >
                 {messages.map((msg, index) =>
                     msg.role === 'user' ? (
-                        <ChatBalloonSelf key={index} content={msg.content} />
+                        <ChatBalloonSelf key={index} contents={msg.content} />
                     ) : (
                         <ChatBalloonOther
                             key={index}
@@ -254,6 +305,73 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                         >
                             {t('personaTalk.input.initialMessage')}
                         </div>
+                        {images.length > 0 && (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'row',
+                                    gap: '0.5rem',
+                                    padding: '1rem',
+                                }}
+                                className="input"
+                            >
+                                {images.map((item, index) => (
+                                    <div
+                                        key={index}
+                                        style={{
+                                            position: 'relative',
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            width: '5rem',
+                                            height: '5rem',
+                                        }}
+                                    >
+                                        <button
+                                            style={{
+                                                position: 'absolute',
+                                                right: '0.25rem',
+                                                top: '0.25rem',
+                                                zIndex: 20,
+                                                width: '1.5rem',
+                                                height: '1.5rem',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                            }}
+                                            className="btn"
+                                            onClick={() =>
+                                                setImages((prevImages) =>
+                                                    prevImages.filter(
+                                                        (_, i) => i !== index
+                                                    )
+                                                )
+                                            }
+                                        >
+                                            ✕
+                                        </button>
+                                        <figure
+                                            style={{
+                                                position: 'relative',
+                                                width: '100%',
+                                                height: '100%',
+                                                overflow: 'hidden',
+                                            }}
+                                        >
+                                            <img
+                                                src={URL.createObjectURL(item)}
+                                                alt=""
+                                                style={{
+                                                    borderRadius: '4px',
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    objectFit: 'contain',
+                                                }}
+                                            />
+                                        </figure>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                         <div ref={inputRef} className="input">
                             <AutoResizingTextarea
                                 value={input}
@@ -267,7 +385,25 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                 singleLine={true}
                             />
                             <div className="control">
-                                <button className="btn">
+                                <button
+                                    className="btn"
+                                    onClick={() => {
+                                        const fileInput =
+                                            document.createElement('input')
+                                        fileInput.type = 'file'
+                                        fileInput.accept = 'image/*'
+                                        fileInput.multiple = true
+                                        fileInput.onchange = (event) => {
+                                            const files = (
+                                                event.target as HTMLInputElement
+                                            ).files
+                                            if (files) {
+                                                handleImages(Array.from(files))
+                                            }
+                                        }
+                                        fileInput.click()
+                                    }}
+                                >
                                     <PictureShape />
                                 </button>
                                 <button

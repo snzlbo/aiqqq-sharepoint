@@ -23,7 +23,7 @@ import {
     onboardingOpened,
     showOptionalOnboarding,
     language,
-    exportMode
+    exportMode,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type {
