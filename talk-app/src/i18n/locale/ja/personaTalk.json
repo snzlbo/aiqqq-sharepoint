@@ -1,7 +1,8 @@
 {
     "input": {
         "initialMessage": "トークを開始しましょう",
-        "placeholder": "質問してみてください"
+        "placeholder": "質問してみてください",
+        "imageSizeExceeded":"ファイルサイズが上限を超えています。5 MB未満のファイルをアップロードしてください。"
     },
     "settings": {
         "label": "会話設定",

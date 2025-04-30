@@ -314,7 +314,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                             <div
                                 style={{
                                     display: 'flex',
-                                    flexDirection: 'column', // changed to column
+                                    flexDirection: 'column',
                                     gap: '0.5rem',
                                     padding: '1rem',
                                 }}
@@ -354,7 +354,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                 onClick={() => {
                                                     setImages((prevImages) => {
                                                         const updatedImages = prevImages.filter((_, i) => i !== index);
-                                                        setHasOversizedImage(updatedImages.some(img => img.size > 10 * 1024));
+                                                        setHasOversizedImage(updatedImages.some(img => img.size > 5 * 1024 * 1024));
                                                         return updatedImages;
                                                     });
                                                 }}
@@ -366,7 +366,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                     position: 'relative',
                                                     width: '100%',
                                                     height: '100%',
-                                                    overflow: 'hidden',
+                                                    overflow: 'contain',
                                                 }}
                                             >
                                                 <img
