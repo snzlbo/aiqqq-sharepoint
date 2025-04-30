@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useRef, useState, useEffect, useMemo } from 'react'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { v4 as uuidv4 } from 'uuid'
@@ -50,10 +50,13 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const llmLanguage = language.get()
     const expertData = currentExpertData.get()
     const [images, setImages] = useState<File[]>([])
-    const [hasOversizedImage, setHasOversizedImage] = useState(false)
     const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
         {} as PersonaTypes
     )
+
+    const hasOversizedImage = useMemo(() => {
+        return images.some((image) => image.size > 1 * 1024 * 1024)
+    }, [images])
 
     useEffect(() => {
         if (!personaId) {
@@ -267,7 +270,6 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                 reader.readAsDataURL(file)
                 setImages((prevImages) => [...prevImages, file])
             })
-            setHasOversizedImage(oversizedFound)
         }
     }
 
@@ -358,15 +360,6 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                                 (_, i) =>
                                                                     i !== index
                                                             )
-                                                        setHasOversizedImage(
-                                                            updatedImages.some(
-                                                                (img) =>
-                                                                    img.size >
-                                                                    5 *
-                                                                        1024 *
-                                                                        1024
-                                                            )
-                                                        )
                                                         return updatedImages
                                                     })
                                                 }}

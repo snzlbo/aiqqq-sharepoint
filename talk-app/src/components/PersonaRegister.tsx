@@ -207,6 +207,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                         other_description: prev?.other_description ?? '',
                         group_id: prev?.group_id ?? null,
                         thumb_file: generatedBlob,
+                        img_gen_prompt: expertData?.img_gen_prompt,
                     }
                 })
             })
