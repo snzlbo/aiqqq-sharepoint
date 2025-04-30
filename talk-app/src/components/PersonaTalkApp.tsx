@@ -50,7 +50,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const llmLanguage = language.get()
     const expertData = currentExpertData.get()
     const [images, setImages] = useState<File[]>([])
-    const [hasOversizedImage, setHasOversizedImage] = useState(false);
+    const [hasOversizedImage, setHasOversizedImage] = useState(false)
     const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
         {} as PersonaTypes
     )
@@ -253,10 +253,10 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const handleImages = (files: File[]) => {
         if (files && files.length > 0) {
-            let oversizedFound = false;
+            let oversizedFound = false
             Array.from(files as File[]).forEach((file: File) => {
                 if (file.size > 5 * 1024 * 1024) {
-                    oversizedFound = true;
+                    oversizedFound = true
                 }
                 const reader = new FileReader()
 
@@ -268,8 +268,8 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
                 reader.readAsDataURL(file)
                 setImages((prevImages) => [...prevImages, file])
-            });
-            setHasOversizedImage(oversizedFound);
+            })
+            setHasOversizedImage(oversizedFound)
         }
     }
 
@@ -306,7 +306,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             >
                 <div className="clip">
                     <div className="inner">
-                        <div className={`label ${isTalkStarted ? 'label--hidden' : ''}`}>
+                        <div
+                            className={`label ${isTalkStarted ? 'label--hidden' : ''}`}
+                        >
                             {t('personaTalk.input.initialMessage')}
                         </div>
 
@@ -353,10 +355,22 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                 className="btn"
                                                 onClick={() => {
                                                     setImages((prevImages) => {
-                                                        const updatedImages = prevImages.filter((_, i) => i !== index);
-                                                        setHasOversizedImage(updatedImages.some(img => img.size > 5 * 1024 * 1024));
-                                                        return updatedImages;
-                                                    });
+                                                        const updatedImages =
+                                                            prevImages.filter(
+                                                                (_, i) =>
+                                                                    i !== index
+                                                            )
+                                                        setHasOversizedImage(
+                                                            updatedImages.some(
+                                                                (img) =>
+                                                                    img.size >
+                                                                    5 *
+                                                                        1024 *
+                                                                        1024
+                                                            )
+                                                        )
+                                                        return updatedImages
+                                                    })
                                                 }}
                                             >
                                                 ✕
@@ -370,7 +384,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                 }}
                                             >
                                                 <img
-                                                    src={URL.createObjectURL(item)}
+                                                    src={URL.createObjectURL(
+                                                        item
+                                                    )}
                                                     alt=""
                                                     style={{
                                                         borderRadius: '4px',
@@ -398,7 +414,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                             boxSizing: 'border-box',
                                         }}
                                     >
-                                        {t('personaTalk.input.imageSizeExceeded')}
+                                        {t(
+                                            'personaTalk.input.imageSizeExceeded'
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -419,21 +437,22 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                             <div className="control">
                                 <button
                                     className="btn"
-                                    disabled={
-                                        isNewMessageSending
-                                    }
+                                    disabled={isNewMessageSending}
                                     onClick={() => {
-                                        const fileInput = document.createElement('input');
-                                        fileInput.type = 'file';
-                                        fileInput.accept = 'image/*';
-                                        fileInput.multiple = true;
+                                        const fileInput =
+                                            document.createElement('input')
+                                        fileInput.type = 'file'
+                                        fileInput.accept = 'image/*'
+                                        fileInput.multiple = true
                                         fileInput.onchange = (event) => {
-                                            const files = (event.target as HTMLInputElement).files;
+                                            const files = (
+                                                event.target as HTMLInputElement
+                                            ).files
                                             if (files) {
-                                                handleImages(Array.from(files));
+                                                handleImages(Array.from(files))
                                             }
-                                        };
-                                        fileInput.click();
+                                        }
+                                        fileInput.click()
                                     }}
                                 >
                                     <PictureShape />
