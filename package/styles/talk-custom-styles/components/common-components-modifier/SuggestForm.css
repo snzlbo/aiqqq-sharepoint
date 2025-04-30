@@ -16,6 +16,19 @@
             .popup {
                 @apply absolute top-[-4px] left-auto -right-[100px] w-[400px];
             }
+
+            @media screen and (max-width: 515px) {
+                .button {
+                    @apply max-w-[150px];
+
+                    &.button--focused {
+                    }
+                }
+
+                .popup {
+                    @apply right-auto w-[250px];
+                }
+            }
         }
 
         .popup {
