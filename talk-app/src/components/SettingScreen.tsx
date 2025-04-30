@@ -9,6 +9,7 @@ import {
     faqOpened,
     exportMode,
     currentExpertData,
+    language,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
@@ -177,6 +178,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                             i18n.changeLanguage(
                                                                 'ja'
                                                             )
+                                                            language.set('ja')
                                                         },
                                                     },
                                                     {
@@ -188,6 +190,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                             i18n.changeLanguage(
                                                                 'en'
                                                             )
+                                                            language.set('en')
                                                         },
                                                     },
                                                 ]}

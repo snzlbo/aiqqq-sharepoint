@@ -26,9 +26,10 @@ export const answer = async (
             `\n\n「指定名前」：\n${persona?.name}\n\n「指定情報」：\n${persona?.other_description}\n\n「与えられた情報」:\n${persona?.profile_description}`
     }
 
-    const systemPrompt = language === 'en'
-    ? 'IMPORTANT: 英語でのみ回答してください。' + prompt
-    : 'IMPORTANT: 日本語でのみ回答してください。' + prompt
+    const systemPrompt =
+        language === 'en'
+            ? 'IMPORTANT: 英語でのみ回答してください。' + prompt
+            : 'IMPORTANT: 日本語でのみ回答してください。' + prompt
 
     const chatHistory = await getChatLogsByConversationId(conversationId)
     let messages = []
