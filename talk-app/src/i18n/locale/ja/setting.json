@@ -66,7 +66,13 @@
         }
     },
     "logout": {
-        "label": "ログアウト"
+        "title": "本当にログアウトしますか？",
+        "text": "Okta認証が必要な社内サービス（ESQ関連、Microsoftソフト等）から全てログアウトします。 よろしいですか？",
+        "button": {
+            "label": "ログアウト",
+            "no": "キャンセル",
+            "confirm": "確定"
+        }
     },
     "expertModeOnModal": {
         "label": "エキスパートモード",

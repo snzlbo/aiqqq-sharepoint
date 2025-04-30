@@ -56,6 +56,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
         'imagen-3.0-generate-002': 'Imagen 3.0',
     }
     const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false)
+    const [isLogoutModalOpened, setIsLogoutModalOpened] = useState(false)
 
     useEffect(() => {
         if (expertData) {
@@ -533,11 +534,48 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                         <div className="flex justify-center mt-[80px]">
                             <Btn
                                 size="sm"
-                                label={t('setting.logout.label')}
+                                label={t('setting.logout.button.label')}
                                 color="secondly"
-                                onClick={logout}
+                                onClick={() => {
+                                    setIsLogoutModalOpened(true)
+                                }}
                             />
                         </div>
+
+                        {isLogoutModalOpened && (
+                            <DialogModal
+                                label={<div>{t('setting.logout.title')}</div>}
+                                message={
+                                    <div>
+                                        <p>{t('setting.logout.text')}</p>
+                                    </div>
+                                }
+                                control={() => (
+                                    <div className="buttons">
+                                        <Btn
+                                            label={t(
+                                                'setting.logout.button.no'
+                                            )}
+                                            color="gray"
+                                            onClick={() => {
+                                                setIsLogoutModalOpened(false)
+                                            }}
+                                        />
+                                        <Btn
+                                            label={t(
+                                                'setting.logout.button.confirm'
+                                            )}
+                                            onClick={() => {
+                                                logout()
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                                onModalClose={() => {
+                                    setIsLogoutModalOpened(false)
+                                }}
+                            />
+                        )}
                     </div>
 
                     <button
