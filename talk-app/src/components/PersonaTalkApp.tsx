@@ -324,6 +324,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                     flexDirection: 'column',
                                     gap: '0.5rem',
                                     padding: '1rem',
+                                    maxWidth: '100%',
+                                    overflow: 'hidden',
+                                    boxSizing: 'border-box',
                                 }}
                                 className="input"
                             >
@@ -331,7 +334,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                     style={{
                                         display: 'flex',
                                         flexDirection: 'row',
+                                        overflowX: 'auto',
                                         gap: '0.5rem',
+                                        paddingBottom: '0.5rem',
                                     }}
                                 >
                                     {images.map((item, index) => (
@@ -343,6 +348,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                 justifyContent: 'center',
                                                 width: '5rem',
                                                 height: '5rem',
+                                                flexShrink: 0,
                                             }}
                                         >
                                             <button
@@ -376,7 +382,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                     position: 'relative',
                                                     width: '100%',
                                                     height: '100%',
-                                                    overflow: 'contain',
+                                                    overflow: 'hidden',
                                                 }}
                                             >
                                                 <img
