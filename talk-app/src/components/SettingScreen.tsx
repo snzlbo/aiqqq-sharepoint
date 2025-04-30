@@ -55,6 +55,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
         'dall-e-3': 'Dall-E 3',
         'imagen-3.0-generate-002': 'Imagen 3.0',
     }
+    const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false);
 
     useEffect(() => {
         if (expertData) {
@@ -203,19 +204,51 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                             )}
                                         </div>
                                         <div>
-                                            <Btn
-                                                size="sm"
-                                                label={t(
-                                                    'setting.deleteAllPersona.button.label'
-                                                )}
-                                                color="secondly"
-                                                border="gray"
-                                                onClick={async () => {
-                                                    await clearTable()
-                                                    await fetch()
-                                                }}
-                                            />
+                                        <Btn
+                                            size="sm"
+                                            label={t('setting.deleteAllPersona.button.label')}
+                                            color="secondly"
+                                            border="gray"
+                                            onClick={() => setIsDeleteAllModalOpened(true)}
+                                        />
                                         </div>
+                                        {
+                                            isDeleteAllModalOpened && (
+                                                <DialogModal
+                                                    label={
+                                                        <div>
+                                                            {t('personaDetail.removeConfirmModal.title')}
+                                                        </div>
+                                                    }
+                                                    message={
+                                                        <p>
+                                                            <Trans
+                                                                i18nKey={'personaDetail.removeConfirmModal.text'}
+                                                            />
+                                                        </p>
+                                                    }
+                                                    control={(handleDialogModalClose) => (
+                                                        <div className="buttons">
+                                                            <Btn
+                                                                label={t('personaDetail.removeConfirmModal.no')}
+                                                                color="secondly"
+                                                                border="gray"
+                                                                onClick={handleDialogModalClose}
+                                                            />
+                                                            <Btn
+                                                                label={t('personaDetail.removeConfirmModal.confirm')}
+                                                                onClick={async () => {
+                                                                    await clearTable();
+                                                                    await fetch();
+                                                                    handleDialogModalClose();
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    onModalClose={() => setIsDeleteAllModalOpened(false)}
+                                                />
+                                            )
+                                        }
                                     </li>
                                     <li className="item">
                                         <div>{t('setting.faq.label')}</div>
