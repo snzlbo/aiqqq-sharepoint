@@ -217,26 +217,26 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                 <DialogModal
                                                     label={
                                                         <div>
-                                                            {t('personaDetail.removeConfirmModal.title')}
+                                                            {t('setting.deleteAllPersona.title')}
                                                         </div>
                                                     }
                                                     message={
                                                         <p>
                                                             <Trans
-                                                                i18nKey={'personaDetail.removeConfirmModal.text'}
+                                                                i18nKey={'setting.deleteAllPersona.text'}
                                                             />
                                                         </p>
                                                     }
                                                     control={(handleDialogModalClose) => (
                                                         <div className="buttons">
                                                             <Btn
-                                                                label={t('personaDetail.removeConfirmModal.no')}
+                                                                label={t('setting.deleteAllPersona.button.no')}
                                                                 color="secondly"
                                                                 border="gray"
                                                                 onClick={handleDialogModalClose}
                                                             />
                                                             <Btn
-                                                                label={t('personaDetail.removeConfirmModal.confirm')}
+                                                                label={t('setting.deleteAllPersona.button.confirm')}
                                                                 onClick={async () => {
                                                                     await clearTable();
                                                                     await fetch();
