@@ -80,11 +80,10 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const onSend = async () => {
         if (input.trim() === '' || isNewMessageSending) return false
-        const inputImage = images[0]
+        const inputImage = images
         setInput('')
         talkStarted.set(true)
         setIsNewMessageSending(true)
-        console.log('### currentPersona', currentPersona)
 
         const userMessage: MessageLog = {
             conversationId: conversationId,
@@ -153,7 +152,6 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         } catch (error) {
             console.error('Error:', error)
         } finally {
-            console.log('### messages', messages)
             setMessages((prevMessages) => {
                 const updatedMessages = [...prevMessages]
                 createChatLog({

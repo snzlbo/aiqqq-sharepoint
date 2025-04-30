@@ -108,7 +108,7 @@ async function dalle3(
 
 async function imagen3(
     prompt: string,
-    model: 'dall-e-3' | string,
+    model: 'imagen-3.0-generate-002' | string,
     signal?: AbortSignal
 ) {
     const apiKey = GEMINI_API_KEY

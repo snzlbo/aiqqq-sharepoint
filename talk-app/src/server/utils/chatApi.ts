@@ -11,7 +11,7 @@ export const answer = async (
     conversationId: string,
     question: string,
     personaId: number,
-    image: Blob | null
+    images: Blob[]
 ): Promise<AsyncGenerator<string, void, unknown>> => {
     const persona = await getPersonaById(personaId)
     const expertData = await getExpertMode()
@@ -26,12 +26,9 @@ export const answer = async (
             `\n\n「指定名前」：\n${persona?.name}\n\n「指定情報」：\n${persona?.other_description}\n\n「与えられた情報」:\n${persona?.profile_description}`
     }
 
-    prompt +=
-        language === 'en'
-            ? 'IMPORTANT: 英語でのみ回答してください。'
-            : 'IMPORTANT: 日本語でのみ回答してください。'
-
-    const systemPrompt = prompt
+    const systemPrompt = language === 'en'
+    ? 'IMPORTANT: 英語でのみ回答してください。' + prompt
+    : 'IMPORTANT: 日本語でのみ回答してください。' + prompt
 
     const chatHistory = await getChatLogsByConversationId(conversationId)
     let messages = []
@@ -40,22 +37,25 @@ export const answer = async (
         content: string | {}[]
     }
     let userLog = question
+    const imageTag = ' [IMAGE]'.repeat(images.length)
+    userLog += imageTag
+
     const chatModel = expertData?.chat_model ?? 'gpt-4o'
 
-    if (image) {
-        const base64String = await blobToBase64(image)
-        userLog += ' [IMAGE]'
+    if (images.length > 0) {
+        const user_content = [{ type: 'text', text: question } as {}]
+        images.map(async (image) => {
+            const base64String = await blobToBase64(image)
+            user_content.push({
+                type: 'image_url',
+                image_url: {
+                    url: base64String,
+                },
+            })
+        })
         userChat = {
             role: 'user',
-            content: [
-                { type: 'text', text: question },
-                {
-                    type: 'image_url',
-                    image_url: {
-                        url: base64String,
-                    },
-                },
-            ],
+            content: user_content,
         }
     }
 
@@ -64,7 +64,6 @@ export const answer = async (
         ...(chatHistory ?? []).map(({ role, content }) => ({ role, content })),
         { ...userChat },
     ]
-
     await createChatLog({
         persona_id: personaId,
         conversation_id: conversationId,
@@ -75,7 +74,6 @@ export const answer = async (
     })
 
     const apiKey = OPENAI_API_KEY
-    console.log('API Key:', apiKey)
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
