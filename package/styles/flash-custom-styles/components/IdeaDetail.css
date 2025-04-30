@@ -2,6 +2,10 @@
     .IdeaDetail {
         @apply relative bg-secondly min-h-[614px] w-full rounded-2xl;
 
+        @media (hover: hover) {
+            cursor: default;
+        }
+
         .head {
             @apply grid gap-y-2 gap-x-3 px-7 pt-6 pb-5;
             grid-template-columns: auto 1fr;
@@ -180,6 +184,24 @@
             .control {
                 @apply flex items-center justify-center pt-8 pb-9;
                 grid-area: control;
+            }
+
+            @media screen and (max-width: 1020px) {
+                .detail {
+                    @apply pr-[10%];
+                }
+            }
+
+            @media screen and (max-width: 767px) {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    'detail'
+                    'image'
+                    'control';
+
+                .detail {
+                    @apply pr-0 pb-10;
+                }
             }
         }
 

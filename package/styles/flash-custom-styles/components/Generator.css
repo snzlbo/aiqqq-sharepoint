@@ -10,10 +10,19 @@
         .detail {
             @apply absolute w-full top-[100%] bg-grayscale-50 left-0 pt-3 pb-6 border-b border-b-grayscale-125 opacity-0 invisible duration-600 ease-outExpo pointer-events-none;
             transition-property: background-color, opacity, visibility;
+
+            @media screen and (max-width: 767px) {
+                .inner {
+                    .layout {
+                        @apply gap-0;
+                        grid-template-columns: 1fr;
+                    }
+                }
+            }
         }
 
         .inner {
-            @apply mx-auto max-w-[1222px] px-7;
+            @apply mx-auto max-w-[1278px] px-7;
             .layout {
                 @apply grid gap-5 items-center;
                 grid-template-columns: 1fr 176px;
