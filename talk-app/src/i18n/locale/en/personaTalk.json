@@ -1,7 +1,8 @@
 {
     "input": {
         "initialMessage": "Let’s start chatting",
-        "placeholder": "Ask a question"
+        "placeholder": "Ask a question",
+        "imageSizeExceeded": "Some of the images exceeds the maximum allowed size of 5MB."
     },
     "settings": {
         "label": "Conversation Settings",
