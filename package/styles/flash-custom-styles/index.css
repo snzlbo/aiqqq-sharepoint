@@ -30,5 +30,5 @@ body {
 }
 
 main {
-    @apply mx-auto max-w-[1344px];
+    @apply mx-auto max-w-[1400px];
 }
