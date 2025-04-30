@@ -111,8 +111,8 @@ async function imagen3(
     model: 'dall-e-3' | string,
     signal?: AbortSignal
 ) {
-    const apiKey = GEMINI_API_KEY;
-    const ai = new GoogleGenAI({ apiKey: apiKey });
+    const apiKey = GEMINI_API_KEY
+    const ai = new GoogleGenAI({ apiKey: apiKey })
 
     const imageGenerationPromise = ai.models.generateImages({
         model: model,
@@ -122,28 +122,31 @@ async function imagen3(
             personGeneration: PersonGeneration.ALLOW_ADULT,
             aspectRatio: '1:1',
         },
-    });
+    })
 
     if (signal) {
         return await Promise.race([
             imageGenerationPromise,
             new Promise<string>((_, reject) => {
                 signal.addEventListener('abort', () => {
-                    reject(new DOMException('Request aborted', 'AbortError'));
-                });
+                    reject(new DOMException('Request aborted', 'AbortError'))
+                })
             }),
         ]).then((response: any) => {
-            if (response.generatedImages && response.generatedImages.length > 0) {
-                return response.generatedImages[0]?.image?.imageBytes ?? '';
+            if (
+                response.generatedImages &&
+                response.generatedImages.length > 0
+            ) {
+                return response.generatedImages[0]?.image?.imageBytes ?? ''
             }
-            throw new Error('No image was generated!');
-        });
+            throw new Error('No image was generated!')
+        })
     } else {
-        const response = await imageGenerationPromise;
+        const response = await imageGenerationPromise
         if (response.generatedImages && response.generatedImages.length > 0) {
-            return response.generatedImages[0]?.image?.imageBytes ?? '';
+            return response.generatedImages[0]?.image?.imageBytes ?? ''
         }
-        throw new Error('No image was generated!');
+        throw new Error('No image was generated!')
     }
 }
 

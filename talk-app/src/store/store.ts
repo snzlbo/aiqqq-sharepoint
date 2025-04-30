@@ -70,6 +70,6 @@ export const currentExpertData = atom<ExpertMode | null>(null)
 
 export const selectedTalkLog = atom<Chatlog[] | []>([])
 
-export const currentTalkLogConvoId = atom<string>("")
+export const currentTalkLogConvoId = atom<string>('')
 
 //追加予定

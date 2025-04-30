@@ -33,5 +33,5 @@ export const defaultExpertModeValues = {
     img_gen_prompt: DALLE_PROMPT,
     img_gen_model: 'dall-e-3',
     gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
-    is_enabled: false
+    is_enabled: false,
 }

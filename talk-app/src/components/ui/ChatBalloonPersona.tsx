@@ -65,7 +65,13 @@ const ChatBalloonPersona: React.FC<ChatBalloonPersonaProps> = ({
                         </div>
                     )}
                     {!message.generating && (
-                        <div className="prose">{message.content}</div>
+                        <div className="prose">
+                            {
+                                message.content.find(
+                                    (item) => item.type === 'text'
+                                )?.text
+                            }
+                        </div>
                     )}
                 </div>
             </div>

@@ -16,7 +16,7 @@ export default defineConfig({
     site: 'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
     build: {
         assetsPrefix:
-        'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
+            'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
     },
     env: {
         schema: {

@@ -6,9 +6,17 @@ export type MessageType = {
     generating?: boolean
 }
 
+export type ContentType = {
+    type: 'text' | 'image_url'
+    text?: string
+    image_url?: {
+        url: string
+    }
+}
+
 export type MessageLog = {
     conversationId: string
     role: 'user' | 'assistant'
-    content: string
+    content: ContentType[]
     generating?: boolean
 }

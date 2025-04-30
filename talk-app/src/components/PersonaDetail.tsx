@@ -22,8 +22,6 @@ import { getPersonaById, updatePersona } from 'src/server/database/persona.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 
-
-
 interface PersonaDetailProps {
     onDuplicate: (
         persona: CreatePersonaDto,
@@ -40,7 +38,7 @@ const PersonaDetail = ({
     fetch,
     handleGroupSelection,
 }: PersonaDetailProps) => {
-    const abortControllerRef = useRef<AbortController | null>(null);
+    const abortControllerRef = useRef<AbortController | null>(null)
     const { t } = useTranslation()
     const personaDetailRef = useRef<HTMLDivElement>(null)
     const [isEdit, setIsEdit] = useState(false)
@@ -98,7 +96,7 @@ const PersonaDetail = ({
         // 編集中の場合は確認のダイアログを表示
         // Abort ongoing requests if any
         if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
+            abortControllerRef.current.abort()
         }
         if (isEdit) {
             setIsCloseConfirmModalOpened(true)
@@ -129,13 +127,12 @@ const PersonaDetail = ({
     const handleEditCancel = () => {
         // Abort ongoing requests if any
         if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
+            abortControllerRef.current.abort()
         }
-    
-        setIsEdit(false);
-        setDraft(value); //ドラフトを保存済みの内容にリセットする
-    };
 
+        setIsEdit(false)
+        setDraft(value) //ドラフトを保存済みの内容にリセットする
+    }
 
     /**
      * 複製画面
