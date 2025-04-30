@@ -319,103 +319,109 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
                         {images.length > 0 && (
                             <div
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: '0.5rem',
-                                padding: '1rem',
-                                maxWidth: '100%', // ensures container doesn't exceed parent width
-                                overflow: 'hidden', // prevents horizontal overflow
-                                boxSizing: 'border-box',
-                            }}
-                            className="input"
-                        >
-                            <div
                                 style={{
                                     display: 'flex',
-                                    flexDirection: 'row',
-                                    overflowX: 'auto', // enables horizontal scrolling
+                                    flexDirection: 'column',
                                     gap: '0.5rem',
-                                    paddingBottom: '0.5rem',
+                                    padding: '1rem',
+                                    maxWidth: '100%',
+                                    overflow: 'hidden',
+                                    boxSizing: 'border-box',
                                 }}
+                                className="input"
                             >
-                                {images.map((item, index) => (
-                                    <div
-                                        key={index}
-                                        style={{
-                                            position: 'relative',
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            width: '5rem',
-                                            height: '5rem',
-                                            flexShrink: 0, // prevents shrinking
-                                        }}
-                                    >
-                                        <button
-                                            style={{
-                                                position: 'absolute',
-                                                right: '0.25rem',
-                                                top: '0.25rem',
-                                                zIndex: 20,
-                                                width: '1.5rem',
-                                                height: '1.5rem',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                            }}
-                                            className="btn"
-                                            onClick={() => {
-                                                setImages((prevImages) => {
-                                                    const updatedImages = prevImages.filter(
-                                                        (_, i) => i !== index
-                                                    );
-                                                    return updatedImages;
-                                                });
-                                            }}
-                                        >
-                                            ✕
-                                        </button>
-                                        <figure
-                                            style={{
-                                                position: 'relative',
-                                                width: '100%',
-                                                height: '100%',
-                                                overflow: 'hidden',
-                                            }}
-                                        >
-                                            <img
-                                                src={URL.createObjectURL(item)}
-                                                alt=""
-                                                style={{
-                                                    borderRadius: '4px',
-                                                    width: '100%',
-                                                    height: '100%',
-                                                    objectFit: 'contain',
-                                                }}
-                                            />
-                                        </figure>
-                                    </div>
-                                ))}
-                            </div>
-                        
-                            {hasOversizedImage && (
                                 <div
                                     style={{
-                                        color: '#721c24',
-                                        backgroundColor: '#f8d7da',
-                                        border: '1px solid #f5c6cb',
-                                        borderRadius: '4px',
-                                        padding: '0.5rem 1rem',
-                                        fontSize: '0.875rem',
-                                        marginTop: '0.5rem',
-                                        width: '100%',
-                                        boxSizing: 'border-box',
+                                        display: 'flex',
+                                        flexDirection: 'row',
+                                        overflowX: 'auto',
+                                        gap: '0.5rem',
+                                        paddingBottom: '0.5rem',
                                     }}
                                 >
-                                    {t('personaTalk.input.imageSizeExceeded')}
+                                    {images.map((item, index) => (
+                                        <div
+                                            key={index}
+                                            style={{
+                                                position: 'relative',
+                                                display: 'flex',
+                                                justifyContent: 'center',
+                                                width: '5rem',
+                                                height: '5rem',
+                                                flexShrink: 0,
+                                            }}
+                                        >
+                                            <button
+                                                style={{
+                                                    position: 'absolute',
+                                                    right: '0.25rem',
+                                                    top: '0.25rem',
+                                                    zIndex: 20,
+                                                    width: '1.5rem',
+                                                    height: '1.5rem',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                                className="btn"
+                                                onClick={() => {
+                                                    setImages((prevImages) => {
+                                                        const updatedImages =
+                                                            prevImages.filter(
+                                                                (_, i) =>
+                                                                    i !== index
+                                                            )
+                                                        return updatedImages
+                                                    })
+                                                }}
+                                            >
+                                                ✕
+                                            </button>
+                                            <figure
+                                                style={{
+                                                    position: 'relative',
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    overflow: 'hidden',
+                                                }}
+                                            >
+                                                <img
+                                                    src={URL.createObjectURL(
+                                                        item
+                                                    )}
+                                                    alt=""
+                                                    style={{
+                                                        borderRadius: '4px',
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        objectFit: 'contain',
+                                                    }}
+                                                />
+                                            </figure>
+                                        </div>
+                                    ))}
                                 </div>
-                            )}
-                        </div>
+
+                                {hasOversizedImage && (
+                                    <div
+                                        style={{
+                                            color: '#721c24',
+                                            backgroundColor: '#f8d7da',
+                                            border: '1px solid #f5c6cb',
+                                            borderRadius: '4px',
+                                            padding: '0.5rem 1rem',
+                                            fontSize: '0.875rem',
+                                            marginTop: '0.5rem',
+                                            width: '100%',
+                                            boxSizing: 'border-box',
+                                        }}
+                                    >
+                                        {t(
+                                            'personaTalk.input.imageSizeExceeded'
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         )}
 
                         <div ref={inputRef} className="input">

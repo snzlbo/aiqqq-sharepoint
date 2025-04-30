@@ -13,10 +13,10 @@
         }
     },
     "deleteAllPersona": {
-        "title":"Are you sure you want to delete?",
+        "title": "Are you sure you want to delete?",
         "text": "Deleting cannot be undone. Also, preset personas will not be deleted. Are you sure?",
         "button": {
-            "label":"Delete",
+            "label": "Delete",
             "no": "No",
             "confirm": "Yes"
         }
