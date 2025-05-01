@@ -710,7 +710,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         )}
                                         color="secondly"
                                         border="gray"
-                                        onClick={handleLargeModalClose}
+                                        onClick={() => setIsConvoPromptModalOpened(false)}
                                     />
                                     <Btn
                                         label={t(
@@ -774,7 +774,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         )}
                                         color="secondly"
                                         border="gray"
-                                        onClick={handleLargeModalClose}
+                                        onClick={() => setIsExtractPromptModalOpened(false)}
                                     />
                                     <Btn
                                         label={t(
@@ -838,7 +838,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         )}
                                         color="secondly"
                                         border="gray"
-                                        onClick={handleLargeModalClose}
+                                        onClick={() => setIsImageGenModalOpened(false)}
                                     />
                                     <Btn
                                         label={t(
@@ -854,7 +854,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsExtractPromptModalOpened(false)}
+                    onModalClose={() => setIsImageGenModalOpened(false)}
                 />
             )}
         </div>
