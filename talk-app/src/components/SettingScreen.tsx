@@ -25,6 +25,7 @@ import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
 import { clearTable } from 'src/server/database/base'
 import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import { FLASH_URL, TALK_URL } from 'astro:env/client'
 
 const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const { t, i18n } = useTranslation()
@@ -93,6 +94,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                 setIsExpertModeOnModalOpened(false)
                 exportMode.set(true)
                 handleUpdate({ is_enabled: true } as UpdateExpertModeDto)
+                setExpertModePassword('')
             } else {
                 alert('パスワードが間違っています。')
             }
@@ -149,7 +151,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
 
     const logout = () => {
         window.location.href =
-            'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/_layouts/closeConnection.aspx?loginasanotheruser=true'
+            `${TALK_URL}/_layouts/closeConnection.aspx?loginasanotheruser=true`
     }
 
     return (
@@ -524,7 +526,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                 border="gray"
                                                 onClick={() => {
                                                     window.open(
-                                                        'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/Style%20Library/index.aspx',
+                                                        FLASH_URL,
                                                         '_blank'
                                                     )
                                                 }}
@@ -710,7 +712,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         )}
                                         color="secondly"
                                         border="gray"
-                                        onClick={() => setIsConvoPromptModalOpened(false)}
+                                        onClick={() => {
+                                            setIsConvoPromptModalOpened(false);
+                                            setConvoPrompt(
+                                                expertData?.chat_prompt ?? ''
+                                            );
+                                        }}
                                     />
                                     <Btn
                                         label={t(
@@ -726,7 +733,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsConvoPromptModalOpened(false)}
+                    onModalClose={() => {
+                        setIsConvoPromptModalOpened(false);
+                        setConvoPrompt(
+                            expertData?.chat_prompt ?? ''
+                        );
+                    }}
                 />
             )}
             {isExtractPromptModalOpened && (
@@ -774,7 +786,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         )}
                                         color="secondly"
                                         border="gray"
-                                        onClick={() => setIsExtractPromptModalOpened(false)}
+                                        onClick={() => {
+                                            setIsExtractPromptModalOpened(false);
+                                            setExtractPrompt(
+                                                expertData?.gemini_extract_text_prompt ?? ''
+                                            );
+                                        }}
                                     />
                                     <Btn
                                         label={t(
@@ -790,7 +807,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsExtractPromptModalOpened(false)}
+                    onModalClose={() => {
+                        setIsExtractPromptModalOpened(false);
+                        setExtractPrompt(
+                            expertData?.gemini_extract_text_prompt ?? ''
+                        );
+                    }}
                 />
             )}
             {isImageGenModalOpened && (
@@ -838,7 +860,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         )}
                                         color="secondly"
                                         border="gray"
-                                        onClick={() => setIsImageGenModalOpened(false)}
+                                        onClick={() => {
+                                            setIsImageGenModalOpened(false);
+                                            setImageGenPrompt(expertData?.img_gen_prompt ?? '');
+                                        }}
                                     />
                                     <Btn
                                         label={t(
@@ -854,7 +879,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsImageGenModalOpened(false)}
+                    onModalClose={() => {
+                        setIsImageGenModalOpened(false);
+                        setImageGenPrompt(expertData?.img_gen_prompt ?? '');
+                    }}
                 />
             )}
         </div>

@@ -13,10 +13,10 @@ export default defineConfig({
     devToolbar: {
         enabled: false,
     },
-    site: 'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
+    site: 'https://esq365.sharepoint.com/sites/dd-AIQQQ-TALK-dev/Style%20Library',
     build: {
         assetsPrefix:
-            'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
+            'https://esq365.sharepoint.com/sites/dd-AIQQQ-TALK-dev/Style%20Library',
     },
     env: {
         schema: {
@@ -29,6 +29,14 @@ export default defineConfig({
                 access: 'public',
             }),
             GEMINI_API_KEY: envField.string({
+                context: 'client',
+                access: 'public',
+            }),
+            FLASH_URL: envField.string({
+                context: 'client',
+                access: 'public',
+            }),
+            TALK_URL: envField.string({
                 context: 'client',
                 access: 'public',
             }),
