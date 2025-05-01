@@ -1,6 +1,7 @@
 @layer components {
     .OnboardingSlide {
-        @apply grid w-full h-full min-h-[600px] opacity-0 duration-400 ease-outCubic;
+        @apply grid w-full h-full min-h-[632px] opacity-0 duration-400 ease-outCubic;
+        width: min(100%, 480px);
         transition-property: opacity;
         grid-template-rows: 1fr auto;
         grid-template-areas:
@@ -28,11 +29,19 @@
             }
 
             .texts {
-                @apply grid gap-3 px-[46px];
+                @apply grid gap-3 px-[40px];
             }
 
             .heading {
                 @apply text-lg font-bold;
+            }
+
+            .heading--sm {
+                @apply font-bold;
+            }
+
+            .notes {
+                @apply text-[13px];
             }
 
             .require-slide {
@@ -138,7 +147,20 @@
         @apply min-h-[455px] duration-1200;
 
         .message {
-            @apply pt-2;
+            @apply pt-14 pb-4;
+
+            .require-slide {
+                .texts {
+                    @apply mt-6;
+                }
+            }
+
+            .attention {
+                @apply grid gap-[26px];
+                .unit {
+                    @apply grid gap-2;
+                }
+            }
         }
 
         .control {
