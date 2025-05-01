@@ -154,6 +154,18 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
             `${TALK_URL}/_layouts/closeConnection.aspx?loginasanotheruser=true`
     }
 
+    useEffect(() => {
+        if (!isExpertModeOnModalOpened) {
+            setExpertModePassword('');
+        }
+    }, [isExpertModeOnModalOpened]);
+
+    useEffect(() => {
+        if (!isExpertModeOnModalOpened) {
+            setExpertModePassword('');
+        }
+    }, [isExpertModeOnModalOpened]);
+
     return (
         <div>
             {isSettingOpened && (
