@@ -72,13 +72,19 @@ const PersonaTalkLogList = ({
                     </button>
                 </div>
                 <div className="logs">
-                    {Object.keys(talkList).map((createAt: string) => (
+                    {Object.keys(talkList)
+                    .sort()
+                    .reverse()
+                    .map((createAt: string) => (
                         <div className="log" key={createAt}>
                             <div className="date">
                                 {createAt.replaceAll('-', '.')}
                             </div>
                             <ul className="list">
-                                {Object.keys(talkList[createAt]).map(
+                                {Object.keys(talkList[createAt])
+                                    .sort()
+                                    .reverse()
+                                    .map(
                                     (session: string, index: number) => (
                                         <li className="item" key={index}>
                                             <button

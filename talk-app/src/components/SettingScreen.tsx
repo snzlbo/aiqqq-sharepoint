@@ -152,6 +152,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
             'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/_layouts/closeConnection.aspx?loginasanotheruser=true'
     }
 
+    useEffect(() => {
+        if (!isExpertModeOnModalOpened) {
+            setExpertModePassword('');
+        }
+    }, [isExpertModeOnModalOpened]);
+
     return (
         <div>
             {isSettingOpened && (
@@ -726,7 +732,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsConvoPromptModalOpened(false)}
+                    onModalClose={() => {
+                        setIsConvoPromptModalOpened(false);
+                        // setConvoPrompt(expertData?.chat_prompt || '');
+                    }}
                 />
             )}
             {isExtractPromptModalOpened && (
@@ -790,7 +799,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsExtractPromptModalOpened(false)}
+                    onModalClose={() => {
+                        setIsExtractPromptModalOpened(false);
+                        // setExtractPrompt(expertData?.gemini_extract_text_prompt || '');
+                    }}
                 />
             )}
             {isImageGenModalOpened && (
@@ -854,7 +866,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             </div>
                         </div>
                     )}
-                    onModalClose={() => setIsExtractPromptModalOpened(false)}
+                    onModalClose={() => {
+                        setIsImageGenModalOpened(false);
+                        // setImageGenPrompt(expertData?.img_gen_prompt || '');
+                    }}
                 />
             )}
         </div>
