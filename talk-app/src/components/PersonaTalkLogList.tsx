@@ -95,11 +95,19 @@ const PersonaTalkLogList = ({
                                                 }
                                             >
                                                 <span className="time">
-                                                    {talkList[createAt][
-                                                        session
-                                                    ][0].created_at
-                                                        .split('T')[1]
-                                                        .substring(0, 5)}
+                                                    {new Date(
+                                                        talkList[createAt][
+                                                            session
+                                                        ][0].created_at
+                                                    ).toLocaleTimeString(
+                                                        'ja-JP',
+                                                        {
+                                                            hour: '2-digit',
+                                                            minute: '2-digit',
+                                                            timeZone:
+                                                                'Asia/Tokyo',
+                                                        }
+                                                    )}
                                                 </span>
                                                 <span className="title">
                                                     {

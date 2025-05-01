@@ -24,6 +24,7 @@ import {
     showOptionalOnboarding,
     language,
     exportMode,
+    currentGroups,
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type {
@@ -79,9 +80,9 @@ const App = ({
 }: StoresType) => {
     const { t, i18n } = useTranslation()
     let hasRunInitialEffect = false
+    const groups = useStore(currentGroups)
     const [personaList, setPersonaList] = useState<PersonaTypes[]>([])
     const [personaGroups, setPersonaGroups] = useState<PersonaGroupTypes[]>([])
-    const [groups, setGroups] = useState<Group[]>([])
     const [isCreating, setIsCreating] = useState(false)
     const [isGroupUpdating, setIsGroupUpdating] = useState(false)
     const homeOpenedStore = useStore(homeOpened)
@@ -119,7 +120,7 @@ const App = ({
             filterGroup?.id,
             sortOrder.get()
         )
-        setGroups(groupsData)
+        currentGroups.set(groupsData)
         setPersonaList(personas)
         setPersonaGroups(groupedData)
     }, [])
@@ -130,13 +131,6 @@ const App = ({
         exportMode.set(expertData?.is_enabled ?? false)
         await getPersonaList()
     }, [])
-
-    const groupNames = useMemo(() => {
-        const names = groups
-            .map((group) => group.name)
-            .filter((name) => name !== undefined && name !== '')
-        return [...names, '未設定']
-    }, [groups])
 
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。
@@ -428,7 +422,6 @@ const App = ({
                     </main>
                 </div>
                 <BottomAppBar
-                    groupNames={groupNames}
                     deletePersona={DeletePersona}
                     updatePersonaGroup={UpdatePersonaGroup}
                     fetch={getPersonaList}
@@ -438,6 +431,7 @@ const App = ({
                 handleGroupSelection={handleGroupSelection}
                 onDuplicate={CreatePersona}
                 fetch={async () => {
+                    setIsGroupUpdating(true)
                     await getPersonaList()
                     setDeletingIds((prev) => prev.filter((id) => id !== id))
                 }}

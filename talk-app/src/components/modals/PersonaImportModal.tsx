@@ -5,16 +5,14 @@ import DropZone, {
     type UploadImageProps,
 } from 'package/mock-components/DropZone.tsx'
 import SuggestForm from '@components/ui/SuggestForm.tsx'
-import type {
-    CreatePersonaDto,
-    PersonaGroupTypes,
-} from '../../types/Persona.types.ts'
-import type { Group } from '../../types/Group.types.ts'
+import type { CreatePersonaDto } from '../../types/Persona.types.ts'
 import { getPersonasFromFile } from 'src/server/database/logic.ts'
 import { createGroup, listGroups } from 'src/server/database/group.ts'
 import { createPersona } from 'src/server/database/persona.ts'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import { useStore } from '@nanostores/react'
+import { currentGroups } from '@store/store.ts'
 
 interface PersonaImportModalProps {
     isOpened: boolean
@@ -28,27 +26,13 @@ const PersonaImportModal = ({
     fetch,
 }: PersonaImportModalProps) => {
     const { t } = useTranslation()
+    const groups = useStore(currentGroups)
     const [isLoaded, setIsLoaded] = useState(false)
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [importedPersonas, setImportedPersonas] = useState<
         CreatePersonaDto[]
     >([])
-    const [groups, setGroups] = useState<Group[]>([])
     const [newGroupName, setNewGroupName] = useState('')
-
-    useEffect(() => {
-        const fetchGroups = async () => {
-            const res = await listGroups()
-            setGroups(res)
-        }
-        fetchGroups()
-    }, [])
-
-    const groupNames = useMemo(() => {
-        return groups
-            .map((group) => group.name)
-            .filter((name) => name !== undefined && name !== '')
-    }, [groups])
 
     const handleImport = useCallback(async (files: UploadImageProps[]) => {
         try {
@@ -85,7 +69,8 @@ const PersonaImportModal = ({
             if (groupId && newGroupName && newGroupName?.trim() !== '') {
                 await createSearchHistory(newGroupName)
             }
-            setGroups(await listGroups())
+            const resp = await listGroups()
+            currentGroups.set(resp)
             await fetch()
         } catch (error) {
             console.error('Error creating persona:', error)
@@ -185,7 +170,9 @@ const PersonaImportModal = ({
                                                 setNewGroupName(value)
                                             }}
                                             onFocus={() => {}}
-                                            suggestWords={groupNames}
+                                            suggestWords={groups.map(
+                                                (group) => group.name
+                                            )}
                                         />
                                     </div>
                                 </div>

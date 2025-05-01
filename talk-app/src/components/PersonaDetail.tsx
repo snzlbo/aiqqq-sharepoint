@@ -9,6 +9,7 @@ import {
     homeOpened,
     homePositionShift,
     currentPersonaId,
+    currentGroups,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import DialogModal from 'package/mock-components/DialogModal'
@@ -21,6 +22,8 @@ import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { getPersonaById, updatePersona } from 'src/server/database/persona.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
+import { listGroups } from 'src/server/database/group.ts'
+import type { Group } from 'src/types/Group.types.ts'
 
 interface PersonaDetailProps {
     onDuplicate: (
@@ -107,6 +110,15 @@ const PersonaDetail = ({
         bottomAppBarOpened.set(true)
     }
 
+    const handleGroupUpdate = async (groupId: number) => {
+        if (groupId && groupName && groupName?.trim() !== '')
+            await createSearchHistory(groupName)
+        if (groupId) {
+            const groups = await listGroups()
+            currentGroups.set(groups)
+        }
+    }
+
     /**
      * 編集画面
      */
@@ -118,9 +130,8 @@ const PersonaDetail = ({
             if (groupName) groupId = await handleGroupSelection(groupName)
             draft.group_id = groupId
             await updatePersona(draft.id, draft)
-            fetchPersona(draft.id)
-            if (groupId && groupName && groupName?.trim() !== '')
-                await createSearchHistory(groupName)
+            await fetchPersona(draft.id)
+            if (groupId) await handleGroupUpdate(groupId)
         }
     }
 
@@ -137,12 +148,12 @@ const PersonaDetail = ({
     /**
      * 複製画面
      */
-    const handleDuplicateConfirm = () => {
+    const handleDuplicateConfirm = async () => {
         setIsDuplicate(false)
         if (draft) {
             const { id, ...rest } = draft
             rest.name = `${rest.name} copy`
-            onDuplicate(rest)
+            await onDuplicate(rest, groupName ?? undefined)
         }
         handleOnClose()
     }

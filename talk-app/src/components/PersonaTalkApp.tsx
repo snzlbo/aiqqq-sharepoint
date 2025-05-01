@@ -56,7 +56,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const hasOversizedImage = useMemo(() => {
         return images.reduce((acc, file) => {
-            if (file.size > 5 * 1024 * 1024) {
+            if (file.size > 1 * 1024 * 1024) {
                 return true
             }
             return acc

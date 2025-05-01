@@ -13,7 +13,7 @@
         }
     },
     "persona": {
-        "label": "ペルソナ",
+        "label": "グループ",
         "setting": {
             "multipleSelect": {
                 "label": "複数選択",

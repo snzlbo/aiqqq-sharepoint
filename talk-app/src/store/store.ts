@@ -1,6 +1,7 @@
 import type { ExpertMode } from '../types/Expert.types.ts'
 import type { Chatlog } from '../types/Chatlog.types.ts'
 import { atom } from 'nanostores'
+import type { Group } from 'src/types/Group.types.ts'
 
 export type StoresType = {
     isBackfaceScrollingDisabled?: boolean
@@ -49,6 +50,8 @@ export const faqOpened = atom<boolean>(false)
 export const settingOpened = atom<boolean>(false)
 
 export const currentPersonaId = atom<number | null>(null)
+
+export const currentGroups = atom<Group[]>([])
 
 export const multipleSelectMode = atom<boolean>(false)
 

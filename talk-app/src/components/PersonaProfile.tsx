@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import PenShape from '@components/shapes/PenShape'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import PersonaPlaceholder from '@assets/images/persona-placeholder.webp'
 import SuggestForm from './ui/SuggestForm.tsx'
-import { listGroups } from 'src/server/database/group.ts'
-import type { Group } from 'src/types/Group.types.ts'
 import { useTranslation } from 'react-i18next'
+import { currentGroups } from '@store/store.ts'
+import { useStore } from '@nanostores/react'
 
 interface PersonaProfileProps {
     isEdit: boolean
@@ -31,14 +31,7 @@ const PersonaProfile = ({
     onClickUpdateImage,
 }: PersonaProfileProps) => {
     const { t } = useTranslation()
-    const [groups, setGroups] = useState<Group[]>([])
-
-    const groupNames = useMemo(() => {
-        const names = groups
-            .map((group) => group.name)
-            .filter((name) => name !== undefined && name !== '')
-        return [...names, '未設定']
-    }, [groups])
+    const groups = useStore(currentGroups)
 
     const currentGroupName = useMemo(() => {
         if (value) {
@@ -47,15 +40,6 @@ const PersonaProfile = ({
         }
         return 'グループが見つかりません'
     }, [value, groups])
-
-    const fetchData = useCallback(async () => {
-        const groupsData = await listGroups()
-        setGroups(groupsData)
-    }, [])
-
-    useEffect(() => {
-        fetchData()
-    }, [])
 
     return (
         <div className="PersonaProfile">
@@ -186,7 +170,9 @@ const PersonaProfile = ({
                                         )?.name ?? ''
                                     }
                                     onFocus={() => {}}
-                                    suggestWords={groupNames}
+                                    suggestWords={groups.map(
+                                        (group) => group.name
+                                    )}
                                 />
                             </div>
                         </div>

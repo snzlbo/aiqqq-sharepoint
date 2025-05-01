@@ -7,6 +7,7 @@ import {
     personaRegisterOpened,
     multipleSelectMode,
     selectedPersonaIds,
+    currentGroups,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import PersonShape from '@components/shapes/PersonShape'
@@ -25,17 +26,16 @@ interface BottomAppBarProps {
         updatingPersonas: number[],
         group_name: string | null
     ) => Promise<void>
-    groupNames: string[]
     fetch: () => Promise<void>
 }
 
 const BottomAppBar = ({
     deletePersona,
     updatePersonaGroup,
-    groupNames,
     fetch,
 }: BottomAppBarProps) => {
     const { t } = useTranslation()
+    const groups = useStore(currentGroups)
     const [isPersonaImportModalOpened, setIsPersonaImportModalOpened] =
         useState(false)
     const [isPersonaExportModalOpened, setIsPersonaExportModalOpened] =
@@ -220,13 +220,15 @@ const BottomAppBar = ({
                                         value === '未設定' ? null : value
                                     )
                                     setNewGroup(value)
-                                    const exist = groupNames.some(
-                                        (group) => group === value
-                                    )
+                                    const exist = groups
+                                        .map((groups) => groups.name)
+                                        .some((group) => group === value)
                                     setIsGroupExists(exist)
                                 }}
                                 onFocus={() => {}}
-                                suggestWords={groupNames}
+                                suggestWords={groups.map(
+                                    (groups) => groups.name
+                                )}
                             />
                         </div>
                     }
