@@ -158,6 +158,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
         }
     }, [isExpertModeOnModalOpened]);
 
+    useEffect(() => {
+        if (!isExpertModeOnModalOpened) {
+            setExpertModePassword('');
+        }
+    }, [isExpertModeOnModalOpened]);
+
     return (
         <div>
             {isSettingOpened && (
@@ -734,7 +740,6 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                     )}
                     onModalClose={() => {
                         setIsConvoPromptModalOpened(false);
-                        // setConvoPrompt(expertData?.chat_prompt || '');
                     }}
                 />
             )}
@@ -801,7 +806,6 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                     )}
                     onModalClose={() => {
                         setIsExtractPromptModalOpened(false);
-                        // setExtractPrompt(expertData?.gemini_extract_text_prompt || '');
                     }}
                 />
             )}
