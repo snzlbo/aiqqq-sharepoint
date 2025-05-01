@@ -9,7 +9,11 @@ export async function getChatAnswer(
   try {
     const apiKey = await loadOpenAIKey();
 
-    let parsedPrompt: ChatPrompt = JSON.parse(prompt)
+    let parsedPrompt: ChatPrompt = {
+        systemPrompt:
+          "You are a helpful assistant that always responds in valid JSON format.",
+        userPrompt: prompt
+      }
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",

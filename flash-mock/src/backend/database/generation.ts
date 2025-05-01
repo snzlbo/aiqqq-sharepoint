@@ -111,3 +111,36 @@ export const deleteAllGenerations = async (): Promise<boolean> => {
     req.onerror = () => reject(req.error);
   });
 };
+
+export const findDuplicatedGenerations = async (theme: string, keywords: string[]): Promise<boolean | number> => {
+  try {
+    const db = await openDB();
+    const tx = db.transaction("Generation", "readonly");
+    const store = tx.objectStore("Generation");
+
+    const generations = await new Promise<Generation[]>((resolve, reject) => {
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const isExist = generations.filter((generation) => {
+      return generation.theme === theme
+    }).filter((generation) => {
+      if (keywords.length !== generation.keywords.length) {
+        return false
+      }
+      for (const keyword of keywords) {
+        if (!generation.keywords.includes(keyword)) {
+          return false
+        }
+      }
+      return true
+    })
+    if (isExist.length > 0) {
+      return isExist[0].id
+    }
+    return false
+  } catch (error) {
+    return false
+  }
+}

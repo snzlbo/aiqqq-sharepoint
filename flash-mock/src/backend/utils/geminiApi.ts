@@ -10,11 +10,9 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
   try {
     const genAI = await getGeminiClient();
 
-    const formattedPrompt = `${prompt}\n\nPlease respond in this exact JSON format:\n{\n  "ideas": [\n    {\n      "name": "...",\n      "description": "...",\n      "score": "...",\n      "imagePrompt": "..." \n    },\n    ...\n  ]\n}`;
-
     const response = await genAI.models.generateContent({
       model: modelName || 'gemini-2.0-flash',
-      contents: formattedPrompt,
+      contents: prompt,
     });
 
     if (!response.text) {
@@ -50,8 +48,8 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
     }
 
     parsedJson.ideas = parsedJson.ideas.map((idea: any) => ({
-      name: idea.name || "",
-      description: idea.description || "",
+      name: idea?.name || idea?.tagline || "",
+      description: idea?.description || idea?.summary || "",
       score: idea.score || "",
       imagePrompt: idea.imagePrompt || ""
     }));

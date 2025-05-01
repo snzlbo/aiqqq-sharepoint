@@ -23,6 +23,7 @@ import IdeaSkeleton from "@components/IdeaSkeleton";
 import PptxGenJS from "pptxgenjs";
 import { SITE_URL } from "astro:env/client";
 import { useTranslation } from 'react-i18next'
+import { useSortIdeas } from '@hooks/useSortIdeas.ts'
 
 const IdeaGroup = forwardRef(
   (
@@ -75,9 +76,10 @@ const IdeaGroup = forwardRef(
 
     }
 
-
-    async function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-      updateIdeas(id, ideaArray)
+    function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
+        const sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+        setIdeaArray(sortedIdeas)
+        updateIdeas(id, sortedIdeas)
     }
 
     function startGenerate(idea_id: number, is_generating: boolean) {

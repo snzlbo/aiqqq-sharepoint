@@ -16,6 +16,7 @@ import useAnimationClose from 'package/hooks/useAnimationClose.ts'
 import type { IdeaThemeType, IdeaType } from '../types/idea.types.ts'
 import IdeaDetail from '@components/IdeaDetail.tsx'
 import ArrowShape from 'package/mock-components/shapes/ArrowShape.tsx'
+import { useSortIdeas } from '../hooks/useSortIdeas.ts'
 
 interface IdeaDetailGroupProps {
     themeArray: IdeaThemeType[]
@@ -89,7 +90,8 @@ const IdeaDetailGroup = ({
         useAnimationClose(onBeforeClose, onClose)
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        updateIdeas(theme.id, group.id, group.ideas)
+        const sortedIdeas = useSortIdeas(group.ideas, idea_id, pinned, s3_url)
+        updateIdeas(theme.id, group.id, sortedIdeas)
     }
 
     function startGenerate(idea_id: number, is_generating: boolean) {

@@ -14,33 +14,20 @@ export const filterGenerations = async (filterType: FilterCriteria = "none") => 
     const generationsWithBanners = await Promise.all(
       generations.map(async (generation) => {
         let banners = await getBannersByGenerationId(generation.id);
-        banners = banners.sort((a, b) => {
-          const aPinned = pinnedBannerIds.has(a.id);
-          const bPinned = pinnedBannerIds.has(b.id);
-          const aGenerated = a.image_generated;
-          const bGenerated = b.image_generated;
-
-          const getWeight = (isPinned: boolean, isGenerated: boolean) => {
-            if (isPinned && isGenerated) return 3;
-            if (isGenerated) return 2;
-            if (isPinned) return 1;
-            return 0;
-          };
-
-          const weightA = getWeight(aPinned, aGenerated);
-          const weightB = getWeight(bPinned, bGenerated);
-
-          if (weightB !== weightA) {
-            return weightB - weightA;
+        banners = banners.map((banner) => {
+          let imageUrl = '';
+          if (banner.image_file) {
+            imageUrl = URL.createObjectURL(
+              banner.image_file instanceof Blob
+                ? banner.image_file
+                : new Blob([banner.image_file], { type: "image/png" })
+            );
           }
-
-          // Assuming created_date is a string in ISO format or Date instance
-          // Sort newest first; reverse for oldest first
-          const dateA = a.updated_date ? new Date(a.updated_date).getTime() : 0;
-          const dateB = b.updated_date ? new Date(b.updated_date).getTime() : 0;
-          return dateA - dateB;
-        });
-
+          return {
+            ...banner,
+            s3_url: imageUrl
+          }
+        })
         let filteredBanners = banners;
 
         if (filterType === "bookmark") {
@@ -60,6 +47,19 @@ export const filterGenerations = async (filterType: FilterCriteria = "none") => 
           };
         })
 
+        filteredBanners = filteredBanners.map((banner) => {
+          const newHierarchy = banner.s3_url !== '' ? (banner.pinned ? 0 : 1) : banner.pinned ? 2 : 3
+          return {
+              ...banner,
+              loaded: true,
+              hierarchy: newHierarchy,
+          }
+        })
+
+        filteredBanners = filteredBanners.sort((a, b) => {
+          return a.hierarchy - b.hierarchy
+        })
+
         return {
           ...generation,
           banners: filteredBanners
@@ -68,7 +68,7 @@ export const filterGenerations = async (filterType: FilterCriteria = "none") => 
     );
 
     const sortedGenerations = generationsWithBanners.sort((a, b) => {
-      return new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
+      return new Date(b.updated_date).getTime() - new Date(a.updated_date).getTime();
     });
 
     let filteredGenerations;

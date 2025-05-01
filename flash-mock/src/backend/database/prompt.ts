@@ -45,26 +45,41 @@ export const getLastPromptTemplate = async (): Promise<PromptTemplate> => {
     const storedPassword = localStorage.getItem('expertModePassword');
     if (storedPassword) {
         expertMode = await checkPassword(storedPassword)
-        
     }
     const db = await openDB();
     const tx = db.transaction("PromptTemplate", "readwrite");
     const store = tx.objectStore("PromptTemplate");
     const index = store.index("created_date");
     const request = index.openCursor(null, "prev");
+    const currentDate = new Date().toISOString();
 
     return new Promise((resolve, reject) => {
       request.onsuccess = async () => {
         const cursor = request.result;
-        if (cursor && expertMode) {
+        if (cursor) {
           const lastTemplate = cursor.value;
-          resolve({
-            ...lastTemplate,
-            updated_date: lastTemplate.updated_date || lastTemplate.created_date
-          });
-        } else {
-          const currentDate = new Date().toISOString();
+          if (expertMode) {
+            resolve({
+              ...lastTemplate,
+              updated_date: lastTemplate.updated_date || lastTemplate.created_date
+            });
+          } else {
 
+            const defaultPromptTemplate = {
+              id: lastTemplate.id,
+              idea_prompt: defaultPrompt.idea_prompt,
+              image_prompt: defaultPrompt.image_prompt,
+              language: lastTemplate.language,
+              idea_model: defaultPrompt.idea_model as IdeaModelType,
+              image_model: defaultPrompt.image_model as IdeaImageModelType,
+              created_date: lastTemplate.created_date,
+              updated_date: lastTemplate.updated_date
+            };
+            resolve({
+              ...defaultPromptTemplate
+            });
+          }
+        } else {
           const defaultPromptTemplate: Omit<PromptTemplate, "id"> = {
             idea_prompt: defaultPrompt.idea_prompt,
             image_prompt: defaultPrompt.image_prompt,

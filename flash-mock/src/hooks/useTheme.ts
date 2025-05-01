@@ -12,14 +12,6 @@ export function useTheme() {
       const generationsWithBanners = await filterGenerations(filterOption);
       const formatGenerationsWithBanners = generationsWithBanners.map((generation) => {
         const formatBanners = generation.banners.map((banner) => {
-          let imageUrl = '';
-          if (banner.image_file) {
-            imageUrl = URL.createObjectURL(
-              banner.image_file instanceof Blob
-                ? banner.image_file
-                : new Blob([banner.image_file], { type: "image/png" })
-            );
-          }
           return {
             id: banner.id,
             generation_id: banner.generation_id,
@@ -28,9 +20,9 @@ export function useTheme() {
             idea_prompt: banner.idea_prompt,
             image_prompt: banner.image_prompt,
             pinned: banner.pinned,
-            s3_url: imageUrl,
+            s3_url: banner?.s3_url || "",
             score: parseInt(banner.score),
-            hierarchy: 0,
+            hierarchy: banner.hierarchy,
             image_file: banner?.image_file
           }
         })

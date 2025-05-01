@@ -22,6 +22,7 @@ export interface Generation extends BaseEntity {
   idea_prompt: string;
   error_message: string;
   is_new: boolean;
+  updated_date: string;
 }
 
 export interface CreateGenerationDto {
@@ -54,6 +55,9 @@ export interface Banner extends BaseEntity {
   updated_date: string;
   image_generated: boolean;
   pinned: boolean;
+  s3_url?: string
+  loaded?: boolean
+  hierarchy: number
 }
 
 export interface CreateBannerDto {

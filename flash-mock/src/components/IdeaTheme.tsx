@@ -46,12 +46,16 @@ const IdeaTheme = ({
     <section className={`IdeaTheme`}>
       <div className="head">
         <h1 className="name"> {name} </h1>
-        <Btn
-          size="sm"
-          color="primary"
-          label={t('idea.common.exportPPT')}
-          onClick={downloadPpt}
-        />
+        {
+          !isNew && (
+            <Btn
+              size="sm"
+              color="primary"
+              label={t('idea.common.exportPPT')}
+              onClick={downloadPpt}
+            />
+          )
+        }
       </div>
       <div className="groups">
         {groups.map((group) => (

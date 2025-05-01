@@ -1,36 +1,35 @@
 import { getGenerationById, updateGeneration } from "../database/generation.ts";
 import { insertBanner } from "../database/banner.ts";
-import type { UpdateGenerationDto } from "../types/index.ts";
+import type { Generation, UpdateGenerationDto } from "../types/index.ts";
 import { getIdeaPrompt, getImagePrompt } from "../utils/index.ts";
 import { translate } from "../utils/openaiApi.ts";
 import { model } from "../utils/index.ts";
 import { getLastPromptTemplate } from "@backend/database/prompt.ts";
 
 export const generateSameIdeas = async (generationId: number) => {
-  try {
-
-    const defaultParams = await getLastPromptTemplate();
-    const generation = await getGenerationById(generationId);
-
+  const generation = await getGenerationById(generationId);
     if (!generation) {
       throw new Error("Generation not found");
     }
-    const ideaPrompt = await getIdeaPrompt(generation.theme, generation.keywords);
-    const imagePromptTemplate = await getImagePrompt();
 
     const newGenerationData: UpdateGenerationDto = {
-      theme: generation.theme,
-      keywords: generation.keywords,
-      idea_prompt: ideaPrompt,
-      error_message: "",
+      ...generation,
       updated_date: new Date().toLocaleString(),
-      is_new: false
     };
     const updatedGeneration = await updateGeneration(
       generationId,
       newGenerationData
     );
     console.log("updated generation", updatedGeneration);
+    return generation
+}
+
+export const startGenerateSameIdeas = async (generation: Generation) => {
+  try {
+    const defaultParams = await getLastPromptTemplate();
+
+    const ideaPrompt = await getIdeaPrompt(generation.theme, generation.keywords);
+    const imagePromptTemplate = await getImagePrompt();
 
     if (!generation.idea_prompt) {
       throw new Error(
@@ -57,7 +56,7 @@ export const generateSameIdeas = async (generationId: number) => {
           const fullImagePrompt = imagePromptTemplate.replace(/\${generatedImagePrompt}/g, idea.imagePrompt).trim();
 
           const bannerData = {
-            generation_id: generationId,
+            generation_id: generation.id,
             name: idea?.name || idea?.tagline,
             description: idea?.description || idea.summary,
             idea_prompt: generation.idea_prompt,
@@ -77,7 +76,7 @@ export const generateSameIdeas = async (generationId: number) => {
     );
 
     return {
-      generationId: generationId,
+      generationId: generation.id,
       banners: banners.filter(Boolean)
     };
   } catch (error) {

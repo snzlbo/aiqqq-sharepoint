@@ -8,7 +8,6 @@ import {
     filterStatus,
     onboardingOpened,
     showOptionalOnboarding,
-    cloneIdeaId,
     language,
     additionalKeywordsInput,
 } from '@store/store.ts'
@@ -38,11 +37,12 @@ import DummyImage from '@assets/images/placeholder/image1.webp'
 import { useTheme } from '@hooks/useTheme'
 import { themeArrayStore } from '@store/themeStore'
 import { AdditionalIdeas } from '@data/idea.data.ts'
-import { generateSameIdeas } from '@backend/controller/generateSameIdeas.ts'
+import { generateSameIdeas, startGenerateSameIdeas } from '@backend/controller/generateSameIdeas.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import '../i18n/config.ts'
 import { getLastPromptTemplate } from '@backend/database/prompt.ts'
 import { generateImage } from "@backend/controller/generateImage.ts";
+import { findDuplicatedGenerations } from '@backend/database/generation.ts'
 
 const App = ({
     isBackfaceScrollingDisabled = false,
@@ -72,9 +72,6 @@ const App = ({
     const { themeArray, loadGenerations } = useTheme()
 
     const isOnboardingOpenedStore = useStore(onboardingOpened)
-
-    const cloneIdeaIdState = useStore(cloneIdeaId)
-    
 
     /**
      * コンポーネントがマウントされた時、モックの初期状態を設定する。
@@ -146,8 +143,13 @@ const App = ({
         };
     }, [isProcessing]);
 
-    async function handleGenerateSameIdeas(selectedKeywords: string[]) {
+    async function handleGenerateSameIdeas(selectedKeywords: string[], cloneIdeaIdState: number) {
         if (!cloneIdeaIdState) {
+            return
+        }
+        const generation = await generateSameIdeas(cloneIdeaIdState)
+        const themeArray = await loadGenerations()
+        if (!themeArray) {
             return
         }
         const updatedThemeArray: IdeaThemeType[] = themeArray.map(theme => {
@@ -160,7 +162,7 @@ const App = ({
                     ideas: AdditionalIdeas,
                     themeName: ""
                 })
-                return { 
+                return {
                     ...theme, 
                     groups,
                     isNew: true
@@ -169,8 +171,7 @@ const App = ({
             return theme
         })
         themeArrayStore.set(updatedThemeArray)
-        await generateSameIdeas(cloneIdeaIdState)
-        cloneIdeaId.set(null)
+        await startGenerateSameIdeas(generation)
     }
     
 
@@ -182,10 +183,11 @@ const App = ({
             console.log("Theme is required");
             return;
         }
+        const isExistTheme = await findDuplicatedGenerations(theme, keywords)
         setIsProcessing(true)
         try {
-            if (cloneIdeaIdState !== null) {
-                await handleGenerateSameIdeas(keywords)
+            if (isExistTheme !== false) {
+                await handleGenerateSameIdeas(keywords, isExistTheme as number)
             } else {
                 const newTheme: IdeaThemeType = {
                     id: 10000,
@@ -206,7 +208,6 @@ const App = ({
                     theme,
                     keywords
                 });
-                additionalKeywordsInput.set([]);
             }
             
             await insertSearchHistory({ search_query: theme });
@@ -233,12 +234,28 @@ const App = ({
     /**
      * Ideaの更新
      */
-    const updateIdeas = async (
+
+    const updateIdeas = (
         theme_id: number,
         group_id: number,
         ideas: IdeaType[]
     ) => {
-        await loadGenerations()
+        // theme_id から更新対象のアイデアを含むテーマを取得
+        const newTheme = themeArray.find((theme) => theme.id === theme_id)
+        if (!newTheme) return
+
+        // group_id から更新対象のアイデアを含むのグループを取得し、ideas を更新
+        const newGroup = newTheme.groups.map((group) =>
+            group.id === group_id ? { ...group, ideas: ideas } : group
+        )
+        if (!newGroup) return
+
+        // themeArray を更新
+        newTheme.groups = newGroup
+        const newThemeArray = themeArray.map((theme) =>
+            theme.id === theme_id ? newTheme : theme
+        )
+        themeArrayStore.set(newThemeArray)
     }
 
     /**
@@ -253,16 +270,6 @@ const App = ({
             await loadGenerations();
         } catch (error) {}
         setIsShowImageAnimating(false)
-        //仮想のロード時間。
-        // setTimeout(() => {
-        //     if (ideaDetailGroupOpened.get()) {
-        //         // IdeaDetailGroup が マウントされている場合は画像切り替えのアニメーションを実行
-        //         setIsShowImageAnimating(true)
-        //     } else {
-        //         // IdeaDetailGroup が既にアンマウントされているなら、そのまま更新する
-        //         onShowImage(idea)
-        //     }
-        // }, 3000)
     }
     const onShowImage = (idea: IdeaType) => {
         if (idea.onUpdate) {

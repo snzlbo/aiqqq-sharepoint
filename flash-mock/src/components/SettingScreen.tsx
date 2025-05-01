@@ -8,6 +8,7 @@ import {
     faqOpened,
     editPromptOpened,
     editImagePromptOpened,
+    additionalKeywordsInput,
 } from '@store/store.ts'
 import Btn from 'package/mock-components/Btn'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
@@ -115,6 +116,7 @@ const SettingScreen = () => {
             i18n.changeLanguage("ja")
             setSelectedLanguageState("ja");
             setLanguage({ language: "ja" });
+            additionalKeywordsInput.set([]);
         },
         },
         {
@@ -124,6 +126,7 @@ const SettingScreen = () => {
             i18n.changeLanguage("en")
             setSelectedLanguageState("en");
             setLanguage({ language: "en" });
+            additionalKeywordsInput.set([]);
         },
         },
     ];
@@ -243,6 +246,7 @@ const SettingScreen = () => {
         } else {
             setErrorMessage(t('setting.expertMode.errorMessage'));
         }
+        setExpertModePassword("")
     }
 
     const removePassword = async () => {
@@ -253,6 +257,12 @@ const SettingScreen = () => {
         }
 
         await resetSettings()
+        getLastPromptTemplate().then(settings => {
+            setSelectedModelState(settings.idea_model)
+            setSelectedImageState(settings.image_model)
+            setSelectedLanguageState(settings.language)
+        });;
+        
     }
 
     return (
