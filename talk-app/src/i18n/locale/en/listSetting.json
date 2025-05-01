@@ -13,7 +13,7 @@
         }
     },
     "persona": {
-        "label": "Group",
+        "label": "Persona",
         "setting": {
             "multipleSelect": {
                 "label": "Multiple Select",

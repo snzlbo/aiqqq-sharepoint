@@ -41,7 +41,7 @@ const ListSetting = ({ personaGroups }: ListSettingProps) => {
             {!isMultipleSelectMode && (
                 <div className="group">
                     <div className="text-[13px]">
-                        {t('listSetting.persona.label')}
+                        {t('listSetting.group.label')}
                     </div>
                     <div className="functions">
                         <div className="group-filter">
