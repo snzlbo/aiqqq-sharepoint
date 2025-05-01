@@ -13,10 +13,10 @@ export default defineConfig({
     devToolbar: {
         enabled: false,
     },
-    site: 'https://esq365.sharepoint.com/sites/dd-AIQQQ-TALK-dev/Style%20Library',
+    site: 'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
     build: {
         assetsPrefix:
-            'https://esq365.sharepoint.com/sites/dd-AIQQQ-TALK-dev/Style%20Library',
+            'https://esq365.sharepoint.com/sites/TALK/Shared%20Documents',
     },
     env: {
         schema: {
