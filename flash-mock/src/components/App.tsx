@@ -104,7 +104,7 @@ const App = ({
     
     useEffect(() => {
         if (isFilterState) {
-            loadGenerations(isFilterState);
+            loadGenerations();
         }
     }, [isFilterState])
 
@@ -235,7 +235,7 @@ const App = ({
      * Ideaの更新
      */
 
-    const updateIdeas = (
+    const updateIdeas = async (
         theme_id: number,
         group_id: number,
         ideas: IdeaType[]

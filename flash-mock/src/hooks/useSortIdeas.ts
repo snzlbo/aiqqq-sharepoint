@@ -4,7 +4,7 @@ export function useSortIdeas(
     prevItems: IdeaType[],
     idea_id: number,
     pinned: boolean,
-    s3_url: string
+    s3_url: string,
 ) {
     // 更新対象のアイテムに対して新しい hierarchy を計算
     // hierarchy:0 ... s3_urlが空ではなくpinnedがtrue（最優先）

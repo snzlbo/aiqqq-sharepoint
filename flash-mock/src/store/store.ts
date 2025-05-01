@@ -61,6 +61,4 @@ export const showOptionalOnboarding = atom<boolean>(true)
 
 export const exportMode = atom<boolean>(false)
 
-export const cloneIdeaId = atom<number | null>(null)
-
 export const language = atom<'ja' | 'en'>('ja')

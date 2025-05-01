@@ -93,7 +93,7 @@
         "revertToDefaultPrompt": "デフォルトプロンプトに戻す",
         "cancel": "キャンセル",
         "save": "保存",
-        "imagePromptEdit": "Image Prompt Editing",
-        "imagePromptEditDescription": "You can fine-tune the default image prompt to your preferred content. If you have any questions, please refer to the FAQ."
+        "imagePromptEdit": "画像プロンプト編集",
+        "imagePromptEditDescription": "デフォルトの画像プロンプトをお好みの内容にチューニングできます。ご不明な場合はFAQをご確認ください。"
     }
 }

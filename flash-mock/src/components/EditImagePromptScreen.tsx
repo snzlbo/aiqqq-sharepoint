@@ -53,6 +53,7 @@ const editImagePromptScreen = () => {
 
     const save = async () => {
         await updateLastDataImagePrompt({ image_prompt: ideaPrompt })
+        handleModalClose('setting')
     }
 
     const revertDefaultPrompt = async () => {

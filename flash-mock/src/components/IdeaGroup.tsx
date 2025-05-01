@@ -10,7 +10,7 @@ import { Flipper, Flipped } from "react-flip-toolkit";
 import {
     ideaDetailGroupOpened,
     ideaDetailGroupClosing,
-    cloneIdeaId,
+    filterStatus,
 } from "@store/store.ts";
 import { useStore } from "@nanostores/react";
 import { gsap } from "gsap";
@@ -43,7 +43,8 @@ const IdeaGroup = forwardRef(
     const IdeaGroupRef = useRef<HTMLDivElement>(null);
     const [ideaArray, setIdeaArray] = useState<IdeaType[]>(ideas);
     const [start, setStart] = useState(isNew);
-
+    const filterOption = useStore(filterStatus)
+    
     useImperativeHandle(ref, () => ({
       downloadPpt: downloadPpt
     }));
@@ -68,16 +69,18 @@ const IdeaGroup = forwardRef(
 
 
     function handleSetInput() {
-        if (ideas.length > 0 && ideas[0].generation_id) {
-          cloneIdeaId.set(ideas[0].generation_id)
-        }
-        
         setInput(keywords)
 
     }
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        const sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+        let sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+
+        if (filterOption === 'bookmark') {
+          sortedIdeas = sortedIdeas.filter((banner) => {
+            return banner.pinned
+          });
+        }
         setIdeaArray(sortedIdeas)
         updateIdeas(id, sortedIdeas)
     }

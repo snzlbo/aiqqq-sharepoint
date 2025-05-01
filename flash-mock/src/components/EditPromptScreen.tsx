@@ -57,6 +57,7 @@ const editPromptScreen = () => {
 
     const save = async () => {
         await updateLastDataIdeaPrompt({ idea_prompt: ideaPrompt })
+        handleModalClose('setting')
     }
 
     const revertDefaultPrompt = async () => {

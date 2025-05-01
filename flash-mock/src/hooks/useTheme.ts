@@ -1,13 +1,14 @@
 import { useStore } from '@nanostores/react'
 import { themeArrayStore, themeDetailStore } from '@store/themeStore'
 import { filterGenerations } from "@backend/controller/filter.ts";
-import { type FilterCriteria } from '@types/filter.types.ts'
+import { filterStatus } from '@store/store';
 
 export function useTheme() {
   const themeArray = useStore(themeArrayStore)
   const themeDetail = useStore(themeDetailStore)
+  const filterOption = useStore(filterStatus)
 
-  const loadGenerations = async (filterOption: FilterCriteria = "none") => {
+  const loadGenerations = async () => {
     try {
       const generationsWithBanners = await filterGenerations(filterOption);
       const formatGenerationsWithBanners = generationsWithBanners.map((generation) => {

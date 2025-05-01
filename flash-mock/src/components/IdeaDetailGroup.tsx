@@ -11,12 +11,14 @@ import {
     currentIdeaThemeId,
     ideaDetailGroupOpened,
     ideaDetailGroupClosing,
+    filterStatus,
 } from '@store/store.ts'
 import useAnimationClose from 'package/hooks/useAnimationClose.ts'
 import type { IdeaThemeType, IdeaType } from '../types/idea.types.ts'
 import IdeaDetail from '@components/IdeaDetail.tsx'
 import ArrowShape from 'package/mock-components/shapes/ArrowShape.tsx'
 import { useSortIdeas } from '../hooks/useSortIdeas.ts'
+import { useStore } from '@nanostores/react'
 
 interface IdeaDetailGroupProps {
     themeArray: IdeaThemeType[]
@@ -43,7 +45,7 @@ const IdeaDetailGroup = ({
     const swiperRef = useRef<SwiperCore | null>(null)
     const swiperNextButtonRef = useRef<HTMLButtonElement>(null)
     const swiperPrevButtonRef = useRef<HTMLButtonElement>(null)
-
+    const filterOption = useStore(filterStatus)
     //
     const [localIdeas, setLocalIdeas] = useState<IdeaType[]>([
         ...group.ideas
@@ -90,7 +92,13 @@ const IdeaDetailGroup = ({
         useAnimationClose(onBeforeClose, onClose)
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        const sortedIdeas = useSortIdeas(group.ideas, idea_id, pinned, s3_url)
+        let sortedIdeas = useSortIdeas(group.ideas, idea_id, pinned, s3_url)
+
+        if (filterOption === 'bookmark') {
+          sortedIdeas = sortedIdeas.filter((banner) => {
+            return banner.pinned
+          });
+        }
         updateIdeas(theme.id, group.id, sortedIdeas)
     }
 
