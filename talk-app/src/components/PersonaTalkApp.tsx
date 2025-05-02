@@ -54,6 +54,19 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         {} as PersonaTypes
     )
 
+    const scrollToBottom = () => {
+        if (bottomRef.current) {
+            gsap.to(window, {
+                duration: 0.6,
+                ease: 'power2.out',
+                scrollTo: {
+                    y: bottomRef.current,
+                    offsetY: 64,
+                },
+            })
+        }
+    }
+
     const hasOversizedImage = useMemo(() => {
         return images.reduce((acc, file) => {
             if (file.size > 1 * 1024 * 1024) {
@@ -153,6 +166,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                     }
                     return updatedMessages
                 })
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        scrollToBottom()
+                    })
+                })
             }
         } catch (error) {
             console.error('Error:', error)
@@ -178,6 +197,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             })
             setIsNewMessageSending(false)
         }
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                scrollToBottom()
+            })
+        })
     }
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {

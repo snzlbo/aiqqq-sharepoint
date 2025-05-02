@@ -150,21 +150,20 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     }
 
     const logout = () => {
-        window.location.href =
-            `${TALK_URL}/_layouts/closeConnection.aspx?loginasanotheruser=true`
+        window.location.href = `${TALK_URL}/_layouts/closeConnection.aspx?loginasanotheruser=true`
     }
 
     useEffect(() => {
         if (!isExpertModeOnModalOpened) {
-            setExpertModePassword('');
+            setExpertModePassword('')
         }
-    }, [isExpertModeOnModalOpened]);
+    }, [isExpertModeOnModalOpened])
 
     useEffect(() => {
         if (!isExpertModeOnModalOpened) {
-            setExpertModePassword('');
+            setExpertModePassword('')
         }
-    }, [isExpertModeOnModalOpened]);
+    }, [isExpertModeOnModalOpened])
 
     return (
         <div>
@@ -725,10 +724,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         color="secondly"
                                         border="gray"
                                         onClick={() => {
-                                            setIsConvoPromptModalOpened(false);
+                                            setIsConvoPromptModalOpened(false)
                                             setConvoPrompt(
                                                 expertData?.chat_prompt ?? ''
-                                            );
+                                            )
                                         }}
                                     />
                                     <Btn
@@ -746,10 +745,8 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                         </div>
                     )}
                     onModalClose={() => {
-                        setIsConvoPromptModalOpened(false);
-                        setConvoPrompt(
-                            expertData?.chat_prompt ?? ''
-                        );
+                        setIsConvoPromptModalOpened(false)
+                        setConvoPrompt(expertData?.chat_prompt ?? '')
                     }}
                 />
             )}
@@ -799,10 +796,11 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         color="secondly"
                                         border="gray"
                                         onClick={() => {
-                                            setIsExtractPromptModalOpened(false);
+                                            setIsExtractPromptModalOpened(false)
                                             setExtractPrompt(
-                                                expertData?.gemini_extract_text_prompt ?? ''
-                                            );
+                                                expertData?.gemini_extract_text_prompt ??
+                                                    ''
+                                            )
                                         }}
                                     />
                                     <Btn
@@ -820,10 +818,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                         </div>
                     )}
                     onModalClose={() => {
-                        setIsExtractPromptModalOpened(false);
+                        setIsExtractPromptModalOpened(false)
                         setExtractPrompt(
                             expertData?.gemini_extract_text_prompt ?? ''
-                        );
+                        )
                     }}
                 />
             )}
@@ -873,8 +871,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                         color="secondly"
                                         border="gray"
                                         onClick={() => {
-                                            setIsImageGenModalOpened(false);
-                                            setImageGenPrompt(expertData?.img_gen_prompt ?? '');
+                                            setIsImageGenModalOpened(false)
+                                            setImageGenPrompt(
+                                                expertData?.img_gen_prompt ?? ''
+                                            )
                                         }}
                                     />
                                     <Btn
@@ -892,8 +892,8 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                         </div>
                     )}
                     onModalClose={() => {
-                        setIsImageGenModalOpened(false);
-                        setImageGenPrompt(expertData?.img_gen_prompt ?? '');
+                        setIsImageGenModalOpened(false)
+                        setImageGenPrompt(expertData?.img_gen_prompt ?? '')
                     }}
                 />
             )}

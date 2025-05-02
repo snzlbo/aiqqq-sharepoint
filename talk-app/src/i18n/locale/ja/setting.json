@@ -14,7 +14,7 @@
     },
     "deleteAllPersona": {
         "title": "本当に削除しますか？",
-        "label":"ペルソナを全て削除する",
+        "label": "ペルソナを全て削除する",
         "text": "削除すると元に戻すことができません。 また、プリセットのペルソナは削除されません。 よろしいですか？",
         "button": {
             "label": "消去",
@@ -71,8 +71,8 @@
         "text": "Okta認証が必要な社内サービス（ESQ関連、Microsoftソフト等）から全てログアウトします。 よろしいですか？",
         "button": {
             "label": "ログアウト",
-            "no": "キャンセル",
-            "confirm": "確定"
+            "no": "いいえ",
+            "confirm": "はい"
         }
     },
     "expertModeOnModal": {
