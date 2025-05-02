@@ -71,8 +71,8 @@
         "text": "Okta認証が必要な社内サービス（ESQ関連、Microsoftソフト等）から全てログアウトします。 よろしいですか？",
         "button": {
             "label": "ログアウト",
-            "no": "キャンセル",
-            "confirm": "確定"
+            "no": "いいえ",
+            "confirm": "はい"
         }
     },
     "expertModeOnModal": {

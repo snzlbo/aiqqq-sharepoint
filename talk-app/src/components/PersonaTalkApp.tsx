@@ -29,6 +29,7 @@ import type { Chatlog } from 'src/types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
 import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
 
+
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
 }
@@ -53,6 +54,19 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const [currentPersona, setCurrentPersona] = useState<PersonaTypes>(
         {} as PersonaTypes
     )
+
+    const scrollToBottom = () => {
+        if (bottomRef.current) {
+            gsap.to(window, {
+                duration: 0.6,
+                ease: 'power2.out',
+                scrollTo: {
+                    y: bottomRef.current,
+                    offsetY: 64,
+                },
+            });
+        }
+    };
 
     const hasOversizedImage = useMemo(() => {
         return images.reduce((acc, file) => {
@@ -153,6 +167,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                     }
                     return updatedMessages
                 })
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        scrollToBottom();
+                    });
+                });
             }
         } catch (error) {
             console.error('Error:', error)
@@ -178,6 +198,12 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
             })
             setIsNewMessageSending(false)
         }
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                scrollToBottom();
+            });
+        });
     }
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
