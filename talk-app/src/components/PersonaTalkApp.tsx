@@ -29,7 +29,6 @@ import type { Chatlog } from 'src/types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
 import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
 
-
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
 }
@@ -64,9 +63,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                     y: bottomRef.current,
                     offsetY: 64,
                 },
-            });
+            })
         }
-    };
+    }
 
     const hasOversizedImage = useMemo(() => {
         return images.reduce((acc, file) => {
@@ -170,9 +169,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
-                        scrollToBottom();
-                    });
-                });
+                        scrollToBottom()
+                    })
+                })
             }
         } catch (error) {
             console.error('Error:', error)
@@ -201,9 +200,9 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                scrollToBottom();
-            });
-        });
+                scrollToBottom()
+            })
+        })
     }
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {

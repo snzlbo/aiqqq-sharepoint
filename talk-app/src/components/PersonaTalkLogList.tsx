@@ -73,62 +73,73 @@ const PersonaTalkLogList = ({
                 </div>
                 <div className="logs">
                     {Object.keys(talkList)
-                    .sort()
-                    .reverse()
-                    .map((createAt: string) => (
-                        <div className="log" key={createAt}>
-                            <div className="date">
-                                {createAt.replaceAll('-', '.')}
-                            </div>
-                            <ul className="list">
-                                {Object.keys(talkList[createAt])
-                                    .sort()
-                                    .reverse()
-                                    .map(
-                                    (session: string, index: number) => (
-                                        <li className="item" key={index}>
-                                            <button
-                                                className="session"
-                                                onClick={() =>
-                                                    messagesChange(
-                                                        talkList[createAt][
-                                                            session
-                                                        ]
-                                                    )
-                                                }
-                                                onFocus={() =>
-                                                    setIsLogListOpen(true)
-                                                }
-                                            >
-                                                <span className="time">
-                                                    {new Date(
-                                                        talkList[createAt][
-                                                            session
-                                                        ][0].created_at
-                                                    ).toLocaleTimeString(
-                                                        'ja-JP',
-                                                        {
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                            timeZone:
-                                                                'Asia/Tokyo',
+                        .sort()
+                        .reverse()
+                        .map((createAt: string) => (
+                            <div className="log" key={createAt}>
+                                <div className="date">
+                                    {createAt.replaceAll('-', '.')}
+                                </div>
+                                <ul className="list">
+                                    {Object.keys(talkList[createAt])
+                                        .sort()
+                                        .reverse()
+                                        .map(
+                                            (
+                                                session: string,
+                                                index: number
+                                            ) => (
+                                                <li
+                                                    className="item"
+                                                    key={index}
+                                                >
+                                                    <button
+                                                        className="session"
+                                                        onClick={() =>
+                                                            messagesChange(
+                                                                talkList[
+                                                                    createAt
+                                                                ][session]
+                                                            )
                                                         }
-                                                    )}
-                                                </span>
-                                                <span className="title">
-                                                    {
-                                                        talkList[createAt][
-                                                            session
-                                                        ][0].content
-                                                    }
-                                                </span>
-                                            </button>
-                                        </li>
-                                    )
-                                )}
-                            </ul>
-                        </div>
-                    ))}
+                                                        onFocus={() =>
+                                                            setIsLogListOpen(
+                                                                true
+                                                            )
+                                                        }
+                                                    >
+                                                        <span className="time">
+                                                            {new Date(
+                                                                talkList[
+                                                                    createAt
+                                                                ][
+                                                                    session
+                                                                ][0].created_at
+                                                            ).toLocaleTimeString(
+                                                                'ja-JP',
+                                                                {
+                                                                    hour: '2-digit',
+                                                                    minute: '2-digit',
+                                                                    timeZone:
+                                                                        'Asia/Tokyo',
+                                                                }
+                                                            )}
+                                                        </span>
+                                                        <span className="title">
+                                                            {
+                                                                talkList[
+                                                                    createAt
+                                                                ][session][0]
+                                                                    .content
+                                                            }
+                                                        </span>
+                                                    </button>
+                                                </li>
+                                            )
+                                        )}
+                                </ul>
+                            </div>
+                        ))}
                 </div>
             </div>
         </div>
