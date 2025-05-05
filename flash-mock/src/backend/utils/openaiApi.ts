@@ -11,7 +11,7 @@ export async function getChatAnswer(
 
     let parsedPrompt: ChatPrompt = {
         systemPrompt:
-          "You are a helpful assistant that always responds in valid JSON format.",
+          "あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します",
         userPrompt: prompt
       }
 
@@ -161,5 +161,4 @@ The output should be in JSON format, with all Japanese text translated into Engl
     console.error("Error in getChatAnswer:", error);
     throw error;
   }
-
 };

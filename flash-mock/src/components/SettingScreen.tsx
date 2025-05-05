@@ -555,14 +555,14 @@ const SettingScreen = () => {
                 control={() => (
                     <div className="buttons">
                         <Btn
-                            label={t('setting.deleteModal.cancel')}
+                            label={t('setting.logout.cancel')}
                             color="gray"
                             onClick={() => {
                                 setIsLogoutModalOpened(false)
                             }}
                         />
                         <Btn
-                            label={t('setting.deleteModal.confirm')}
+                            label={t('setting.logout.confirm')}
                             onClick={() => {
                                 logout()
                             }}

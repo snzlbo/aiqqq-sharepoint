@@ -77,8 +77,8 @@ function Idea({
         setIsProcessing(true)
         try {
             // onStartGenerate(id, true)
-            setIsShowImageAnimating(true)
             setIsGenerating(true)
+            setIsShowImageAnimating(true)
 
             await generateImage(id);
             // //仮想のロード時間。
@@ -111,7 +111,6 @@ function Idea({
         currentIdeaId.set(id)
         BackfaceScrollingDisabled.set(true)
         ideaDetailGroupOpened.set(true)
-
     }
 
     return (

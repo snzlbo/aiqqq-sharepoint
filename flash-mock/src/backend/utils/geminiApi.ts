@@ -6,12 +6,28 @@ const getGeminiClient = async () => {
   return new GoogleGenAI({ apiKey: key });
 };
 
+const translate = async (content: string) => {
+  const genAI = await getGeminiClient();
+  const response = await genAI.models.generateContent({
+    model: 'gemini-2.0-flash',
+    contents: `You are an expert Translator. You are tasked to translate documents from ja to en.Please provide an accurate translation of this document and return translation text only: ${content}`,
+  });
+  if (!response.text) {
+    return;
+  }
+
+  return response.text;
+}
+
 export const getChatAnswer = async (prompt: string, modelName: string) => {
   try {
     const genAI = await getGeminiClient();
-
+    
     const response = await genAI.models.generateContent({
       model: modelName || 'gemini-2.0-flash',
+      config: {
+        systemInstruction: "あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します",
+      },
       contents: prompt,
     });
 
@@ -60,13 +76,19 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
     throw error;
   }
 };
+
 export const generateImage = async (prompt: string, model: string) => {
   try {
     const genAI = await getGeminiClient();
+    const enPrompt = await translate(prompt)
+    
+    if (!enPrompt) {
+      return
+    }
 
     const response = await genAI.models.generateImages({
       model: 'imagen-3.0-generate-002',
-      prompt: prompt,
+      prompt: enPrompt,
       config: {
         numberOfImages: 1,
       },
@@ -93,3 +115,4 @@ export const generateImage = async (prompt: string, model: string) => {
     throw error;
   }
 };
+

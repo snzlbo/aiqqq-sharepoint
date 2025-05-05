@@ -60,7 +60,9 @@
         }
     },
     "logout": {
-        "label": "Log Out"
+        "label": "Log Out",
+        "confirm": "Confirm",
+        "cancel": "Cancel"
     },
     "expertModeOnModal": {
         "label": "Expert Mode",

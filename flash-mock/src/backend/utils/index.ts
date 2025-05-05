@@ -22,7 +22,6 @@ export const getIdeaPrompt = async (theme: string, keywords: string[]) => {
     .replace(/\${keyword2}/g, keyword2 || "")
     .replace(/\${keyword3}/g, keyword3 || "");
 
-  // console.log("Final prompt:", finalPrompt);
   return finalPrompt;
 };
 

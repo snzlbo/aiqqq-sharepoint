@@ -249,7 +249,7 @@
     }
 
     @keyframes generateThumbnail {
-        /* 0% {
+        0% {
             @apply fill-grayscale-300;
         }
         33% {
@@ -260,6 +260,6 @@
         }
         100% {
             @apply fill-grayscale-300;
-        } */
+        }
     }
 }
