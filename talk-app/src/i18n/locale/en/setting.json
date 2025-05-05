@@ -71,8 +71,8 @@
         "text": "You will now log out of all internal services that require Okta authentication (ESQ-related, Microsoft software, etc.). Are you sure?",
         "button": {
             "label": "Logout",
-            "no": "No",
-            "confirm": "Yes"
+            "no": "Cancel",
+            "confirm": "Confirm"
         }
     },
     "expertModeOnModal": {

@@ -152,7 +152,6 @@ const PersonaDetail = ({
         setIsDuplicate(false)
         if (draft) {
             const { id, ...rest } = draft
-            rest.name = `${rest.name} copy`
             await onDuplicate(rest, groupName ?? undefined)
         }
         handleOnClose()
@@ -232,7 +231,15 @@ const PersonaDetail = ({
                                     label={t('personaDetail.duplicate')}
                                     color="secondly"
                                     border="gray"
-                                    onClick={() => setIsDuplicate(true)}
+                                    onClick={() => {
+                                        if (draft) {
+                                            setDraft({
+                                                ...draft,
+                                                name: `${draft.name} copy`,
+                                            })
+                                        }
+                                        setIsDuplicate(true)
+                                    }}
                                 />
                                 <Btn
                                     size="sm-icon"
