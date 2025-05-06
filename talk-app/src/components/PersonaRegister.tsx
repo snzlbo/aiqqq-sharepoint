@@ -27,6 +27,7 @@ import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { generateImage, image2Text } from 'src/server/utils/imageApi.ts'
 import { jsonAnswer } from 'src/server/utils/chatApi.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import { EXTRACT_NAME_DESC_PROMPT } from 'src/static/prompt.ts'
 
 interface PersonaRegisterProps {
     onCreate: (persona: CreatePersonaDto, group_name?: string) => Promise<void>
@@ -204,15 +205,19 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     expertData?.img_gen_model ?? 'dall-e-3',
                     signal
                 )
-                setDraft((prev) => {
-                    return {
-                        ...prev,
-                        name: prev?.name ?? '',
-                        other_description: prev?.other_description ?? '',
-                        group_id: prev?.group_id ?? null,
-                        thumb_file: generatedBlob,
-                        img_gen_prompt: imageGenPrompt,
-                    }
+                const personal_info_extract_prompt = `${EXTRACT_NAME_DESC_PROMPT}\n${profile_description}`
+                await jsonAnswer(personal_info_extract_prompt).then((res) => {
+                    const { name, description } = JSON.parse(res)
+                    setDraft((prev) => {
+                        return {
+                            ...prev,
+                            name: name,
+                            other_description: description,
+                            group_id: prev?.group_id ?? null,
+                            thumb_file: generatedBlob,
+                            img_gen_prompt: imageGenPrompt,
+                        }
+                    })
                 })
             })
             .catch((error) => {

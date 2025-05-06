@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import {
-    BackfaceScrollingDisabled,
     personaDetailOpened,
     personaTalkOpened,
     bottomAppBarOpened,
@@ -23,7 +22,8 @@ import { getPersonaById, updatePersona } from 'src/server/database/persona.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import { createSearchHistory } from 'src/server/database/searchHistory.ts'
 import { listGroups } from 'src/server/database/group.ts'
-import type { Group } from 'src/types/Group.types.ts'
+import { EXTRACT_NAME_DESC_PROMPT } from 'src/static/prompt.ts'
+import { jsonAnswer } from 'src/server/utils/chatApi.ts'
 
 interface PersonaDetailProps {
     onDuplicate: (
@@ -123,12 +123,26 @@ const PersonaDetail = ({
      * 編集画面
      */
     const handleEditConfirm = async () => {
+        let dname = draft?.name
+        let ddescription = draft?.other_description
+        if (draft) {
+            if (value?.profile_description !== draft?.profile_description) {
+                const personal_info_extract_prompt = `${EXTRACT_NAME_DESC_PROMPT}\n${draft?.profile_description}`
+                await jsonAnswer(personal_info_extract_prompt).then((res) => {
+                    const { name, description } = JSON.parse(res)
+                    dname = name
+                    ddescription = description
+                })
+            }
+        }
         setIsEdit(false)
         setValue(draft)
         let groupId: number | null = null
         if (draft) {
             if (groupName) groupId = await handleGroupSelection(groupName)
             draft.group_id = groupId
+            draft.name = dname ?? ''
+            draft.other_description = ddescription ?? ''
             await updatePersona(draft.id, draft)
             await fetchPersona(draft.id)
             if (groupId) await handleGroupUpdate(groupId)
