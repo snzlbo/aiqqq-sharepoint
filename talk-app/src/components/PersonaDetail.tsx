@@ -235,7 +235,7 @@ const PersonaDetail = ({
                                         if (draft) {
                                             setDraft({
                                                 ...draft,
-                                                name: `${draft.name} copy`,
+                                                name: `${draft.name}_copy`,
                                             })
                                         }
                                         setIsDuplicate(true)

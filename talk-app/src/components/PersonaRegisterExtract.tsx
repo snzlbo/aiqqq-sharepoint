@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import DropZone, {
     type UploadImageProps,
 } from 'package/mock-components/DropZone'
@@ -24,6 +24,13 @@ const PersonaRegisterExtract = ({
 }: PersonaRegisterExtractProps) => {
     const { t } = useTranslation()
     const isExpertMode = useStore(exportMode)
+    const fileSizeExceeded = useMemo(() => {
+        const totalSize = extractionSource.reduce(
+            (sum, file) => sum + (file.size || 0),
+            0
+        )
+        return totalSize > 1 * 1024 * 1024
+    }, [extractionSource])
     return (
         <div className="extract">
             <div className="grid gap-[6px]">
@@ -38,14 +45,26 @@ const PersonaRegisterExtract = ({
                     }}
                     modifier="DropZone--secondly"
                 />
-                <p className="notes">{t('personaRegister.fileMode.notes')}</p>
+                {!fileSizeExceeded ? (
+                    <p className="notes">
+                        {t('personaRegister.fileMode.notes')}
+                    </p>
+                ) : (
+                    <p className="notes">
+                        {t('imageSetting.fileMode.exceededNotes', {
+                            size: '1',
+                        })}
+                    </p>
+                )}
             </div>
             <div className="submit">
                 <Btn
                     label={t('personaRegister.fileMode.extract')}
                     onClick={handleExtract}
                     disabled={
-                        extractionSource.length === 0 || isPromptExtracting
+                        extractionSource.length === 0 ||
+                        isPromptExtracting ||
+                        fileSizeExceeded
                     }
                 />
                 {isExpertMode && (
