@@ -119,7 +119,8 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
         // CtlまたはCmd+Enterで送信するモードの場合（現在、このモードへの切り替え機能なし）
         if (isTalkCtlKeyMode) {
-            if (event.key === 'Enter') {
+            if (event.keyCode === 13) {
+                // event.key === "Enter"
                 // IME変換中なら送信処理をスキップ
                 if (isComposing) {
                     return
@@ -135,7 +136,8 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
         }
 
         // 通常モードの場合
-        if (event.key === 'Enter') {
+        if (event.keyCode === 13) {
+            // event.key === "Enter"
             // IME変換中なら送信処理をスキップ
             if (isComposing) {
                 return

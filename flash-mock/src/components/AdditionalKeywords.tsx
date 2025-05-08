@@ -24,6 +24,7 @@ const AdditionalKeywords = ({
         useState(CandidateKeywords)
     const [inputText, setInputText] = useState<string>('') // テキストフィールドの入力値用の状態
     const [isFocused, setIsFocused] = useState(false) // テキストフィールドのフォーカス状態
+    const [isComposing, setIsComposing] = useState<boolean>(false)
     const languageState = useStore(language)
 
     useEffect(() => {
@@ -55,15 +56,23 @@ const AdditionalKeywords = ({
             .split(/[\s　]+/)
             .filter((token) => token.trim() !== '')
 
+        // 重複するキーワードを除去する
+        const filteredToken = new Set(tokens)
+
         // 最大3件まで（4件目以降は破棄）
-        const newKeywords = tokens.slice(0, 3)
+        const newKeywords = [...filteredToken].slice(0, 3)
         additionalKeywordsInput.set(newKeywords)
         setInputText(newKeywords.join(' '))
     }
 
     // エンター押下でフォーカスを外す
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
+        if (e.keyCode === 13) {
+            // e.key === "Enter"
+            // IME変換中なら処理をスキップ
+            if (isComposing) {
+                return
+            }
             e.currentTarget.blur()
             //e.preventDefault();
         }
@@ -136,13 +145,15 @@ const AdditionalKeywords = ({
                         />
                     ))}
                     <input
-                        className="manual"
+                        className={`manual ${isFocused ? 'manual--focused' : ''}`}
                         type="text"
                         value={inputText}
                         onChange={handleTextChange}
                         onFocus={handleFocus}
                         onBlur={handleBlur}
                         onKeyDown={handleKeyDown}
+                        onCompositionStart={() => setIsComposing(true)}
+                        onCompositionEnd={() => setIsComposing(false)}
                         placeholder={t(
                             'generator.additionalKeywords.placeholder'
                         )}
