@@ -199,8 +199,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         label={t(
                                             'personaTalk.removeConfirmModal.no'
                                         )}
-                                        color="secondly"
-                                        border="gray"
+                                        color="gray"
                                         onClick={handleDialogModalClose}
                                     />
                                     <Btn
@@ -286,8 +285,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                 label={t(
                                                     'personaTalk.expertSettingModal.cancel'
                                                 )}
-                                                color="secondly"
-                                                border="gray"
+                                                color="gray"
                                                 onClick={handleLargeModalClose}
                                             />
                                             <Btn
