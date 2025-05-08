@@ -449,8 +449,7 @@ const SettingScreen = () => {
                             <div className="buttons">
                                 <Btn
                                     label={t('setting.common.cancel')}
-                                    color="secondly"
-                                    border="gray"
+                                    color="gray"
                                     onClick={handleDialogModalClose}
                                 />
                                 <Btn

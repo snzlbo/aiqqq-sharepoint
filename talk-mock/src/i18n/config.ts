@@ -6,6 +6,8 @@ import en_dropZone from 'package/mock-components/locale/en/dropZone.json'
 import ja_onboardingSlide from 'package/mock-components/locale/ja/onboardingSlide.json'
 import en_onboardingSlide from 'package/mock-components/locale/en/onboardingSlide.json'
 
+import ja_common from './locale/ja/common.json'
+import en_common from './locale/en/common.json'
 import ja_dummy from './locale/ja/dummy.json'
 import en_dummy from './locale/en/dummy.json'
 import ja_extractPromptSetting from './locale/ja/extractPromptSetting.json'
@@ -41,6 +43,7 @@ i18n.use(initReactI18next).init({
             translation: {
                 dropZone: ja_dropZone,
                 onboardingSlide: ja_onboardingSlide,
+                common: ja_common,
                 dummy: ja_dummy,
                 extractPromptSetting: ja_extractPromptSetting,
                 faq: ja_faq,
@@ -61,6 +64,7 @@ i18n.use(initReactI18next).init({
             translation: {
                 dropZone: en_dropZone,
                 onboardingSlide: en_onboardingSlide,
+                common: en_common,
                 dummy: en_dummy,
                 extractPromptSetting: en_extractPromptSetting,
                 faq: en_faq,

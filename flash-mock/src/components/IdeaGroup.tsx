@@ -74,13 +74,7 @@ const IdeaGroup = forwardRef(
     }
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        let sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
-
-        if (filterOption === 'bookmark') {
-          sortedIdeas = sortedIdeas.filter((banner) => {
-            return banner.pinned
-          });
-        }
+        const sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
         setIdeaArray(sortedIdeas)
         updateIdeas(id, sortedIdeas)
     }
@@ -306,36 +300,49 @@ const IdeaGroup = forwardRef(
     };
 
     return (
-      <div className="IdeaGroup" ref={IdeaGroupRef}>
-        <div className="control">
-          <div className="keywords">
-            <ul className="list">
-              {keywords.length === 0 && <li className="none">{t('idea.group.none')}</li>}
-              {keywords.map((keyword, index) => (
-                <li key={index}>{keyword}</li>
-              ))}
-            </ul>
-            <div data-ignore-click-outside>
-              <Btn
-                size="sm-icon"
-                label={t('idea.group.useKeywords')}
-                onClick={handleSetInput}
-                color="transparent"
-              />
+        <div className="IdeaGroup" ref={IdeaGroupRef}>
+            <div className="control">
+                <div className="keywords">
+                    <ul className="list">
+                        {keywords.length === 0 && (
+                            <li className="none">{t('idea.group.none')}</li>
+                        )}
+                        {keywords.map((keyword, index) => (
+                            <li key={index}>{keyword}</li>
+                        ))}
+                    </ul>
+                    <div data-ignore-click-outside>
+                        <Btn
+                            size="sm-icon"
+                            label={t('idea.group.useKeywords')}
+                            onClick={handleSetInput}
+                            color="transparent"
+                        />
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-        {!start && (
-          <Flipper className="ideas" flipKey={flipKey}>
-            {ideaArray.map((idea) => (
-              <Flipped key={idea.id} flipId={idea.id}>
-                  <Idea
-                                {...idea}
-                                theme_id={theme_id}
-                                group_id={id}
-                                onUpdate={sortIdeas}
-                                onStartGenerate={startGenerate}
-                            />
+            {start && (
+                <div className="ideas">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                        <IdeaSkeleton key={index} type="generating" />
+                    ))}
+                </div>
+            )}
+            {!start && (
+                <Flipper className="ideas" flipKey={flipKey}>
+                    {ideaArray.map((idea) => (
+                        <Flipped key={idea.id} flipId={idea.id}>
+                            {idea.isNew ? (
+                                <IdeaSkeleton type="generating" />
+                            ) : (
+                                <Idea
+                                    {...idea}
+                                    theme_id={theme_id}
+                                    group_id={id}
+                                    onUpdate={sortIdeas}
+                                    onStartGenerate={startGenerate}
+                                />
+                            )}
                         </Flipped>
                     ))}
                     {ideaArray.length === 0 && (
@@ -347,13 +354,6 @@ const IdeaGroup = forwardRef(
                         </div>
                     )}
                 </Flipper>
-            )}
-            {start && (
-                <div className="ideas">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                        <IdeaSkeleton key={index} type="generating" />
-                    ))}
-                </div>
             )}
         </div>
     )

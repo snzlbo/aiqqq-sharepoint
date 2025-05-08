@@ -4,6 +4,8 @@ import { initReactI18next } from 'react-i18next'
 import ja_onboardingSlide from 'package/mock-components/locale/ja/onboardingSlide.json'
 import en_onboardingSlide from 'package/mock-components/locale/en/onboardingSlide.json'
 
+import ja_common from './locale/ja/common.json'
+import en_common from './locale/en/common.json'
 import ja_faq from './locale/ja/faq.json'
 import en_faq from './locale/en/faq.json'
 import ja_filter from './locale/ja/filter.json'
@@ -22,6 +24,7 @@ i18n.use(initReactI18next).init({
         ja: {
             translation: {
                 onboardingSlide: ja_onboardingSlide,
+                common: ja_common,
                 faq: ja_faq,
                 filter: ja_filter,
                 generator: ja_generator,
@@ -33,6 +36,7 @@ i18n.use(initReactI18next).init({
         en: {
             translation: {
                 onboardingSlide: en_onboardingSlide,
+                common: en_common,
                 faq: en_faq,
                 filter: en_filter,
                 generator: en_generator,
@@ -46,7 +50,7 @@ i18n.use(initReactI18next).init({
     fallbackLng: 'en',
     interpolation: { escapeValue: false },
     react: {
-        transKeepBasicHtmlNodesFor: ['br', 'strong', 'span'],
+        transKeepBasicHtmlNodesFor: ['br', 'strong', 'span', 'a'],
     },
 })
 

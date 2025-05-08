@@ -69,6 +69,18 @@
             .control {
                 @apply pt-14 px-7 pb-10;
 
+                .attention {
+                    @apply flex items-center justify-center gap-1 text-[13px] mb-[14px];
+
+                    .shape {
+                        @apply w-[24px];
+
+                        svg {
+                            @apply w-full h-auto;
+                        }
+                    }
+                }
+
                 .buttons {
                     @apply flex justify-center gap-2;
                 }

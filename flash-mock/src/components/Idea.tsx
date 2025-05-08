@@ -40,6 +40,7 @@ function Idea({
     onStartGenerate = () => {},
     theme_id = 0,
     group_id = 0,
+    isNew = false,
     ...flipProps
 }: IdeaType) {
     const { t } = useTranslation()
@@ -112,6 +113,10 @@ function Idea({
         BackfaceScrollingDisabled.set(true)
         ideaDetailGroupOpened.set(true)
     }
+
+    useEffect(() => {
+        onUpdate(id, pinned, s3_url)
+    }, [isNew])
 
     return (
         <div {...flipProps}>

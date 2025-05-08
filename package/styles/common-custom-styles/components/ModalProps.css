@@ -37,6 +37,10 @@
         .prompt-label {
             @apply mt-[2px];
         }
+
+        .control {
+            @apply -mt-5;
+        }
     }
 
     .ModalProps--passwordField {

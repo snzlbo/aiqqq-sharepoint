@@ -3,6 +3,7 @@ import LargeModal from 'package/mock-components/LargeModal.tsx'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import { useTranslation } from 'react-i18next'
+import CautionShape from 'package/mock-components/shapes/CautionShape.tsx'
 
 interface ExpertExtractPromptSettingProps {
     isOpened: boolean
@@ -83,11 +84,18 @@ const ExpertExtractPromptSettingModal = ({
                                 )}
                             </div>
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t('common.alert.neverDisclosePrompts')}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t('extractPromptSetting.cancel')}
-                                        color="secondly"
-                                        border="gray"
+                                        color="gray"
                                         onClick={handleLargeModalClose}
                                     />
                                     <Btn
