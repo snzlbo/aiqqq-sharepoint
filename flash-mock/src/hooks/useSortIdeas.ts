@@ -89,13 +89,10 @@ export function useSortIdeas(
 
     // ソート順は、① hierarchy（昇順）、② order（昇順）、③id（昇順）
     updatedItems.sort((a, b) => {
-        if (a.hierarchy !== b.hierarchy) {
-            return a.hierarchy - b.hierarchy
+        if (a.hierarchy === 3 && b.hierarchy === 3)  {
+            return new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
         }
-        if ((a.order ?? 0) !== (b.order ?? 0)) {
-            return (a.order ?? 0) - (b.order ?? 0)
-        }
-        return a.id - b.id
+        return a.hierarchy - b.hierarchy
     })
 
     return updatedItems

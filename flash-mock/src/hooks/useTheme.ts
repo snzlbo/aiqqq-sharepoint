@@ -24,7 +24,9 @@ export function useTheme() {
             s3_url: banner?.s3_url || "",
             score: parseInt(banner.score),
             hierarchy: banner.hierarchy,
-            image_file: banner?.image_file
+            image_file: banner?.image_file,
+            created_date: banner?.created_date,
+            is_generating: false
           }
         })
         return {

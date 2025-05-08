@@ -190,6 +190,7 @@ const IdeaDetailGroup = ({
                                                     onGenerateImage
                                                 }
                                                 onShowImage={onShowImage}
+                                                isShowAnimatingDefault={idea?.is_generating ? idea.is_generating : false}
                                             />
                                         </div>
                                     </SwiperSlide>

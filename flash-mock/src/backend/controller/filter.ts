@@ -57,9 +57,11 @@ export const filterGenerations = async (filterType: FilterCriteria = "none") => 
         })
 
         filteredBanners = filteredBanners.sort((a, b) => {
+          if (a.hierarchy === 3 && b.hierarchy === 3)  {
+              return new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
+          }
           return a.hierarchy - b.hierarchy
-        })
-
+        });
         return {
           ...generation,
           banners: filteredBanners

@@ -64,7 +64,6 @@ export const loadOpenAIKey = async (): Promise<string> => {
       encryptedData.ciphertext,
       encryptedData.authTag
     );
-
     if (!data || !data.OPENAI_API_KEY) {
       throw new Error("API key not found in configuration");
     }

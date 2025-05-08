@@ -135,7 +135,7 @@ The output should be in JSON format, with all Japanese text translated into Engl
           }
         ],
         max_tokens: 8000,
-        temperature: 0.7,
+        temperature: 1,
         top_p: 1,
         frequency_penalty: 0,
         presence_penalty: 0

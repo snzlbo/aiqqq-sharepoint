@@ -27,7 +27,14 @@ const Select = ({ options = [], defaultValue, disabled = false }: SelectProps) =
         }
 
         if (options?.length !== 0 && defaultValue) {
-            optionSelect(defaultValue, () => {})
+            const selectedOption = options.find((option) => {
+                return option.value === defaultValue
+            })
+            if (selectedOption) {
+                optionSelect(selectedOption.label, () => {})
+            } else {
+                optionSelect(defaultValue, () => {})
+            }
         }
     }, [])
 

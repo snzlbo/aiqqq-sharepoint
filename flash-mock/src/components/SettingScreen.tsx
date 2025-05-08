@@ -75,86 +75,86 @@ const SettingScreen = () => {
 
     const modelOptions = [
         {
-        label: "GPT-4o",
-        value: "gpt-4o",
-        onSelect: () => {
-            setSelectedModelState("gpt-4o");
-            setIdeaModel({ idea_model: "gpt-4o" })
-        },
-        },
-        {
-        label: "GPT-4o mini",
-        value: "gpt-4o-mini",
-        onSelect: () => {
-            setSelectedModelState("gpt-4o-mini");
-            setIdeaModel({ idea_model: "gpt-4o-mini" });
-        },
+            label: "GPT-4o",
+            value: "gpt-4o",
+            onSelect: () => {
+                setSelectedModelState("gpt-4o");
+                setIdeaModel({ idea_model: "gpt-4o" })
+            },
         },
         {
-        label: "Gemini 2.0 Flash",
-        value: "gemini-2.0-flash-001",
-        onSelect: () => {
-            setSelectedModelState("gemini-2.0-flash-001");
-            setIdeaModel({ idea_model: "gemini-2.0-flash-001" });
-        },
+            label: "GPT-4o mini",
+            value: "gpt-4o-mini",
+            onSelect: () => {
+                setSelectedModelState("gpt-4o-mini");
+                setIdeaModel({ idea_model: "gpt-4o-mini" });
+            },
         },
         {
-        label: "Gemini 2.0 Pro",
-        value: "gemini-2.0-pro-exp-02-05",
-        onSelect: () => {
-            setSelectedModelState("gemini-2.0-pro-exp-02-05");
-            setIdeaModel({ idea_model: "gemini-2.0-pro-exp-02-05" });
+            label: "Gemini 2.0 Flash",
+            value: "gemini-2.0-flash-001",
+            onSelect: () => {
+                setSelectedModelState("gemini-2.0-flash-001");
+                setIdeaModel({ idea_model: "gemini-2.0-flash-001" });
+            },
         },
+        {
+            label: "Gemini 2.0 Pro",
+            value: "gemini-2.0-pro-exp-02-05",
+            onSelect: () => {
+                setSelectedModelState("gemini-2.0-pro-exp-02-05");
+                setIdeaModel({ idea_model: "gemini-2.0-pro-exp-02-05" });
+            },
         },
     ];
 
     const languageOptions = [
         {
-        label: t("setting.language.options.ja"),
-        value: "ja",
-        onSelect: () => {
-            i18n.changeLanguage("ja")
-            setSelectedLanguageState("ja");
-            setLanguage({ language: "ja" });
-            additionalKeywordsInput.set([]);
-        },
+            label: t("setting.language.options.ja"),
+            value: "ja",
+            onSelect: () => {
+                i18n.changeLanguage("ja")
+                setSelectedLanguageState("ja");
+                setLanguage({ language: "ja" });
+                additionalKeywordsInput.set([]);
+            },
         },
         {
-        label: t("setting.language.options.en"),
-        value: "en",
-        onSelect: () => {
-            i18n.changeLanguage("en")
-            setSelectedLanguageState("en");
-            setLanguage({ language: "en" });
-            additionalKeywordsInput.set([]);
-        },
+            label: t("setting.language.options.en"),
+            value: "en",
+            onSelect: () => {
+                i18n.changeLanguage("en")
+                setSelectedLanguageState("en");
+                setLanguage({ language: "en" });
+                additionalKeywordsInput.set([]);
+            },
         },
     ];
 
     const imageOptions = [
         {
-        label: "DALL·E 3",
-        value: "dall-e-3",
-        onSelect: () => {
-            setSelectedImageState("dall-e-3");
-            setImageModel({ image_model: "dall-e-3" });
-        },
-        },
-        {
-        label: "DALL·E 2",
-        value: "dall-e-2",
-        onSelect: () => {
-            setSelectedImageState("dall-e-2");
-            setImageModel({ image_model: "dall-e-2" });
-        },
+            label: "DALL·E 3",
+            value: "dall-e-3",
+            onSelect: () => {
+                setSelectedImageState("dall-e-3");
+                setImageModel({ image_model: "dall-e-3" });
+            },
         },
         {
-        label: "Imagen 3",
-        value: "imagen-3",
-        onSelect: () => {
-            setSelectedImageState("imagen-3");
-            setImageModel({ image_model: "imagen-3" });
+            label: "DALL·E 2",
+            value: "dall-e-2",
+            onSelect: () => {
+                setSelectedImageState("dall-e-2");
+                setImageModel({ image_model: "dall-e-2" });
+            },
         },
+        {
+            label: "Imagen 3",
+            value: "imagen-3",
+            onSelect: () => {
+                setSelectedImageState("imagen-3");
+                setImageModel({ image_model: "imagen-3" });
+            },
         },
     ];
 

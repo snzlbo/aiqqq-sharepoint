@@ -42,4 +42,5 @@ export interface IdeaType {
     theme_id?: number
     group_id?: number
     flipProps?: object
+    created_date: string
 }

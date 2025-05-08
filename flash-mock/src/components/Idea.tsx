@@ -76,7 +76,7 @@ function Idea({
         event.stopPropagation()
         setIsProcessing(true)
         try {
-            // onStartGenerate(id, true)
+            onStartGenerate(id, true)
             setIsGenerating(true)
             setIsShowImageAnimating(true)
 

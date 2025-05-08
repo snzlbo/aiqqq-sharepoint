@@ -202,8 +202,16 @@ const IdeaGroup = forwardRef(
             bold: false,
             align: "left"
           });
+          const title = idea.title
+          let descriptionY = 2.5
+          if (title?.length >= 11) {
+            descriptionY = 2.65
+          }
+          if (title?.length >= 21) {
+            descriptionY = 2.9
+          }
 
-          slide.addText(idea.title || "タイトル未定", {
+          slide.addText(title || "タイトル未定", {
             x: textSectionX,
             y: textSectionY + 1.75,
             w: textSectionWidth,
@@ -217,7 +225,7 @@ const IdeaGroup = forwardRef(
 
           slide.addText(idea.description || "説明なし", {
             x: textSectionX,
-            y: textSectionY + 2.5,
+            y: textSectionY + descriptionY,
             w: textSectionWidth,
             h: 2,
             fontFace: "Arial",
@@ -321,7 +329,7 @@ const IdeaGroup = forwardRef(
           <Flipper className="ideas" flipKey={flipKey}>
             {ideaArray.map((idea) => (
               <Flipped key={idea.id} flipId={idea.id}>
-                <Idea
+                  <Idea
                                 {...idea}
                                 theme_id={theme_id}
                                 group_id={id}

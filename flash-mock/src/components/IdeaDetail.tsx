@@ -26,6 +26,7 @@ interface IdeaDetailProps {
         setIsShowImageAnimating: (isShowImageAnimating: boolean) => void
     ) => void
     onShowImage: (idea: IdeaType) => void
+    isShowAnimatingDefault: boolean
 }
 
 const IdeaDetail = ({
@@ -35,10 +36,15 @@ const IdeaDetail = ({
     ideaDetailGroupClose,
     onGenerateImage,
     onShowImage,
+    isShowAnimatingDefault = false
 }: IdeaDetailProps) => {
     const { t } = useTranslation()
     const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
     const groupRefs = useRef<Record<number, any>>({});
+
+    useEffect(() => {
+        setIsShowImageAnimating(isShowAnimatingDefault)
+    }, [isShowAnimatingDefault])
 
     useEffect(() => {
         // copyToClipBoard のテスト用

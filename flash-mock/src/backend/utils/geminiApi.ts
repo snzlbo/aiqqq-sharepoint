@@ -27,6 +27,7 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
       model: modelName || 'gemini-2.0-flash',
       config: {
         systemInstruction: "あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します",
+        temperature: 1
       },
       contents: prompt,
     });

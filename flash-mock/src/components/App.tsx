@@ -154,14 +154,16 @@ const App = ({
         }
         const updatedThemeArray: IdeaThemeType[] = themeArray.map(theme => {
             if (theme.id === cloneIdeaIdState) {
-                const groups = theme.groups
-                groups.push({
+                let groups = theme.groups
+                const newUpdatedGroup = {
                     id: 10000,
                     keywords: selectedKeywords,
                     isNew: true,
                     ideas: AdditionalIdeas,
                     themeName: ""
-                })
+                }
+                groups = [newUpdatedGroup, ...groups]
+                
                 return {
                     ...theme, 
                     groups,
