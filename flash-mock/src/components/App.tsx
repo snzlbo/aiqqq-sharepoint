@@ -1,21 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react'
 import {
-    type StoresType,
     BackfaceScrollingDisabled,
-    ideaDetailGroupOpened,
+    currentIdeaGroupId,
+    currentIdeaThemeId,
     faqOpened,
-    settingOpened,
-    onboardingOpened,
-    showOptionalOnboarding,
+    homeOpened,
+    homePositionShift,
+    ideaDetailGroupOpened,
     language,
+    onboardingOpened,
+    settingOpened,
+    showOptionalOnboarding,
+    type StoresType,
 } from '@store/store.ts'
 import { gsap } from 'gsap'
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
-gsap.registerPlugin(ScrollToPlugin)
-import { homeOpened, homePositionShift } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { Themes, ThemesEn } from '@data/theme.data.ts'
-import { type IdeaThemeType, type IdeaType } from '../types/idea.types.ts'
+import {
+    type IdeaGroupType,
+    type IdeaThemeType,
+    type IdeaType,
+} from '../types/idea.types.ts'
 import AppBar from '@components/AppBar'
 import FaqScreen from '@components/FaqScreen'
 import SettingScreen from '@components/SettingScreen'
@@ -27,8 +33,16 @@ import { AdditionalIdeas, AdditionalIdeasEn } from '@data/idea.data.ts'
 import IdeaDetailGroup from '@components/IdeaDetailGroup.tsx'
 import Onboarding from '@components/Onboarding'
 import DummyImage from '@assets/images/placeholder/image1.webp'
+import {
+    getCurrentTheme,
+    getCurrentGroup,
+} from '../hooks/useGetCurrentObjects.ts'
+import { useSortThemes } from '../hooks/useSortThemes.ts'
+import { useSortGroups } from '../hooks/useSortGroups.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import '../i18n/config.ts'
+
+gsap.registerPlugin(ScrollToPlugin)
 
 const App = ({
     isBackfaceScrollingDisabled = false,
@@ -82,36 +96,157 @@ const App = ({
      * テーマを生成
      */
     const handleGenerate = (theme: string, keywords: string[]) => {
+        const originalDummyIdeas =
+            languageState === 'ja' ? AdditionalIdeas : AdditionalIdeasEn
+
+        // 追加するダミーのアイデアの定義（生成前）
+        const beforeGenerateDummyIdeas = originalDummyIdeas.map(
+            (idea, index) => ({
+                ...idea,
+                id: Date.now() + index, // モック用の仮のid設定
+                hierarchy: -1, // スケルトンスクリーンは先頭に配置する
+                isNew: true, // isNew を true にするとスケルトンスクリーン表示
+            })
+        )
+
+        // 追加するダミーのアイデアの定義（生成後）
+        const generatedDummyIdeas = beforeGenerateDummyIdeas.map((idea) => ({
+            ...idea,
+            hierarchy: 3, // 画像なし、ブックマークしていない状態
+            isNew: false,
+        }))
+
+        // 新規追加または更新するグループ
+        const newGroup: IdeaGroupType = {
+            id: 0,
+            keywords: keywords,
+            isNew: true,
+            ideas: beforeGenerateDummyIdeas,
+        }
+
+        // 新規追加または更新するテーマ
         const newTheme: IdeaThemeType = {
             id: themeArray.length + 1,
             name: theme,
-            groups: [
-                {
-                    id: 0,
-                    keywords: keywords,
-                    isNew: true,
-                    ideas:
-                        languageState === 'ja'
-                            ? AdditionalIdeas
-                            : AdditionalIdeasEn,
-                },
-            ],
+            groups: [newGroup],
             isNew: true,
         }
+
+        // 同名のテーマがあるかチェック
+        const sameNameTheme = themeArray.find(
+            (existTheme) => existTheme.name === theme
+        )
+
+        // 同じキーワードのグループがあるかチェック
+        const sameKeywordsGroup = sameNameTheme?.groups.find(
+            (existGroup) =>
+                existGroup.keywords.toString() === keywords.toString()
+        )
+
+        /**
+         * 共通動作
+         */
+        // ページ先頭にスクロール
+        if (themeRef.current) handleScrollTo(themeRef.current)
+
+        /**
+         * 一致するテーマが存在し、一致するグループは存在しない場合
+         */
+        if (sameNameTheme && !sameKeywordsGroup) {
+            newGroup.id = sameNameTheme.groups.length + 1
+            newTheme.id = sameNameTheme.id
+            newTheme.groups = [newGroup, ...sameNameTheme.groups]
+            newTheme.isNew = false
+
+            // themeArray を更新してスケルトンスクリーンを出す
+            updateThemeArray(newTheme)
+
+            // 仮想のロード時間
+            setTimeout(() => {
+                newGroup.ideas = generatedDummyIdeas
+                updateIdeas(newTheme.id, newGroup.id, generatedDummyIdeas)
+            }, 3000)
+            return
+        }
+
+        /**
+         * 一致するテーマが存在し、かつ一致するグループも存在する場合
+         */
+        if (sameNameTheme && sameKeywordsGroup) {
+            newGroup.id = sameKeywordsGroup.id
+            newGroup.isNew = false
+            newGroup.ideas = [
+                ...beforeGenerateDummyIdeas,
+                ...sameKeywordsGroup.ideas,
+            ]
+            newTheme.id = sameNameTheme.id
+            newTheme.groups = sameNameTheme.groups.map((existGroup) =>
+                existGroup.id === sameKeywordsGroup.id ? newGroup : existGroup
+            )
+            newTheme.groups = useSortGroups(newTheme.groups, newGroup.id) // 更新されたグループを先頭にソート
+            newTheme.isNew = false
+
+            // themeArray を更新してスケルトンスクリーンを出す
+            updateThemeArray(newTheme)
+
+            // 仮想のロード時間
+            setTimeout(() => {
+                // 新規のアイデアは hierarchy:3 のグループの先頭に並べたいため、orderの値が最低になるように指定する。
+                const hierarchy3Ideas = sameKeywordsGroup.ideas.filter(
+                    (idea) => idea.hierarchy === 3
+                )
+                const minOrder = hierarchy3Ideas.reduce(
+                    (acc, idea) => Math.min(acc, idea.order ?? 0),
+                    Infinity
+                )
+                const newOrder = minOrder === Infinity ? 0 : minOrder - 1
+                const newOrderedDummyIdeas: IdeaType[] =
+                    generatedDummyIdeas.map((idea) => ({
+                        ...idea,
+                        order: newOrder,
+                    }))
+
+                updateIdeas(
+                    newTheme.id,
+                    newGroup.id,
+                    newOrderedDummyIdeas,
+                    true
+                )
+            }, 3000)
+            return
+        }
+
+        /**
+         * 一致するテーマがない場合
+         */
         setThemeArray((prev) => [newTheme, ...prev])
-    }
-    const handleScrollTop = () => {
-        //テーマを生成したらページ冒頭へスクロール
-        if (themeRef.current) {
-            gsap.to(window, {
-                duration: 0.9,
-                ease: 'power2.out',
-                scrollTo: {
-                    y: themeRef.current,
-                    offsetY: 80,
-                },
+
+        // 仮想のロード時間
+        setTimeout(() => {
+            updateIdeas(newTheme.id, newGroup.id, generatedDummyIdeas)
+        }, 3000)
+
+        function updateThemeArray(newTheme: IdeaThemeType) {
+            setThemeArray((prev) => {
+                const newThemeArray = prev.map((theme) =>
+                    theme.id === newTheme.id ? newTheme : theme
+                )
+                // 更新されたテーマを先頭にソート
+                return useSortThemes(newThemeArray, newTheme.id)
             })
         }
+    }
+    const handleScrollTo = (
+        dist: HTMLElement | HTMLDivElement | HTMLUListElement | string
+    ) => {
+        gsap.to(window, {
+            duration: 0.9,
+            ease: 'power2.out',
+            scrollTo: {
+                y: dist,
+                offsetY: 104,
+            },
+        })
     }
 
     /**
@@ -120,25 +255,33 @@ const App = ({
     const updateIdeas = (
         theme_id: number,
         group_id: number,
-        ideas: IdeaType[]
+        ideas: IdeaType[],
+        addIdeas: boolean = false
     ) => {
-        // theme_id から更新対象のアイデアを含むテーマを取得
-        const newTheme = themeArray.find((theme) => theme.id === theme_id)
-        if (!newTheme) return
+        setThemeArray((prev) => {
+            // theme_id から更新対象のアイデアを含むテーマを取得
+            const newTheme = getCurrentTheme(prev, theme_id)
+            if (!newTheme) return prev
 
-        // group_id から更新対象のアイデアを含むのグループを取得し、ideas を更新
-        const newGroup = newTheme.groups.map((group) =>
-            group.id === group_id ? { ...group, ideas: ideas } : group
-        )
-        if (!newGroup) return
+            // group_id から更新対象のアイデアを含むのグループを取得し、ideas を更新
+            const newGroup = getCurrentGroup(prev, theme_id, group_id)
+            if (!newGroup) return prev
 
-        // themeArray を更新
-        newTheme.groups = newGroup
-        const newThemeArray = themeArray.map((theme) =>
-            theme.id === theme_id ? newTheme : theme
-        )
+            // ideas に含まれるアイデアと id が 一致する idea を更新
+            const updateIdeas = newGroup.ideas.map((idea) => {
+                const newIdea = ideas.find((newIdea) => newIdea.id === idea.id)
+                return idea.id === newIdea?.id ? newIdea : idea
+            })
 
-        setThemeArray(newThemeArray)
+            newTheme.groups = newTheme.groups.map((group) =>
+                group.id === group_id
+                    ? { ...group, ideas: addIdeas ? updateIdeas : ideas }
+                    : group
+            )
+            return prev.map((theme) =>
+                theme.id === theme_id ? newTheme : theme
+            )
+        })
     }
 
     /**
@@ -184,10 +327,7 @@ const App = ({
                 style={{ top: `${-homePositionShiftStore}px` }}
             >
                 <AppBar />
-                <Generator
-                    onGenerate={handleGenerate}
-                    onScrollTop={handleScrollTop}
-                />
+                <Generator onGenerate={handleGenerate} />
                 <main className="grid gap-6 px-7 pt-6 pb-20">
                     <ListSettings />
                     <div ref={themeRef} className="grid gap-16">

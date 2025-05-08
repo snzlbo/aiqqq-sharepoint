@@ -64,7 +64,7 @@ const ideaGroup = ({
     }
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        const sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+        const sortedIdeas = useSortIdeas(ideas, idea_id, pinned, s3_url)
         setIdeaArray(sortedIdeas)
         updateIdeas(id, sortedIdeas)
     }
@@ -117,17 +117,28 @@ const ideaGroup = ({
                     </div>
                 </div>
             </div>
+            {start && (
+                <div className="ideas">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                        <IdeaSkeleton key={index} type="generating" />
+                    ))}
+                </div>
+            )}
             {!start && (
                 <Flipper className="ideas" flipKey={flipKey}>
                     {filteredItems.map((idea) => (
                         <Flipped key={idea.id} flipId={idea.id}>
-                            <Idea
-                                {...idea}
-                                theme_id={theme_id}
-                                group_id={id}
-                                onUpdate={sortIdeas}
-                                onStartGenerate={startGenerate}
-                            />
+                            {idea.isNew ? (
+                                <IdeaSkeleton type="generating" />
+                            ) : (
+                                <Idea
+                                    {...idea}
+                                    theme_id={theme_id}
+                                    group_id={id}
+                                    onUpdate={sortIdeas}
+                                    onStartGenerate={startGenerate}
+                                />
+                            )}
                         </Flipped>
                     ))}
                     {filteredItems.length === 0 && (
@@ -139,13 +150,6 @@ const ideaGroup = ({
                         </div>
                     )}
                 </Flipper>
-            )}
-            {start && (
-                <div className="ideas">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                        <IdeaSkeleton key={index} type="generating" />
-                    ))}
-                </div>
             )}
         </div>
     )
