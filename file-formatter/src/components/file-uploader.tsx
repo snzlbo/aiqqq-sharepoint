@@ -15,6 +15,23 @@ export default function FileUploader() {
   const [error, setError] = useState<string | null>(null)
   const [isConverting, setIsConverting] = useState(false)
 
+  async function fetchFileAsBase64(url: string): Promise<string> {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Failed to fetch file: ${url}`);
+      const blob = await response.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      console.error(`Error fetching file ${url}:`, error);
+      return ""; // Return empty string if error occurs
+    }
+  }
+  
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setError(null)
 
@@ -55,19 +72,47 @@ export default function FileUploader() {
     },
     maxFiles: 1,
   })
-
-  const convertToJson = () => {
-    if (!csvData) return
-
-    setIsConverting(true)
-
-    // Simulate processing time for larger files
-    setTimeout(() => {
-      setJsonData(csvData)
-      setIsConverting(false)
-    }, 500)
-  }
-
+  const convertToJson = async () => {
+    if (!csvData) return;
+    setIsConverting(true);
+  
+    try {
+      const updatedJsonData = await Promise.all(
+        csvData.map(async (item: any) => {
+          const originalFileBase64 = item.original_file_path
+            ? await fetchFileAsBase64(item.original_file_path)
+            : "";
+  
+          const thumbFileBase64 = item.thumb_file_path
+            ? await fetchFileAsBase64(item.thumb_file_path)
+            : "";
+  
+          const {
+            original_file_path: _original_file_path,
+            thumb_file_path: _thumb_file_path,
+            dalle_prompt: _dalle_prompt,
+            ...rest
+          } = item;
+  
+          return {
+            ...rest,
+            img_gen_prompt: item.dalle_prompt || "",
+            group_id: null,
+            original_file: originalFileBase64,
+            thumb_file: thumbFileBase64,
+          };
+        })
+      );
+  
+      setJsonData(updatedJsonData);
+    } catch (error) {
+      console.error("Error converting files:", error);
+      setError("Error converting files to base64.");
+    } finally {
+      setIsConverting(false);
+    }
+  };
+  
   const downloadJson = () => {
     if (!jsonData) return
 
@@ -83,6 +128,8 @@ export default function FileUploader() {
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
   }
+
+  
 
   const resetAll = () => {
     setCsvData(null)
