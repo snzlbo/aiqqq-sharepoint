@@ -8,13 +8,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Upload, FileJson, Download, RefreshCw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
+interface CsvDataItem {
+  original_file_path?: string;
+  thumb_file_path?: string;
+  dalle_prompt?: string;
+  [key: string]: string | undefined;
+}
+
 export default function FileUploader() {
-  const [csvData, setCsvData] = useState<any[] | null>(null)
-  const [jsonData, setJsonData] = useState<any[] | null>(null)
+  const [csvData, setCsvData] = useState<CsvDataItem[] | null>(null)
+  const [jsonData, setJsonData] = useState<Record<string, unknown>[] | null>(null)
   const [fileName, setFileName] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
   const [isConverting, setIsConverting] = useState(false)
-  
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setError(null)
 
@@ -31,7 +38,7 @@ export default function FileUploader() {
 
     setFileName(file.name.replace('.csv', ''))
 
-    Papa.parse(file, {
+    Papa.parse<CsvDataItem>(file, {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
@@ -55,39 +62,38 @@ export default function FileUploader() {
     },
     maxFiles: 1,
   })
+
   const convertToJson = async () => {
     if (!csvData) return;
     setIsConverting(true);
-  
+
     try {
-      const updatedJsonData = await Promise.all(
-        csvData.map(async (item: any) => {
-          const {
-            original_file_path: _original_file_path,
-            thumb_file_path: _thumb_file_path,
-            dalle_prompt: _dalle_prompt,
-            ...rest
-          } = item;
-  
-          return {
-            ...rest,
-            img_gen_prompt: item.dalle_prompt || "",
-            group_id: null,
-            original_file: undefined,
-            thumb_file: undefined,
-          };
-        })
-      );
-  
+      const updatedJsonData = csvData.map((item: CsvDataItem) => {
+        const {
+          original_file_path: _original_file_path,
+          thumb_file_path: _thumb_file_path,
+          dalle_prompt: _dalle_prompt,
+          ...rest
+        } = item;
+
+        return {
+          ...rest,
+          img_gen_prompt: item.dalle_prompt || "",
+          group_id: null,
+          original_file: undefined,
+          thumb_file: undefined,
+        };
+      });
+
       setJsonData(updatedJsonData);
     } catch (error) {
       console.error("Error converting files:", error);
-      setError("Error converting files to base64.");
+      setError("Error converting files to JSON.");
     } finally {
       setIsConverting(false);
     }
   };
-  
+
   const downloadJson = () => {
     if (!jsonData) return
 
@@ -104,15 +110,12 @@ export default function FileUploader() {
     URL.revokeObjectURL(url)
   }
 
-  
-
   const resetAll = () => {
     setCsvData(null)
     setJsonData(null)
     setFileName('')
     setError(null)
   }
-
   return (
     <div className="space-y-6">
       {error && (
@@ -174,7 +177,7 @@ export default function FileUploader() {
                       <tbody className="divide-y divide-gray-200">
                         {csvData.slice(0, 5).map((row, i) => (
                           <tr key={i}>
-                            {Object.values(row).map((cell: any, j) => (
+                            {Object.values(row).map((cell: string | undefined, j) => (
                               <td key={j} className="px-3 py-2 text-xs">
                                 {String(cell)}
                               </td>
