@@ -3,7 +3,7 @@ import type { CreatePersonaDto } from '../types/Persona.types.ts'
 
 export const DummyPersonaData: CreatePersonaDto[] = [
     {
-        name: '太郎',
+        name: '高田 拓海',
         other_description: '部活も遊びも妥協しない高校生',
         profile_description: `## 基本情報
 - 名前：高田 拓海（たかだ たくみ）

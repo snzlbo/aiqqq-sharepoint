@@ -227,9 +227,10 @@ export const clearTable = async () => {
         handleRequest(promptStore.clear()),
     ])
 
-    transaction.oncomplete = () => {
-        const newTransaction = db.transaction('PromptTemplate', 'readwrite')
-        const newPromptStore = newTransaction.objectStore('PromptTemplate')
+    transaction.oncomplete = async () => {
+        await createDefaultPersonas()
+        const newTransaction = db.transaction('ExpertMode', 'readwrite')
+        const newPromptStore = newTransaction.objectStore('ExpertMode')
         newPromptStore.add({
             created_at: new Date().toISOString(),
             chat_prompt: PERSONA_CHAT_PROMPT,

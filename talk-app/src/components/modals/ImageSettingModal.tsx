@@ -31,6 +31,7 @@ const ImageSettingModal = ({
     const { t } = useTranslation()
     const prompts = useStore(currentExpertData)
     const isExpertMode = useStore(exportMode)
+    const expertData = currentExpertData.get()
     const defaultPrompt = useMemo(() => {
         return prompts?.img_gen_prompt
     }, [prompts])
@@ -152,6 +153,7 @@ const ImageSettingModal = ({
                                             </div>
                                             <div>
                                                 <Select
+                                                    defaultValue={expertData?.img_gen_model === 'imagen-3.0-generate-002' ? 'Imagen 3.0' : 'Dall-E 3'} 
                                                     options={[
                                                         {
                                                             label: 'Dall-E 3',

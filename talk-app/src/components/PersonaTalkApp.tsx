@@ -69,7 +69,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
     const hasOversizedImage = useMemo(() => {
         return images.reduce((acc, file) => {
-            if (file.size > 1 * 1024 * 1024) {
+            if (file.size > 20 * 1024 * 1024) {
                 return true
             }
             return acc
@@ -370,8 +370,16 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'center',
+                                                    backgroundColor: '#f0f0f0',
+                                                    border: 'none',
+                                                    borderRadius: '50%',
+                                                    boxShadow:
+                                                        '0 2px 4px rgba(0, 0, 0, 0.1)',
+                                                    cursor: 'pointer',
+                                                    transition:
+                                                        'background-color 0.2s',
                                                 }}
-                                                className="btn"
+                                                className="btn tonal-btn"
                                                 onClick={() => {
                                                     setImages((prevImages) => {
                                                         const updatedImages =
@@ -382,6 +390,14 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                         return updatedImages
                                                     })
                                                 }}
+                                                onMouseEnter={(e) =>
+                                                    (e.currentTarget.style.backgroundColor =
+                                                        '#e0e0e0')
+                                                }
+                                                onMouseLeave={(e) =>
+                                                    (e.currentTarget.style.backgroundColor =
+                                                        '#f0f0f0')
+                                                }
                                             >
                                                 ✕
                                             </button>
