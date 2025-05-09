@@ -78,7 +78,7 @@
     "expertModeOnModal": {
         "label": "Expert Mode",
         "text": "Please enter your password",
-        "notes": "For a password, contact the admin office: watabe.kazuhiro@dentsudigital.co.jp <br />Please enter your email address as follows. <br />【AIQQQ TALK パスワード照会】"
+        "notes": "For a password, contact the admin office: watabe.kazuhiro@dentsudigital.co.jp <br /><br />Please enter your email address as follows. <br />【AIQQQ TALK パスワード照会】"
     },
     "expertModeOffModal": {
         "label": "Turn Off Expert Mode",
