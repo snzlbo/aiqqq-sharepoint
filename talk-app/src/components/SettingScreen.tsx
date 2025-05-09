@@ -664,7 +664,6 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                             <div className="buttons">
                                 <Btn
                                     label={t('setting.common.cancel')}
-                                    color="secondly"
                                     border="gray"
                                     onClick={handleDialogModalClose}
                                 />

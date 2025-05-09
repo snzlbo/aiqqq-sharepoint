@@ -336,7 +336,6 @@ const PersonaDetail = ({
                                             label={t(
                                                 'personaDetail.closeConfirmModal.no'
                                             )}
-                                            color="secondly"
                                             border="gray"
                                             onClick={handleDialogModalClose}
                                         />
@@ -385,7 +384,6 @@ const PersonaDetail = ({
                                             label={t(
                                                 'personaDetail.removeConfirmModal.no'
                                             )}
-                                            color="secondly"
                                             border="gray"
                                             onClick={handleDialogModalClose}
                                         />

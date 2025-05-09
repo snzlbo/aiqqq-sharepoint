@@ -90,7 +90,6 @@ const ExpertExtractPromptSettingModal = ({
                                 <div className="buttons">
                                     <Btn
                                         label={t('extractPromptSetting.cancel')}
-                                        color="secondly"
                                         border="gray"
                                         onClick={handleLargeModalClose}
                                     />

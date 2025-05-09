@@ -33,6 +33,7 @@ import {
     getChatLogsByConversationId,
 } from 'src/server/database/chatlog.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import CautionShape from 'package/mock-components/shapes/CautionShape.tsx'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
@@ -250,7 +251,6 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         label={t(
                                             'personaTalk.removeConfirmModal.no'
                                         )}
-                                        color="secondly"
                                         border="gray"
                                         onClick={handleDialogModalClose}
                                     />
@@ -305,7 +305,6 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                         label={t(
                                                             'personaTalk.expertSettingModal.revert'
                                                         )}
-                                                        color="secondly"
                                                         border="gray"
                                                         onClick={() => {
                                                             setExpertPrompt(
@@ -318,25 +317,15 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         </div>
                                     </div>
                                     <div className="control">
-                                        <div className="buttons">
-                                            <Btn
-                                                label={t(
-                                                    'personaTalk.expertSettingModal.cancel'
+                                        <div className="attention">
+                                            <div className="shape">
+                                                <CautionShape />
+                                            </div>
+                                            <div>
+                                                {t(
+                                                    'common.alert.neverDisclosePrompts'
                                                 )}
-                                                color="secondly"
-                                                border="gray"
-                                                onClick={handleLargeModalClose}
-                                            />
-                                            <Btn
-                                                label={t(
-                                                    'personaTalk.expertSettingModal.save'
-                                                )}
-                                                disabled={
-                                                    expertPrompt ===
-                                                    personaData?.chat_prompt
-                                                }
-                                                onClick={onUpdateChatPrompt}
-                                            />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
