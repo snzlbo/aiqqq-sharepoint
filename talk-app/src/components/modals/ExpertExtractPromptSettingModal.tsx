@@ -6,19 +6,27 @@ import { useTranslation } from 'react-i18next'
 import { useStore } from '@nanostores/react'
 import { currentExpertData } from '@store/store.ts'
 import useAnimationClose from 'package/hooks/useAnimationClose'
+import CautionShape from 'package/mock-components/shapes/CautionShape'
+import type { CreatePersonaDto } from 'src/types/Persona.types'
 
 interface ExpertExtractPromptSettingProps {
+    extractionPrompt: string
+    setExtractionPrompt: (prompt: string) => void
     isOpened: boolean
     setIsOpened: (isOpened: boolean) => void
 }
 const ExpertExtractPromptSettingModal = ({
+    extractionPrompt,
+    setExtractionPrompt,
     isOpened,
     setIsOpened,
 }: ExpertExtractPromptSettingProps) => {
     const { t } = useTranslation()
     const prompts = useStore(currentExpertData)
     const defaultPrompt = prompts?.gemini_extract_text_prompt ?? ''
-    const [prompt, setPrompt] = useState(defaultPrompt)
+    const [prompt, setPrompt] = useState(
+        extractionPrompt === '' ? defaultPrompt : extractionPrompt
+    )
 
     return (
         <div>
@@ -85,6 +93,14 @@ const ExpertExtractPromptSettingModal = ({
                                 )}
                             </div> */}
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t('common.alert.neverDisclosePrompts')}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t('extractPromptSetting.cancel')}
@@ -95,6 +111,7 @@ const ExpertExtractPromptSettingModal = ({
                                         label={t('extractPromptSetting.save')}
                                         onClick={() => {
                                             setIsOpened(false)
+                                            setExtractionPrompt(prompt)
                                         }}
                                     />
                                 </div>
@@ -103,7 +120,7 @@ const ExpertExtractPromptSettingModal = ({
                     )}
                     onModalClose={() => {
                         setIsOpened(false)
-                        setPrompt(defaultPrompt)
+                        setPrompt(extractionPrompt)
                     }}
                 />
             )}

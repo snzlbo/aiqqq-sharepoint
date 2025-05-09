@@ -28,6 +28,7 @@ import { answer } from 'src/server/utils/chatApi.ts'
 import type { Chatlog } from 'src/types/Chatlog.types.ts'
 import { useTranslation } from 'react-i18next'
 import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
+import CrossShape from 'package/mock-components/shapes/CrossShape.tsx'
 
 interface PersonaTalkAppProp {
     isCloseAnimating: boolean
@@ -68,12 +69,8 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
     }
 
     const hasOversizedImage = useMemo(() => {
-        return images.reduce((acc, file) => {
-            if (file.size > 20 * 1024 * 1024) {
-                return true
-            }
-            return acc
-        }, false)
+        const totalSize = images.reduce((acc, file) => acc + file.size, 0)
+        return totalSize > 20 * 1024 * 1024
     }, [images])
 
     useEffect(() => {
@@ -225,6 +222,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
 
         // 通常モードの場合
         if (event.key === 'Enter') {
+            if (hasOversizedImage) return
             // IME変換中なら送信処理をスキップ
             if (isComposing) {
                 return
@@ -399,7 +397,7 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                                         '#f0f0f0')
                                                 }
                                             >
-                                                ✕
+                                                <CrossShape />
                                             </button>
                                             <figure
                                                 style={{

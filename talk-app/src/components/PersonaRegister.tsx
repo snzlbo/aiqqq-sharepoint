@@ -66,6 +66,9 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const [isCloseConfirmModalOpened, setIsCloseConfirmModalOpened] =
         useState(false)
     const [isExtractedOnce, setIsExtractedOnce] = useState(false)
+    const [extractionPrompt, setExtractionPrompt] = useState(
+        expertData?.gemini_extract_text_prompt ?? ''
+    )
     const [groupName, setGroupName] = useState<string | null>(null)
 
     //isFileModeがtrueかどうかで使用する状態を切り替える
@@ -81,9 +84,13 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         () => (isFileMode ? filePrompt : manualPrompt),
         [isFileMode, filePrompt, manualPrompt]
     )
-    const extractionPrompt = useMemo(() => {
-        return expertData?.gemini_extract_text_prompt ?? ''
-    }, [expertData])
+    // const extractionPrompt = useMemo(() => {
+    //     return (
+    //         draft?.img_gen_prompt ??
+    //         expertData?.gemini_extract_text_prompt ??
+    //         ''
+    //     )
+    // }, [expertData, draft])
 
     const imageGenPrompt = useMemo(() => {
         return expertData?.img_gen_prompt ?? ''
@@ -202,7 +209,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
             .then(async (imagePrompt: string) => {
                 const generatedBlob = await generateImage(
                     imagePrompt,
-                    expertData?.img_gen_model ?? 'dall-e-3',
+                    draft?.img_gen_prompt ?? 'dall-e-3',
                     signal
                 )
                 const personal_info_extract_prompt = `${EXTRACT_NAME_DESC_PROMPT}\n${profile_description}`
@@ -240,11 +247,12 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     }
 
     const handleRegisterSubmit = () => {
-        if (draft)
+        if (draft) {
             onCreate(
                 { ...draft, profile_description: prompt },
                 groupName ?? undefined
             )
+        }
         handleClose()
     }
 
@@ -540,6 +548,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     )}
 
                     <ExpertExtractPromptSettingModal
+                        extractionPrompt={extractionPrompt}
+                        setExtractionPrompt={setExtractionPrompt}
                         isOpened={isExpertSettingModalOpened}
                         setIsOpened={setIsExpertSettingModalOpened}
                     />

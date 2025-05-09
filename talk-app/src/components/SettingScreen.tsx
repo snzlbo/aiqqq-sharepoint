@@ -162,7 +162,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     useEffect(() => {
         if (!isExpertModeOnModalOpened) {
             setExpertModePassword('')
-        } 
+        }
     }, [isExpertModeOnModalOpened])
 
     return (
@@ -273,7 +273,13 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                             )}
                                                             onClick={async () => {
                                                                 await clearTable()
-                                                                await fetch()
+                                                                // TODO refactor
+                                                                setTimeout(
+                                                                    async () => {
+                                                                        await fetch()
+                                                                    },
+                                                                    100
+                                                                )
                                                                 handleDialogModalClose()
                                                             }}
                                                         />
@@ -438,7 +444,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                     'setting.defaultImageGenerationModel.label'
                                                 )}
                                             </div>
-                                            
+
                                             <div>
                                                 {isExpertMode && (
                                                     <Select
