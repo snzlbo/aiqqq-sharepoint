@@ -14,23 +14,6 @@ export default function FileUploader() {
   const [fileName, setFileName] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
   const [isConverting, setIsConverting] = useState(false)
-
-  async function fetchFileAsBase64(url: string): Promise<string> {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`Failed to fetch file: ${url}`);
-      const blob = await response.blob();
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    } catch (error) {
-      console.error(`Error fetching file ${url}:`, error);
-      return ""; // Return empty string if error occurs
-    }
-  }
   
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setError(null)
@@ -79,14 +62,6 @@ export default function FileUploader() {
     try {
       const updatedJsonData = await Promise.all(
         csvData.map(async (item: any) => {
-          const originalFileBase64 = item.original_file_path
-            ? await fetchFileAsBase64(item.original_file_path)
-            : "";
-  
-          const thumbFileBase64 = item.thumb_file_path
-            ? await fetchFileAsBase64(item.thumb_file_path)
-            : "";
-  
           const {
             original_file_path: _original_file_path,
             thumb_file_path: _thumb_file_path,
@@ -98,8 +73,8 @@ export default function FileUploader() {
             ...rest,
             img_gen_prompt: item.dalle_prompt || "",
             group_id: null,
-            original_file: originalFileBase64,
-            thumb_file: thumbFileBase64,
+            original_file: undefined,
+            thumb_file: undefined,
           };
         })
       );
