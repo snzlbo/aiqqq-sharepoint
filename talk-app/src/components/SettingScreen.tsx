@@ -162,7 +162,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     useEffect(() => {
         if (!isExpertModeOnModalOpened) {
             setExpertModePassword('')
-        }
+        } 
     }, [isExpertModeOnModalOpened])
 
     return (
@@ -444,7 +444,6 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                     'setting.defaultImageGenerationModel.label'
                                                 )}
                                             </div>
-
                                             <div>
                                                 {isExpertMode && (
                                                     <Select
