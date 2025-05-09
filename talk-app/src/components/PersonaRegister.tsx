@@ -84,13 +84,13 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         () => (isFileMode ? filePrompt : manualPrompt),
         [isFileMode, filePrompt, manualPrompt]
     )
-    // const extractionPrompt = useMemo(() => {
-    //     return (
-    //         draft?.img_gen_prompt ??
-    //         expertData?.gemini_extract_text_prompt ??
-    //         ''
-    //     )
-    // }, [expertData, draft])
+    useEffect(() => {
+        setExtractionPrompt(
+            draft?.img_gen_prompt ??
+                expertData?.gemini_extract_text_prompt ??
+                ''
+        )
+    }, [expertData, draft])
 
     const imageGenPrompt = useMemo(() => {
         return expertData?.img_gen_prompt ?? ''
