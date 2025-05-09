@@ -18,9 +18,7 @@ const ExpertExtractPromptSettingModal = ({
     const { t } = useTranslation()
     const prompts = useStore(currentExpertData)
     const defaultPrompt = prompts?.gemini_extract_text_prompt ?? ''
-    const defaultFormat = prompts?.format_extraction_prompt ?? ''
     const [prompt, setPrompt] = useState(defaultPrompt)
-    const [format, setFormat] = useState(defaultFormat)
 
     return (
         <div>
@@ -58,7 +56,7 @@ const ExpertExtractPromptSettingModal = ({
                                     </div>
                                 )}
                             </div>
-                            <p className="prompt-label">
+                            {/* <p className="prompt-label">
                                 {t('extractPromptSetting.format.label')}
                             </p>
                             <div className="ModalProps--promptField">
@@ -85,7 +83,7 @@ const ExpertExtractPromptSettingModal = ({
                                         />
                                     </div>
                                 )}
-                            </div>
+                            </div> */}
                             <div className="control">
                                 <div className="buttons">
                                     <Btn
@@ -95,7 +93,9 @@ const ExpertExtractPromptSettingModal = ({
                                     />
                                     <Btn
                                         label={t('extractPromptSetting.save')}
-                                        onClick={handleLargeModalClose}
+                                        onClick={() => {
+                                            setIsOpened(false)
+                                        }}
                                     />
                                 </div>
                             </div>
@@ -104,7 +104,6 @@ const ExpertExtractPromptSettingModal = ({
                     onModalClose={() => {
                         setIsOpened(false)
                         setPrompt(defaultPrompt)
-                        setFormat(defaultFormat)
                     }}
                 />
             )}

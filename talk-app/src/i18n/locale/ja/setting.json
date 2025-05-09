@@ -17,7 +17,7 @@
         "label": "ペルソナを全て削除する",
         "text": "削除すると元に戻すことができません。 また、プリセットのペルソナは削除されません。 よろしいですか？",
         "button": {
-            "label": "消去",
+            "label": "削除",
             "no": "いいえ",
             "confirm": "はい"
         }
@@ -78,7 +78,7 @@
     "expertModeOnModal": {
         "label": "エキスパートモード",
         "text": "パスワードを入力してください",
-        "notes": "パスワードの発行は事務局にお問い合わせください。<br />aiqqqstudio@dentsu.co.jp"
+        "notes": "パスワードの発行は事務局にお問い合わせください。<br />watabe.kazuhiro@dentsudigital.co.jp<br /> <br />メールの件名は以下の通り記載してください。<br />【AIQQQ TALK パスワード照会】"
     },
     "expertModeOffModal": {
         "label": "エキスパートモードをOFFにする",

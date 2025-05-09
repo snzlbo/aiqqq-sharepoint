@@ -8,7 +8,7 @@
             },
             "q2": {
                 "q": "Are there any restrictions on external use? ",
-                "a": "To ensure consistent quality and pricing, please contact <l>aiqqqstudio@dentsu.co.jp</l> if you plan to use the service for workshops or consulting."
+                "a": "To ensure consistent quality and pricing, please contact <l>watabe.kazuhiro@dentsudigital.co.jp</l> if you plan to use the service for workshops or consulting."
             },
             "q3": {
                 "q": "What about pricing and plans?",
@@ -58,7 +58,7 @@
         "questions": {
             "q1": {
                 "q": "What is Expert Mode?",
-                "a": "Expert Mode lets you edit persona-generation, chat, and profile-image prompts. Turn it on if you want to customise prompts yourself. A password is required; request one by emailing <l>aiqqqstudio@dentsu.co.jp</l>"
+                "a": "Expert Mode lets you edit persona-generation, chat, and profile-image prompts. Turn it on if you want to customise prompts yourself. A password is required; request one by emailing <l>watabe.kazuhiro@dentsudigital.co.jp </l>"
             },
             "q2": {
                 "q": "Can prompts edited in Expert Mode be reverted?",

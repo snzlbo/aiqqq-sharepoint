@@ -132,7 +132,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
+                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),
@@ -332,7 +332,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
+                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),
@@ -424,7 +424,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
+                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),
