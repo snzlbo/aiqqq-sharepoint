@@ -1,6 +1,7 @@
 {
     "common": {
-        "exportPPT": "Export (ppt)"
+        "exportPPT": "Export (ppt)",
+        "copy": "Copy"
     },
     "theme": {
         "label": "theme"

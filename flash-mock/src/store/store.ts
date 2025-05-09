@@ -55,6 +55,8 @@ export const onboardingOpened = atom<boolean>(false)
 
 export const showOptionalOnboarding = atom<boolean>(true)
 
+export const clipboardText = atom<string>('')
+
 export const exportMode = atom<boolean>(false)
 
 export const language = atom<'ja' | 'en'>('ja')

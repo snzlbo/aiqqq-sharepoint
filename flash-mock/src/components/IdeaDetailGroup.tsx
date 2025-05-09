@@ -12,17 +12,22 @@ import {
     ideaDetailGroupOpened,
     ideaDetailGroupClosing,
     filterStatus,
+    clipboardText,
 } from '@store/store.ts'
 import useAnimationClose from 'package/hooks/useAnimationClose.ts'
 import type { IdeaThemeType, IdeaType } from '../types/idea.types.ts'
 import IdeaDetail from '@components/IdeaDetail'
 import ArrowShape from 'package/mock-components/shapes/ArrowShape'
+import CautionShape from 'package/mock-components/shapes/CautionShape'
+import Btn from 'package/mock-components/Btn'
+import DialogModal from 'package/mock-components/DialogModal'
 import { useSortIdeas } from '../hooks/useSortIdeas.ts'
 import {
     getCurrentTheme,
     getCurrentGroup,
 } from '../hooks/useGetCurrentObjects.ts'
 import { useStore } from '@nanostores/react'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface IdeaDetailGroupProps {
     themeArray: IdeaThemeType[]
@@ -39,6 +44,7 @@ const IdeaDetailGroup = ({
     onGenerateImage,
     onShowImage,
 }: IdeaDetailGroupProps) => {
+    const { t } = useTranslation()
     const filteredIdeas = () => {
         switch (filterStatus.get()) {
             case 'bookmark':
@@ -78,6 +84,8 @@ const IdeaDetailGroup = ({
     const [localIdeas, setLocalIdeas] = useState<IdeaType[]>([
         ...filteredIdeas(),
     ])
+    const [isPromptCopyModalOpened, setIsPromptCopyModalOpened] =
+        useState(false)
 
     useEffect(() => {
         // マウント時、currentItemId に対応するスライドへ移動
@@ -168,6 +176,11 @@ const IdeaDetailGroup = ({
         }
     }, [])
 
+    const copyToClipBoard = (prompt: string) => {
+        if (!navigator.clipboard) return
+        navigator.clipboard.writeText(prompt).then(() => console.log(prompt))
+    }
+
     return (
         <div
             className={`Modal ${isCloseAnimating ? 'Modal--close' : 'Modal--open'}`}
@@ -236,6 +249,9 @@ const IdeaDetailGroup = ({
                                                         onGenerateImage
                                                     }
                                                     onShowImage={onShowImage}
+                                                    setIsPromptCopyModalOpened={
+                                                        setIsPromptCopyModalOpened
+                                                    }
                                                 />
                                             </div>
                                         </SwiperSlide>
@@ -263,6 +279,48 @@ const IdeaDetailGroup = ({
                         )}
                 </div>
             </div>
+
+            {/* 以下、モーダル要素 */}
+            {isPromptCopyModalOpened && (
+                <DialogModal
+                    message={
+                        <div className="ModalProps--attention">
+                            <div className="head">
+                                <div className="shape">
+                                    <CautionShape />
+                                </div>
+                                <div className="text-sm">
+                                    {t('onboarding.requireSlide.heading')}
+                                </div>
+                            </div>
+                            <div className="texts">
+                                <p>
+                                    <Trans
+                                        i18nKey={
+                                            'common.alert.neverDisclosePrompts'
+                                        }
+                                    />
+                                </p>
+                            </div>
+                        </div>
+                    }
+                    control={(handleDialogModalClose) => (
+                        <div className="buttons">
+                            <Btn
+                                label={t('idea.common.copy')}
+                                onClick={() => {
+                                    copyToClipBoard(clipboardText.get())
+                                    handleDialogModalClose()
+                                }}
+                            />
+                        </div>
+                    )}
+                    onModalClose={() => {
+                        setIsPromptCopyModalOpened(false)
+                    }}
+                    keepBackfaceScrollingState={true}
+                />
+            )}
         </div>
     )
 }
