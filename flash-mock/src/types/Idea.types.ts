@@ -44,4 +44,5 @@ export interface IdeaType {
     isNew?: boolean
     flipProps?: object
     created_date: string
+    keywords: string[]
 }

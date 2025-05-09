@@ -133,7 +133,7 @@ const IdeaDetailGroup = ({
 
     return (
         <div
-            className={`Modal ${isCloseAnimating ? 'Modal--open' : 'Modal--close'}`}
+            className={`Modal ${isCloseAnimating ? 'Modal--close' : 'Modal--open'}`}
             onAnimationEnd={handleAnimationEnd}
         >
             <div className="inner inner--IdeaDetailGroup">

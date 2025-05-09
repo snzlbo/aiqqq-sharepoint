@@ -20,8 +20,6 @@ import { useStore } from '@nanostores/react'
 import { type IdeaThemeType, type IdeaType } from '../types/idea.types.ts'
 import AppBar from '@components/AppBar'
 import FaqScreen from '@components/FaqScreen'
-import EditPromptScreen from '@components/EditPromptScreen'
-import EditImagePromptScreen from '@components/EditImagePromptScreen'
 import SettingScreen from '@components/SettingScreen'
 import { useBackfaceScrolling } from 'package/hooks/useBackfaceScrolling.ts'
 import Generator from '@components/Generator'
@@ -155,15 +153,41 @@ const App = ({
         const updatedThemeArray: IdeaThemeType[] = themeArray.map(theme => {
             if (theme.id === cloneIdeaIdState) {
                 let groups = theme.groups
-                const newUpdatedGroup = {
-                    id: 10000,
-                    keywords: selectedKeywords,
-                    isNew: true,
-                    ideas: AdditionalIdeas,
-                    themeName: ""
+
+                const sameKeyword = groups.filter((group) => {
+                    return selectedKeywords.length === group.keywords.length && selectedKeywords.every(keyword => group.keywords.includes(keyword))
+                })
+
+                if (sameKeyword.length > 0) {
+                    groups = groups.map((group) => {
+                        if (selectedKeywords.length === group.keywords.length) {
+                            const allMatch = selectedKeywords.every(keyword => group.keywords.includes(keyword));
+                            if (allMatch) {
+                                return {
+                                    ...group,
+                                    isNew: true,
+                                    ideas: [...AdditionalIdeas, ...group.ideas]
+                                }
+                            }
+                        }
+                        return {
+                            ...group
+                        }
+                    })
+                } else {
+                    const newUpdatedGroup = {
+                        id: 10000,
+                        keywords: selectedKeywords,
+                        isNew: true,
+                        ideas: AdditionalIdeas,
+                        themeName: ""
+                    }
+                    groups = [newUpdatedGroup, ...groups]
                 }
-                groups = [newUpdatedGroup, ...groups]
-                
+
+                groups = groups.sort((a, b) => {
+                    return (b.isNew === true ? 1 : 0) - (a.isNew === true ? 1 : 0);
+                });
                 return {
                     ...theme, 
                     groups,
@@ -172,8 +196,10 @@ const App = ({
             }
             return theme
         })
+        console.log("updatedThemeArray: ", updatedThemeArray)
         themeArrayStore.set(updatedThemeArray)
-        await startGenerateSameIdeas(generation)
+        if (themeRef.current) handleScrollTo(themeRef.current)
+        await startGenerateSameIdeas(generation, selectedKeywords)
     }
     
 
@@ -185,11 +211,12 @@ const App = ({
             console.log("Theme is required");
             return;
         }
-        const isExistTheme = await findDuplicatedGenerations(theme, keywords)
+        const sameNameTheme = await findDuplicatedGenerations(theme, keywords)
+        
         setIsProcessing(true)
         try {
-            if (isExistTheme !== false) {
-                await handleGenerateSameIdeas(keywords, isExistTheme as number)
+            if (sameNameTheme.length > 0) {
+                await handleGenerateSameIdeas(keywords, sameNameTheme[0].id)
             } else {
                 const newTheme: IdeaThemeType = {
                     id: 10000,
@@ -206,6 +233,7 @@ const App = ({
                     isNew: true,
                 }
                 themeArrayStore.set([newTheme, ...themeArray])
+                if (themeRef.current) handleScrollTo(themeRef.current)
                 await generateIdeas({
                     theme,
                     keywords
@@ -219,18 +247,17 @@ const App = ({
         setIsProcessing(false)
     }
 
-    const handleScrollTop = () => {
-        //テーマを生成したらページ冒頭へスクロール
-        if (themeRef.current) {
-            gsap.to(window, {
-                duration: 0.9,
-                ease: 'power2.out',
-                scrollTo: {
-                    y: themeRef.current,
-                    offsetY: 80,
-                },
-            })
-        }
+    const handleScrollTo = (
+        dist: HTMLElement | HTMLDivElement | HTMLUListElement | string
+    ) => {
+        gsap.to(window, {
+            duration: 0.9,
+            ease: 'power2.out',
+            scrollTo: {
+                y: dist,
+                offsetY: 104,
+            },
+        })
     }
 
     /**
@@ -297,7 +324,6 @@ const App = ({
                 <AppBar />
                 <Generator
                     onGenerate={handleGenerate}
-                    onScrollTop={handleScrollTop}
                 />
                 <main className="grid gap-6 px-7 pt-6 pb-20">
                     <ListSettings />
@@ -325,10 +351,7 @@ const App = ({
                     onShowImage={onShowImage}
                 />
             )}
-            
             <FaqScreen />
-            <EditPromptScreen />
-            <EditImagePromptScreen />
             <SettingScreen />
             {isOnboardingOpenedStore && <Onboarding />}
         </div>

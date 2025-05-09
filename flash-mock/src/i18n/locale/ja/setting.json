@@ -67,7 +67,7 @@
     "expertModeOnModal": {
         "label": "エキスパートモード",
         "text": "パスワードを入力してください",
-        "notes": "パスワードの発行は事務局にお問い合わせください。<br />aiqqqstudio@dentsu.co.jp"
+        "notes": "パスワードの発行は事務局にお問い合わせください。<br />watabe.kazuhiro@dentsudigital.co.jp<br /><br />メールの件名は以下の通り記載してください。<br />【AIQQQ FLASH パスワード照会】"
     },
     "expertModeOffModal": {
         "label": "エキスパートモードをOFFにする",

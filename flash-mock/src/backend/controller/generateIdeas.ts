@@ -62,7 +62,8 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
             created_date: new Date().toLocaleString(),
-            updated_date: new Date().toLocaleString()
+            updated_date: new Date().toLocaleString(),
+            keywords: keywords
           };
           const bannerId = await insertBanner(bannerData);
           return { ...bannerData, id: bannerId };

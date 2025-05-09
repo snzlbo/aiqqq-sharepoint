@@ -24,7 +24,7 @@ export const generateSameIdeas = async (generationId: number) => {
     return generation
 }
 
-export const startGenerateSameIdeas = async (generation: Generation) => {
+export const startGenerateSameIdeas = async (generation: Generation, keywords: string[]) => {
   try {
     const defaultParams = await getLastPromptTemplate();
 
@@ -63,7 +63,8 @@ export const startGenerateSameIdeas = async (generation: Generation) => {
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
             created_date: new Date().toLocaleString(),
-            updated_date: new Date().toLocaleString()
+            updated_date: new Date().toLocaleString(),
+            keywords: keywords
           };
 
           const bannerId = await insertBanner(bannerData);

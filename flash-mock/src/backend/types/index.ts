@@ -55,9 +55,10 @@ export interface Banner extends BaseEntity {
   updated_date: string;
   image_generated: boolean;
   pinned: boolean;
-  s3_url?: string
-  loaded?: boolean
-  hierarchy: number
+  s3_url?: string;
+  loaded?: boolean;
+  hierarchy: number;
+  keywords: string[];
 }
 
 export interface CreateBannerDto {
@@ -68,6 +69,7 @@ export interface CreateBannerDto {
   image_prompt: string;
   score: string;
   image_file?: Blob | ArrayBuffer | null;
+  keywords: string[];
 }
 export interface UpdateBannerDto {
   name?: string;

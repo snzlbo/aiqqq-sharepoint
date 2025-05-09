@@ -6,10 +6,10 @@ import {
     homePositionShift,
     settingOpened,
     faqOpened,
-    editPromptOpened,
-    editImagePromptOpened,
     additionalKeywordsInput,
 } from '@store/store.ts'
+import LargeModal from 'package/mock-components/LargeModal'
+import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import Btn from 'package/mock-components/Btn'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import Select from 'package/mock-components/Select'
@@ -23,12 +23,15 @@ import {
   updateLastDataLanguage as setLanguage,
   updateLastDataImageModel as setImageModel,
   getLastPromptTemplate,
+  updateLastDataIdeaPrompt,
+  updateLastDataImagePrompt,
   resetSettings
 } from "@backend/database/prompt.ts";
-import type { IdeaImageModelType, IdeaModelType } from '@backend/types'
+import type { IdeaImageModelType, IdeaModelType, PromptTemplate } from '@backend/types'
 import { deleteAllNotPinnedBanners } from '@backend/database/pin'
 import { countBanner, countPinnedBanner, deleteAllBanners } from '@backend/database/banner'
 import { checkPassword } from '@backend/utils/expertMode'
+import { defaultPrompt } from "@backend/static/defaultPrompt"
 import { TALK_URL } from 'astro:env/client'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -43,6 +46,14 @@ const SettingScreen = () => {
         useState(false)
     const [isLogoutModalOpened, setIsLogoutModalOpened] =
         useState(false)
+    const [isEditPromptOpened, setIsEditPromptOpened] =
+        useState(false)
+    const [isEditImagePromptOpened, setIsEditImagePromptOpened] =
+        useState(false)
+    const [ideaPrompt, setIdeaPrompt] = useState('')
+    const [imageIdeaPrompt, setImageIdeaPrompt] = useState('')
+    const [defaultPromptTemplate, setDefaultPromptTemplate] = useState<PromptTemplate | null>()
+
     const [deleteModalStatus, setDeleteModalStatus] =
         useState<string | null>(null);
     const [bannerNumber, setBannerNumber] =
@@ -53,14 +64,18 @@ const SettingScreen = () => {
     const [selectedModel, setSelectedModelState] = useState<IdeaModelType | undefined>(undefined);
     const [selectedLanguage, setSelectedLanguageState] = useState<string | undefined>(undefined);
     const [selectedImage, setSelectedImageState] = useState<IdeaImageModelType | undefined>(undefined);
+    const isSettingOpened = useStore(settingOpened)
 
     useEffect(() => {
         getLastPromptTemplate().then(settings => {
             setSelectedModelState(settings.idea_model)
             setSelectedImageState(settings.image_model)
             setSelectedLanguageState(settings.language)
+            setIdeaPrompt(settings.idea_prompt)
+            setImageIdeaPrompt(settings.image_prompt)
+            setDefaultPromptTemplate(settings)
         });;
-    }, []);
+    }, [isSettingOpened, isEditPromptOpened, isEditImagePromptOpened]);
 
     useEffect(() => {
         const storedPassword = localStorage.getItem('expertModePassword');
@@ -158,14 +173,13 @@ const SettingScreen = () => {
         },
     ];
 
-    const isSettingOpened = useStore(settingOpened)
     const [expertMode, setExpertMode] = useState(false)
     const { loadGenerations } = useTheme()
     
 
     const onBeforeClose = () => {
         useCrossFadeOutSetting(settingRef, homePositionShift)
-        if (!faqOpened.get() && !editPromptOpened.get() && !editImagePromptOpened.get()) {
+        if (!faqOpened.get()) {
             homeOpened.set(true)
         } else {
             window.scrollTo(0, 0)
@@ -183,16 +197,6 @@ const SettingScreen = () => {
         faqOpened.set(true)
         handleClose()
     }
-    
-    const handleIdeaPromptOpen = () => {
-        editPromptOpened.set(true)
-        handleClose()
-    }
-
-    const handleImagePromptOpen = () => {
-        editImagePromptOpened.set(true)
-        handleClose()
-    }
 
     const handleExpertMode = (newValue: boolean) => {
         if (newValue) {
@@ -201,6 +205,7 @@ const SettingScreen = () => {
             setIsExpertModeOffModalOpened(true)
         }
     }
+
     const handleDelete = async (status: string) => {
         let bannerNumber = await countBanner()
         const pinnedBannerNumber = await countPinnedBanner()
@@ -214,6 +219,7 @@ const SettingScreen = () => {
         }
         setBannerNumber(pinnedBannerNumber)
     }
+
     const handleDeleteAllBanners = async () => {
         await deleteAllGenerations()
         await deleteAllBanners()
@@ -263,6 +269,26 @@ const SettingScreen = () => {
             setSelectedLanguageState(settings.language)
         });;
         
+    }
+
+    const revertIdeaDefaultPrompt = async () => {
+        setIdeaPrompt(defaultPrompt.idea_prompt);
+        // await updateLastDataIdeaPrompt({ idea_prompt: defaultPrompt.idea_prompt })
+    }
+
+    const revertImageDefaultPrompt = async () => {
+        setImageIdeaPrompt(defaultPrompt.image_prompt);
+        // await updateLastDataImagePrompt({ image_prompt: defaultPrompt.image_prompt })
+    }
+
+    const saveIdeaPrompt = async () => {
+        await updateLastDataIdeaPrompt({ idea_prompt: ideaPrompt })
+        setIsEditPromptOpened(false)
+    }
+
+    const saveImagePrompt = async () => {
+        await updateLastDataImagePrompt({ image_prompt: imageIdeaPrompt })
+        setIsEditImagePromptOpened(false)
     }
 
     return (
@@ -387,7 +413,9 @@ const SettingScreen = () => {
                                                     color="secondly"
                                                     border="gray"
                                                     disabled={!expertMode}
-                                                    onClick={handleIdeaPromptOpen}
+                                                    onClick={() => {
+                                                        setIsEditPromptOpened(true)
+                                                    }}
                                                 />)}
                                             </div>
                                         </li>
@@ -430,7 +458,9 @@ const SettingScreen = () => {
                                                     color="secondly"
                                                     border="gray"
                                                     disabled={!expertMode}
-                                                    onClick={handleImagePromptOpen}
+                                                    onClick={() => {
+                                                        setIsEditImagePromptOpened(true)
+                                                    }}
                                                 />)}
                                             </div>
                                         </li>
@@ -653,6 +683,121 @@ const SettingScreen = () => {
                     )}
                     onModalClose={() => {
                         setIsExpertModeOffModalOpened(false)
+                    }}
+                />
+            )}
+
+            {isEditPromptOpened && (
+                <LargeModal
+                    title={t('setting.editPrompt.ideaPromptEdit')}
+                    children={(handleLargeModalClose) => (
+                        <div>
+                            <div className="ModalProps--promptFieldGroup">
+                                <div className="ModalProps--promptField">
+                                    <AutoResizingTextarea
+                                        value={ideaPrompt}
+                                        onChange={(e) => {
+                                            setIdeaPrompt(e.target.value)
+                                        }}
+                                        minHeight={0} //220
+                                        maxHeight={3000}
+                                        singleLine={false}
+                                        modifier={'Textarea pb-16'}
+                                    />
+                                    {ideaPrompt !==
+                                        defaultPrompt.idea_prompt && (
+                                        <div className="reset">
+                                            <Btn
+                                                size="sm"
+                                                label={t('setting.editPrompt.revertToDefaultPrompt')}
+                                                color="secondly"
+                                                border="gray"
+                                                onClick={() => {
+                                                    revertIdeaDefaultPrompt()
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="control">
+                                <div className="buttons">
+                                    <Btn
+                                        label={t('setting.editPrompt.cancel')}
+                                        color="secondly"
+                                        border="gray"
+                                        onClick={() => {
+                                            setIsEditPromptOpened(false)
+                                        }}
+                                    />
+                                    <Btn
+                                        label={t('setting.editPrompt.save')}
+                                        disabled={ideaPrompt === defaultPromptTemplate?.idea_prompt}
+                                        onClick={saveIdeaPrompt}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    onModalClose={() => {
+                        setIsEditPromptOpened(false)
+                    }}
+                />
+            )}
+            {isEditImagePromptOpened && (
+                <LargeModal
+                    title={t('setting.editPrompt.imagePromptEdit')}
+                    children={(handleLargeModalClose) => (
+                        <div>
+                            <div className="ModalProps--promptFieldGroup">
+                                <div className="ModalProps--promptField">
+                                    <AutoResizingTextarea
+                                        value={imageIdeaPrompt}
+                                        onChange={(e) => {
+                                            setImageIdeaPrompt(e.target.value)
+                                        }}
+                                        minHeight={0} //220
+                                        maxHeight={3000}
+                                        singleLine={false}
+                                        modifier={'Textarea pb-16'}
+                                    />
+                                    {imageIdeaPrompt !==
+                                        defaultPrompt.image_prompt && (
+                                        <div className="reset">
+                                            <Btn
+                                                size="sm"
+                                                label={t('setting.editPrompt.revertToDefaultPrompt')}
+                                                color="secondly"
+                                                border="gray"
+                                                onClick={() => {
+                                                    revertImageDefaultPrompt()
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="control">
+                                <div className="buttons">
+                                    <Btn
+                                        label={t('setting.editPrompt.cancel')}
+                                        color="secondly"
+                                        border="gray"
+                                        onClick={() => {
+                                            setIsEditImagePromptOpened(false)
+                                        }}
+                                    />
+                                    <Btn
+                                        label={t('setting.editPrompt.save')}
+                                        disabled={imageIdeaPrompt === defaultPromptTemplate?.image_prompt}
+                                        onClick={saveImagePrompt}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    onModalClose={() => {
+                        setIsEditImagePromptOpened(false)
                     }}
                 />
             )}
