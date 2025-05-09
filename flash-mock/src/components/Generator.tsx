@@ -18,10 +18,9 @@ import { Trans, useTranslation } from 'react-i18next'
 
 interface GeneratorProps {
     onGenerate: (theme: string, keywords: string[]) => void
-    onScrollTop: () => void
 }
 
-const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
+const Generator = ({ onGenerate }: GeneratorProps) => {
     const { t } = useTranslation()
     const generatorRef = useRef<HTMLDivElement>(null)
     const isAppBarScrolled = useStore(AppBarScrolled)
@@ -82,7 +81,7 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
         }
         onGenerate(themeInput.get(), selectedKeywords)
         additionalKeywordsOpen.set(false)
-        onScrollTop()
+        //onScrollTop()
         BackfaceScrollingDisabled.set(false)
         setIsConfirmModalOpened(false)
     }
@@ -153,8 +152,7 @@ const Generator = ({ onGenerate, onScrollTop }: GeneratorProps) => {
                         <div className="buttons">
                             <Btn
                                 label={t('generator.confirmModal.disagree')}
-                                color="secondly"
-                                border="gray"
+                                color="gray"
                                 onClick={() => handleGenerate(false)}
                             />
                             <Btn

@@ -123,11 +123,11 @@
     }
 
     .Btn--gray {
-        @apply bg-grayscale-50 text-primary;
+        @apply bg-grayscale-100 text-primary duration-1200;
 
         @media (hover: hover) {
             &:hover {
-                @apply bg-grayscale-100;
+                @apply bg-grayscale-125;
             }
         }
     }

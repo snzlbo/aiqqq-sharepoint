@@ -20,6 +20,10 @@
             }
         }
 
+        .manual--focused {
+            @apply opacity-100 z-20;
+        }
+
         .random {
             @apply relative z-10;
             margin-left: auto;

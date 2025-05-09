@@ -26,6 +26,7 @@ import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { Trans, useTranslation } from 'react-i18next'
+import CautionShape from 'package/mock-components/shapes/CautionShape.tsx'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
@@ -198,8 +199,7 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         label={t(
                                             'personaTalk.removeConfirmModal.no'
                                         )}
-                                        color="secondly"
-                                        border="gray"
+                                        color="gray"
                                         onClick={handleDialogModalClose}
                                     />
                                     <Btn
@@ -270,13 +270,22 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                         </div>
                                     </div>
                                     <div className="control">
+                                        <div className="attention">
+                                            <div className="shape">
+                                                <CautionShape />
+                                            </div>
+                                            <div>
+                                                {t(
+                                                    'common.alert.neverDisclosePrompts'
+                                                )}
+                                            </div>
+                                        </div>
                                         <div className="buttons">
                                             <Btn
                                                 label={t(
                                                     'personaTalk.expertSettingModal.cancel'
                                                 )}
-                                                color="secondly"
-                                                border="gray"
+                                                color="gray"
                                                 onClick={handleLargeModalClose}
                                             />
                                             <Btn

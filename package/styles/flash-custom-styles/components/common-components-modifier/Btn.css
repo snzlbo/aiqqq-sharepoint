@@ -16,4 +16,16 @@
             }
         }
     }
+
+    .Btn--gray {
+        &:where(.KeywordSelector *) {
+            @apply bg-grayscale-50 text-primary;
+
+            @media (hover: hover) {
+                &:hover {
+                    @apply bg-grayscale-100;
+                }
+            }
+        }
+    }
 }

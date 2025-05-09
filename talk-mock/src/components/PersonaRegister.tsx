@@ -325,8 +325,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                             label={t(
                                                 'personaRegister.editConfirmModal.cancel'
                                             )}
-                                            color="secondly"
-                                            border="gray"
+                                            color="gray"
                                             onClick={handleDialogModalClose}
                                         />
                                         <Btn
@@ -365,8 +364,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                                             label={t(
                                                 'personaRegister.resetConfirmModal.no'
                                             )}
-                                            color="secondly"
-                                            border="gray"
+                                            color="gray"
                                             onClick={handleDialogModalClose}
                                         />
                                         <Btn

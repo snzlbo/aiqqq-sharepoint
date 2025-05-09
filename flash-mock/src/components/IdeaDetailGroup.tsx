@@ -15,9 +15,14 @@ import {
 } from '@store/store.ts'
 import useAnimationClose from 'package/hooks/useAnimationClose.ts'
 import type { IdeaThemeType, IdeaType } from '../types/idea.types.ts'
-import IdeaDetail from '@components/IdeaDetail.tsx'
+import IdeaDetail from '@components/IdeaDetail'
+import ArrowShape from 'package/mock-components/shapes/ArrowShape'
 import { useSortIdeas } from '../hooks/useSortIdeas.ts'
-import ArrowShape from 'package/mock-components/shapes/ArrowShape.tsx'
+import {
+    getCurrentTheme,
+    getCurrentGroup,
+} from '../hooks/useGetCurrentObjects.ts'
+import { useStore } from '@nanostores/react'
 
 interface IdeaDetailGroupProps {
     themeArray: IdeaThemeType[]
@@ -34,29 +39,42 @@ const IdeaDetailGroup = ({
     onGenerateImage,
     onShowImage,
 }: IdeaDetailGroupProps) => {
-    const theme = themeArray.filter(
-        (theme) => theme.id === currentIdeaThemeId.get()
-    )[0]
-    const group = theme.groups.filter(
-        (group) => group.id === currentIdeaGroupId.get()
-    )[0]
     const filteredIdeas = () => {
         switch (filterStatus.get()) {
             case 'bookmark':
-                return group.ideas.filter((idea) => idea.pinned)
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter((idea) => idea.pinned && !idea.isNew)
             case 'url':
-                return group.ideas.filter((idea) => idea.s3_url.trim() !== '')
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter(
+                    (idea) => idea.s3_url.trim() !== '' && !idea.isNew
+                )
             case 'none':
-                return group.ideas
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter((idea) => !idea.isNew)
             default:
-                return group.ideas
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter((idea) => !idea.isNew)
         }
     }
     const swiperRef = useRef<SwiperCore | null>(null)
     const swiperNextButtonRef = useRef<HTMLButtonElement>(null)
     const swiperPrevButtonRef = useRef<HTMLButtonElement>(null)
+    const themeId = useStore(currentIdeaThemeId)
+    const groupId = useStore(currentIdeaGroupId)
 
-    //
     const [localIdeas, setLocalIdeas] = useState<IdeaType[]>([
         ...filteredIdeas(),
     ])
@@ -85,9 +103,7 @@ const IdeaDetailGroup = ({
                 (localIdea) => globalMap.get(localIdea.id) ?? localIdea
             )
         })
-    }, [filteredIdeas()])
-
-    useEffect(() => {}, [ideaDetailGroupOpened])
+    }, [filterStatus.get(), themeArray])
 
     const onBeforeClose = () => {
         BackfaceScrollingDisabled.set(false)
@@ -102,18 +118,35 @@ const IdeaDetailGroup = ({
         useAnimationClose(onBeforeClose, onClose)
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        const sortedIdeas = useSortIdeas(group.ideas, idea_id, pinned, s3_url)
-        updateIdeas(theme.id, group.id, sortedIdeas)
+        const sortedIdeas = useSortIdeas(
+            getCurrentGroup(themeArray, themeId, groupId).ideas,
+            idea_id,
+            pinned,
+            s3_url
+        )
+        updateIdeas(
+            getCurrentTheme(themeArray, themeId).id,
+            getCurrentGroup(themeArray, themeId, groupId).id,
+            sortedIdeas
+        )
     }
 
     function startGenerate(idea_id: number, is_generating: boolean) {
         // idea_id で指定したアイデアの is_generating を切り替える
-        const updateIdea = group.ideas.map((idea) =>
+        const updateIdea = getCurrentGroup(
+            themeArray,
+            themeId,
+            groupId
+        ).ideas.map((idea) =>
             idea.id === idea_id
                 ? { ...idea, is_generating: is_generating }
                 : idea
         )
-        updateIdeas(theme.id, group.id, updateIdea)
+        updateIdeas(
+            getCurrentTheme(themeArray, themeId).id,
+            getCurrentGroup(themeArray, themeId, groupId).id,
+            updateIdea
+        )
     }
 
     useEffect(() => {
@@ -143,82 +176,91 @@ const IdeaDetailGroup = ({
             <div className="inner inner--IdeaDetailGroup">
                 <button className="overlay" onClick={handleClose}></button>
                 <div className="IdeaDetailGroup">
-                    {theme && group && localIdeas.length !== 0 && (
-                        <div>
-                            <Swiper
-                                className="carousel swiper-init"
-                                keyboard={{
-                                    enabled: true,
-                                    onlyInViewport: true,
-                                }}
-                                mousewheel={{
-                                    enabled: true,
-                                    forceToAxis: true,
-                                    sensitivity: 1,
-                                }}
-                                navigation={{
-                                    prevEl: swiperPrevButtonRef.current,
-                                    nextEl: swiperNextButtonRef.current,
-                                }}
-                                allowTouchMove={true}
-                                breakpoints={{
-                                    768: {},
-                                }}
-                                onSwiper={(swiper) => {
-                                    swiperRef.current = swiper
-                                }}
-                                spaceBetween={80}
-                                slidesPerView={'auto'}
-                                centeredSlides={true}
-                                threshold={5}
-                            >
-                                {localIdeas.map((idea) => (
-                                    <SwiperSlide
-                                        key={idea.id}
-                                        className="slide"
+                    {getCurrentTheme(themeArray, themeId) &&
+                        getCurrentGroup(themeArray, themeId, groupId) &&
+                        localIdeas.length !== 0 && (
+                            <div>
+                                <Swiper
+                                    className="carousel swiper-init"
+                                    keyboard={{
+                                        enabled: true,
+                                        onlyInViewport: true,
+                                    }}
+                                    mousewheel={{
+                                        enabled: true,
+                                        forceToAxis: true,
+                                        sensitivity: 1,
+                                    }}
+                                    navigation={{
+                                        prevEl: swiperPrevButtonRef.current,
+                                        nextEl: swiperNextButtonRef.current,
+                                    }}
+                                    allowTouchMove={true}
+                                    breakpoints={{
+                                        768: {},
+                                    }}
+                                    onSwiper={(swiper) => {
+                                        swiperRef.current = swiper
+                                    }}
+                                    spaceBetween={80}
+                                    slidesPerView={'auto'}
+                                    centeredSlides={true}
+                                    threshold={5}
+                                >
+                                    {localIdeas.map((idea) => (
+                                        <SwiperSlide
+                                            key={idea.id}
+                                            className="slide"
+                                        >
+                                            <div className="slide-inner">
+                                                <IdeaDetail
+                                                    theme={getCurrentTheme(
+                                                        themeArray,
+                                                        themeId
+                                                    )}
+                                                    group={getCurrentGroup(
+                                                        themeArray,
+                                                        themeId,
+                                                        groupId
+                                                    )}
+                                                    idea={{
+                                                        ...idea,
+                                                        onUpdate: sortIdeas,
+                                                        onStartGenerate:
+                                                            startGenerate,
+                                                    }}
+                                                    ideaDetailGroupClose={
+                                                        handleClose
+                                                    }
+                                                    onGenerateImage={
+                                                        onGenerateImage
+                                                    }
+                                                    onShowImage={onShowImage}
+                                                />
+                                            </div>
+                                        </SwiperSlide>
+                                    ))}
+                                </Swiper>
+
+                                <div className="navigation navigation--prev">
+                                    <button
+                                        ref={swiperPrevButtonRef}
+                                        className="btn"
                                     >
-                                        <div className="slide-inner">
-                                            <IdeaDetail
-                                                theme={theme}
-                                                group={group}
-                                                idea={{
-                                                    ...idea,
-                                                    onUpdate: sortIdeas,
-                                                    onStartGenerate:
-                                                        startGenerate,
-                                                }}
-                                                ideaDetailGroupClose={
-                                                    handleClose
-                                                }
-                                                onGenerateImage={
-                                                    onGenerateImage
-                                                }
-                                                onShowImage={onShowImage}
-                                            />
-                                        </div>
-                                    </SwiperSlide>
-                                ))}
-                            </Swiper>
+                                        <ArrowShape />
+                                    </button>
+                                </div>
 
-                            <div className="navigation navigation--prev">
-                                <button
-                                    ref={swiperPrevButtonRef}
-                                    className="btn"
-                                >
-                                    <ArrowShape />
-                                </button>
+                                <div className="navigation navigation--next">
+                                    <button
+                                        ref={swiperNextButtonRef}
+                                        className="btn"
+                                    >
+                                        <ArrowShape />
+                                    </button>
+                                </div>
                             </div>
-
-                            <div className="navigation navigation--next">
-                                <button
-                                    ref={swiperNextButtonRef}
-                                    className="btn"
-                                >
-                                    <ArrowShape />
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                        )}
                 </div>
             </div>
         </div>

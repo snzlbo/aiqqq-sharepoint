@@ -39,5 +39,6 @@ export interface IdeaType {
     onStartGenerate?: (idea_id: number, is_generating: boolean) => void
     theme_id?: number
     group_id?: number
+    isNew?: boolean
     flipProps?: object
 }
