@@ -8,9 +8,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Upload, FileJson, Download, RefreshCw } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
+interface CsvDataItem {
+  original_file_path?: string;
+  thumb_file_path?: string;
+  dalle_prompt?: string;
+  [key: string]: string | undefined;
+}
+
+
 export default function FileUploader() {
-  const [csvData, setCsvData] = useState<any[] | null>(null)
-  const [jsonData, setJsonData] = useState<any[] | null>(null)
+  const [csvData, setCsvData] = useState<CsvDataItem[] | null>(null)
+  const [jsonData, setJsonData] = useState<Record<string, unknown> | null>(null);
   const [fileName, setFileName] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
   const [isConverting, setIsConverting] = useState(false)
@@ -31,7 +39,7 @@ export default function FileUploader() {
 
     setFileName(file.name.replace('.csv', ''))
 
-    Papa.parse(file, {
+    Papa.parse<CsvDataItem>(file, {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
@@ -55,19 +63,48 @@ export default function FileUploader() {
     },
     maxFiles: 1,
   })
-
-  const convertToJson = () => {
-    if (!csvData) return
-
-    setIsConverting(true)
-
-    // Simulate processing time for larger files
-    setTimeout(() => {
-      setJsonData(csvData)
-      setIsConverting(false)
-    }, 500)
-  }
-
+  const convertToJson = async () => {
+    if (!csvData) return;
+    setIsConverting(true);
+  
+    try {
+      const updatedJsonData = csvData.map((item: CsvDataItem) => {
+        const {
+          original_file_path: _original_file_path,
+          thumb_file_path: _thumb_file_path,
+          dalle_prompt,
+          status: _status, 
+          extraction_prompt,
+          format_extraction_prompt,
+          img_gen_model,
+          img_gen_prompt,
+          ...rest
+        } = item;
+  
+        const combinedExtractionPrompt = [extraction_prompt, format_extraction_prompt].filter(Boolean).join(' ');
+  
+        return {
+          ...rest,
+          extraction_prompt: combinedExtractionPrompt,
+          ...(img_gen_model && img_gen_model.trim() !== '' ? { img_gen_model } : {}),
+          ...(img_gen_prompt && img_gen_prompt.trim() !== ''
+            ? { img_gen_prompt }
+            : dalle_prompt && dalle_prompt.trim() !== ''
+            ? { img_gen_prompt: dalle_prompt }
+            : {}),
+          original_file: undefined,
+          thumb_file: undefined,
+        };
+      });
+  
+      setJsonData({personas: updatedJsonData});
+    } catch (error) {
+      console.error("Error converting files:", error);
+      setError("Error converting files to JSON.");
+    } finally {
+      setIsConverting(false);
+    }
+  };
   const downloadJson = () => {
     if (!jsonData) return
 
@@ -90,7 +127,6 @@ export default function FileUploader() {
     setFileName('')
     setError(null)
   }
-
   return (
     <div className="space-y-6">
       {error && (
@@ -133,58 +169,64 @@ export default function FileUploader() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="csv" className="mt-4">
-              <div className="border rounded-lg p-4 max-h-60 overflow-auto">
-                <pre className="text-sm whitespace-pre-wrap">
-                  {csvData && csvData.length > 0 ? (
-                    <table className="min-w-full divide-y divide-gray-200">
-                      <thead>
-                        <tr>
-                          {Object.keys(csvData[0]).map((header, i) => (
-                            <th
-                              key={i}
-                              className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                            >
-                              {header}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-200">
-                        {csvData.slice(0, 5).map((row, i) => (
-                          <tr key={i}>
-                            {Object.values(row).map((cell: any, j) => (
-                              <td key={j} className="px-3 py-2 text-xs">
-                                {String(cell)}
-                              </td>
-                            ))}
-                          </tr>
+              <div className="border rounded-lg overflow-auto max-h-[400px]">
+                <table className="min-w-full divide-y divide-gray-200 table-fixed">
+                  <thead className="bg-gray-100 sticky top-0 z-10">
+                    <tr>
+                      {Object.keys(csvData[0]).map((header, i) => (
+                        <th
+                          key={i}
+                          className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider whitespace-nowrap overflow-hidden text-ellipsis"
+                          style={{ width: `${100 / Object.keys(csvData[0]).length}%` }}
+                        >
+                          {header.replace(/_/g, ' ')}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    {csvData.slice(0, 5).map((row, i) => (
+                      <tr key={i} className="hover:bg-gray-50 transition-colors">
+                        {Object.values(row).map((cell: string | undefined, j) => (
+                          <td
+                            key={j}
+                            className="px-4 py-3 text-sm text-gray-700 overflow-hidden text-ellipsis"
+                          >
+                            <div className="line-clamp-5 whitespace-pre-wrap">
+                              {cell ?? ''}
+                            </div>
+                          </td>
                         ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <p>No data available</p>
-                  )}
-                  {csvData && csvData.length > 5 && (
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Showing 5 of {csvData.length} rows
-                    </p>
-                  )}
-                </pre>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+              {csvData && csvData.length > 5 && (
+                <p className="text-xs text-muted-foreground mt-2 text-right">
+                  Showing 5 of {csvData.length} rows
+                </p>
+              )}
             </TabsContent>
             <TabsContent value="json" className="mt-4">
-              <div className="border rounded-lg p-4 max-h-60 overflow-auto">
-                <pre className="text-sm whitespace-pre-wrap">
-                  {jsonData
-                    ? JSON.stringify(jsonData.slice(0, 3), null, 2)
-                    : 'No JSON data yet'}
-                  {jsonData && jsonData.length > 3 && (
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Showing 3 of {jsonData.length} items
-                    </p>
-                  )}
-                </pre>
+              <div className="border rounded-lg overflow-auto max-h-[400px] bg-gray-50 p-4">
+                {jsonData && Array.isArray(jsonData.personas) ? (
+                  jsonData.personas.slice(0, 3).map((item, index) => (
+                    <div key={index} className="mb-4">
+                      <pre className="block bg-white rounded-md shadow-sm p-3 overflow-auto text-sm text-gray-700 whitespace-pre-wrap">
+                        {JSON.stringify(item, null, 2)}
+                      </pre>
+                    </div>
+                  ))
+                ) : (
+                  <span className="text-sm text-gray-500">No JSON data yet</span>
+                )}
               </div>
+              {jsonData && Array.isArray(jsonData.personas) && jsonData.personas.length > 3 && (
+                <p className="text-xs text-muted-foreground mt-2 text-right">
+                  Showing 3 of {jsonData.personas.length} items
+                </p>
+              )}
             </TabsContent>
           </Tabs>
 
