@@ -28,6 +28,7 @@ import { generateImage, image2Text } from 'src/server/utils/imageApi.ts'
 import { jsonAnswer } from 'src/server/utils/chatApi.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import { EXTRACT_NAME_DESC_PROMPT } from 'src/static/prompt.ts'
+import { getExpertMode } from 'src/server/database/expert.ts'
 
 interface PersonaRegisterProps {
     onCreate: (persona: CreatePersonaDto, group_name?: string) => Promise<void>
@@ -84,7 +85,17 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         () => (isFileMode ? filePrompt : manualPrompt),
         [isFileMode, filePrompt, manualPrompt]
     )
+
     useEffect(() => {
+        const fetchExpertData = async () => {
+            const expertData = await getExpertMode()
+            currentExpertData.set(expertData)
+        }
+        fetchExpertData()
+    }, [isPersonaRegisterOpened])
+
+    useEffect(() => {
+        console.log('expertdata', expertData?.gemini_extract_text_prompt)
         setExtractionPrompt(
             draft?.img_gen_prompt ??
                 expertData?.gemini_extract_text_prompt ??
