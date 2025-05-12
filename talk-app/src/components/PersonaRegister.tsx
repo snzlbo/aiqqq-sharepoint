@@ -95,7 +95,6 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     }, [isPersonaRegisterOpened])
 
     useEffect(() => {
-        console.log('expertdata', expertData?.gemini_extract_text_prompt)
         setExtractionPrompt(
             draft?.img_gen_prompt ??
                 expertData?.gemini_extract_text_prompt ??
