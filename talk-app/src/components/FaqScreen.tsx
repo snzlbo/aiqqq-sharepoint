@@ -132,7 +132,8 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
+                                                                        target="_blank"
+                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),
@@ -332,6 +333,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
+                                                                        target="_blank"
                                                                         href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
                                                                         className="TextLink"
                                                                     ></a>
@@ -424,6 +426,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
+                                                                        target="_blank"
                                                                         href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
                                                                         className="TextLink"
                                                                     ></a>

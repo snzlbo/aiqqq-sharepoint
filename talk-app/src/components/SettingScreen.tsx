@@ -26,6 +26,7 @@ import { clearTable } from 'src/server/database/base'
 import LargeModal from 'package/mock-components/LargeModal'
 import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
 import { FLASH_URL, TALK_URL } from 'astro:env/client'
+import CautionShape from 'package/mock-components/shapes/CautionShape'
 
 const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const { t, i18n } = useTranslation()
@@ -162,7 +163,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     useEffect(() => {
         if (!isExpertModeOnModalOpened) {
             setExpertModePassword('')
-        } 
+        }
     }, [isExpertModeOnModalOpened])
 
     return (
@@ -721,6 +722,14 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                 </div>
                             </div>
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t('common.alert.neverDisclosePrompts')}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t(
@@ -793,6 +802,14 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                 </div>
                             </div>
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t('common.alert.neverDisclosePrompts')}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t(
@@ -868,6 +885,14 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                 </div>
                             </div>
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t('common.alert.neverDisclosePrompts')}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t(

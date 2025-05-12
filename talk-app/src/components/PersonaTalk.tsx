@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     BackfaceScrollingDisabled,
     bottomAppBarOpened,
@@ -37,9 +37,12 @@ import CautionShape from 'package/mock-components/shapes/CautionShape.tsx'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
+    fetch: () => Promise<void>
 }
-const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
-    const defaultExpertPrompt = currentExpertData.get()?.chat_prompt ?? ''
+const PersonaTalk = ({ personaList, fetch }: PersonaTalkProps) => {
+    const defaultExpertPrompt = useMemo(() => {
+        return currentExpertData.get()?.chat_prompt ?? ''
+    }, [currentExpertData.get()])
 
     const { t } = useTranslation()
     const isPersonaTalkOpened = useStore(personaTalkOpened)
@@ -100,12 +103,13 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
         if (
             personaData &&
             personaData.id !== undefined &&
-            expertPrompt != personaData.chat_prompt
+            expertPrompt !== personaData.chat_prompt
         ) {
             updatePersona(personaData.id, {
                 chat_prompt: expertPrompt,
             })
                 .then(() => {
+                    fetch()
                     setIsExpertSettingModalOpened(false)
                 })
                 .catch((error) => {
@@ -326,6 +330,33 @@ const PersonaTalk = ({ personaList }: PersonaTalkProps) => {
                                                     'common.alert.neverDisclosePrompts'
                                                 )}
                                             </div>
+                                        </div>
+                                        <div className="buttons">
+                                            <Btn
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.cancel'
+                                                )}
+                                                color="gray"
+                                                onClick={() => {
+                                                    setExpertPrompt(
+                                                        personaData?.chat_prompt ||
+                                                            defaultExpertPrompt
+                                                    )
+                                                    setIsExpertSettingModalOpened(
+                                                        false
+                                                    )
+                                                }}
+                                            />
+                                            <Btn
+                                                disabled={
+                                                    expertPrompt ===
+                                                    personaData?.chat_prompt
+                                                }
+                                                label={t(
+                                                    'personaTalk.expertSettingModal.save'
+                                                )}
+                                                onClick={onUpdateChatPrompt}
+                                            />
                                         </div>
                                     </div>
                                 </div>

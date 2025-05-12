@@ -134,7 +134,7 @@ export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
 }
 
 export const createDefaultPersonas = async (): Promise<void> => {
-    const groupId = await createGroup('サンプル')
+    const groupId = await createGroup('サンプルペルソナ')
     DummyPersonaData.forEach(async (persona) => {
         await createPersona({ ...persona, group_id: groupId })
     })

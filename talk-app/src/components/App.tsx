@@ -439,7 +439,7 @@ const App = ({
                     await DeletePersona(id)
                 }}
             />
-            <PersonaTalk personaList={personaList} />
+            <PersonaTalk personaList={personaList} fetch={getPersonaList} />
             <PersonaRegister onCreate={CreatePersona} />
             <FaqScreen />
             <SettingScreen fetch={getPersonaList} />
