@@ -1,6 +1,7 @@
 {
     "common": {
-        "exportPPT": "パワーポイント出力"
+        "exportPPT": "パワーポイント出力",
+        "copy": "コピーする"
     },
     "theme": {
         "label": "theme"

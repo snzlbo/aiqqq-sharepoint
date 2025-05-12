@@ -46,4 +46,18 @@
     .ModalProps--passwordField {
         @apply grid gap-4;
     }
+
+    .ModalProps--attention {
+        .head {
+            @apply grid gap-[10px] -mt-4;
+
+            .shape {
+                @apply w-[54px] mx-auto;
+            }
+        }
+
+        .texts {
+            @apply mt-10;
+        }
+    }
 }

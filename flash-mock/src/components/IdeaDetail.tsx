@@ -3,6 +3,7 @@ import type {
     IdeaThemeType,
     IdeaType,
 } from '../types/idea.types.ts'
+import { clipboardText } from '@store/store.ts'
 import generateIcon from '@assets/images/genrate.webp'
 import BookmarkShape from '@components/shapes/BookmarkShape.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
@@ -27,6 +28,7 @@ interface IdeaDetailProps {
     ) => void
     onShowImage: (idea: IdeaType) => void
     isShowAnimatingDefault: boolean
+    setIsPromptCopyModalOpened: (isPromptCopyModalOpened: boolean) => void
 }
 
 const IdeaDetail = ({
@@ -36,7 +38,8 @@ const IdeaDetail = ({
     ideaDetailGroupClose,
     onGenerateImage,
     onShowImage,
-    isShowAnimatingDefault = false
+    isShowAnimatingDefault = false,
+    setIsPromptCopyModalOpened
 }: IdeaDetailProps) => {
     const { t } = useTranslation()
     const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
@@ -359,18 +362,24 @@ const IdeaDetail = ({
                                 color="transparent"
                                 border="gray"
                                 icon={<CopyShape />}
-                                onClick={() =>
-                                    copyToClipBoard(idea.idea_prompt)
-                                }
+                                onClick={() => {
+                                    clipboardText.set(
+                                        `ダミー。${idea.title}のアイデアプロンプト`
+                                    )
+                                    setIsPromptCopyModalOpened(true)
+                                }}
                             />
                             <Btn
                                 label={t('idea.idea.image')}
                                 color="transparent"
                                 border="gray"
                                 icon={<CopyShape />}
-                                onClick={() =>
-                                    copyToClipBoard(idea.image_prompt)
-                                }
+                                onClick={() => {
+                                    clipboardText.set(
+                                        `ダミー。${idea.title}の画像プロンプト`
+                                    )
+                                    setIsPromptCopyModalOpened(true)
+                                }}
                             />
                         </div>
                     </div>
