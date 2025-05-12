@@ -629,6 +629,14 @@ const SettingScreen = () => {
                                     i18nKey={t(
                                         'setting.expertModeOnModal.notes'
                                     )}
+                                    components={{
+                                        l: (
+                                            <a
+                                                href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
+                                                className="TextLink"
+                                            ></a>
+                                        ),
+                                    }}
                                 />
                             </p>
                         </div>

@@ -67,7 +67,7 @@
     "expertModeOnModal": {
         "label": "Expert Mode",
         "text": "Please enter your password",
-        "notes": "Please contact the administration at watabe.kazuhiro@dentsudigital.co.jp to request a password.<br /><br />Please write the subject of the email as follows:<br />[AIQQQ FLASH Password Inquiry]"
+        "notes": "Please contact the administration at <l>watabe.kazuhiro@dentsudigital.co.jp</l> to request a password.<br /><br />Please write the subject of the email as follows:<br />[AIQQQ FLASH Password Inquiry]"
     },
     "expertModeOffModal": {
         "label": "Turn Off Expert Mode",

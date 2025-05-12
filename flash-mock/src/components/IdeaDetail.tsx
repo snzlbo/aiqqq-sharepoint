@@ -174,7 +174,16 @@ const IdeaDetail = ({
             align: "left"
           });
 
-          slide.addText(idea.title || "タイトル未定", {
+          const title = "フューチャーインタラクション"
+          let descriptionY = 2.5
+          if (title?.length >= 11) {
+            descriptionY = 2.65
+          }
+          if (title?.length >= 21) {
+            descriptionY = 2.9
+          }
+
+          slide.addText(title || "タイトル未定", {
             x: textSectionX,
             y: textSectionY + 1.75,
             w: textSectionWidth,
@@ -188,7 +197,7 @@ const IdeaDetail = ({
 
           slide.addText(idea.description || "説明なし", {
             x: textSectionX,
-            y: textSectionY + 2.5,
+            y: textSectionY + descriptionY,
             w: textSectionWidth,
             h: 2,
             fontFace: "Arial",

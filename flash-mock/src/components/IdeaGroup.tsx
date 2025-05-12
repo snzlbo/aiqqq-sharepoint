@@ -196,6 +196,7 @@ const IdeaGroup = forwardRef(
             bold: false,
             align: "left"
           });
+
           const title = idea.title
           let descriptionY = 2.5
           if (title?.length >= 11) {
