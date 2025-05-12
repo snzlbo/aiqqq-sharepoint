@@ -96,7 +96,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
     useEffect(() => {
         setExtractionPrompt(
-            draft?.img_gen_prompt ??
+            draft?.format_extraction_prompt ??
                 expertData?.gemini_extract_text_prompt ??
                 ''
         )
@@ -259,7 +259,11 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     const handleRegisterSubmit = () => {
         if (draft) {
             onCreate(
-                { ...draft, profile_description: prompt },
+                {
+                    ...draft,
+                    extraction_prompt: extractionPrompt,
+                    profile_description: prompt,
+                },
                 groupName ?? undefined
             )
         }

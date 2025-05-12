@@ -59,42 +59,42 @@ export const getPersonasFromFile = async (
         reader.onload = async () => {
             try {
                 if (typeof reader.result === 'string') {
-                    const data = JSON.parse(reader.result);
-                    const personas: CreatePersonaDto[] = [];
-                    const prompts = await getExpertMode();
-        
+                    const data = JSON.parse(reader.result)
+                    const personas: CreatePersonaDto[] = []
+                    const prompts = await getExpertMode()
+
                     for (const persona of data.personas) {
-        
+                        const thumb_file = persona.profile_image_base64
+                            ? await base64ToBlob(persona.profile_image_base64)
+                            : undefined
                         const payload = {
-                            id: persona.id,
                             name: persona.name,
                             profile_description: persona.profile_description,
                             other_description: persona.other_description,
-                            created_at: persona.created_at,
-                            updated_at: persona.updated_at,
-                            status: persona.status,
-                            extraction_prompt: persona.extraction_prompt,
-                            format_extraction_prompt:
-                                persona.format_extraction_prompt || prompts?.format_extraction_prompt,
-                            chat_prompt: persona.chat_prompt || prompts?.chat_prompt,
+                            extraction_prompt:
+                                persona.extraction_prompt ||
+                                prompts?.gemini_extract_text_prompt,
+                            chat_prompt:
+                                persona.chat_prompt || prompts?.chat_prompt,
                             img_gen_model: persona.img_gen_model,
-                            img_gen_prompt: persona.img_gen_prompt,
-                            group_id: persona.group_id,
-                            original_file: undefined,
-                            thumb_file: undefined,
-                        } as CreatePersonaDto;
-        
-                        personas.push(payload);
+                            img_gen_prompt:
+                                persona.img_gen_prompt ||
+                                prompts?.img_gen_prompt,
+                            group_id: persona.group_id ?? null,
+                            thumb_file,
+                        } as CreatePersonaDto
+
+                        personas.push(payload)
                     }
-        
-                    resolve(personas);
+
+                    resolve(personas)
                 } else {
-                    reject('File content is not a string');
+                    reject('File content is not a string')
                 }
             } catch (error) {
-                reject('Error parsing JSON');
+                reject('Error parsing JSON')
             }
-        };
+        }
 
         reader.onerror = () => {
             reject('Error reading the file')
@@ -110,15 +110,20 @@ export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
             personaIds.map(async (id) => {
                 const persona = await getPersonaById(id)
                 if (persona) {
-                    const profile_image_base64 = await blobToBase64(
-                        persona.thumb_file
-                    )
+                    const profile_image_base64 = persona.thumb_file
+                        ? await blobToBase64(persona.thumb_file)
+                        : undefined
                     return {
                         id: persona.id,
                         name: persona.name,
-                        description: persona.other_description,
+                        other_description: persona.other_description,
                         profile_description: persona.profile_description,
                         model: persona.img_gen_model,
+                        extraction_prompt: persona.extraction_prompt,
+                        chat_prompt: persona.chat_prompt,
+                        img_gen_prompt: persona.img_gen_prompt,
+                        img_gen_model: persona.img_gen_model,
+                        created_at: persona.created_at,
                         profile_image_base64,
                     }
                 }
