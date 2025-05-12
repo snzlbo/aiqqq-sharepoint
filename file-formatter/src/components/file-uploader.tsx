@@ -15,9 +15,10 @@ interface CsvDataItem {
   [key: string]: string | undefined;
 }
 
+
 export default function FileUploader() {
   const [csvData, setCsvData] = useState<CsvDataItem[] | null>(null)
-  const [jsonData, setJsonData] = useState<Record<string, unknown>[] | null>(null)
+  const [jsonData, setJsonData] = useState<Record<string, unknown> | null>(null);
   const [fileName, setFileName] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
   const [isConverting, setIsConverting] = useState(false)
@@ -96,7 +97,7 @@ export default function FileUploader() {
         };
       });
   
-      setJsonData([{personas: updatedJsonData}]);
+      setJsonData({personas: updatedJsonData});
     } catch (error) {
       console.error("Error converting files:", error);
       setError("Error converting files to JSON.");
@@ -208,27 +209,25 @@ export default function FileUploader() {
               )}
             </TabsContent>
             <TabsContent value="json" className="mt-4">
-            <div className="border rounded-lg overflow-auto max-h-[400px] bg-gray-50 p-4">
-              <pre className="text-sm whitespace-pre-wrap text-gray-700">
-                {jsonData ? (
-                  jsonData.slice(0, 3).map((item, index) => (
+              <div className="border rounded-lg overflow-auto max-h-[400px] bg-gray-50 p-4">
+                {jsonData && Array.isArray(jsonData.personas) ? (
+                  jsonData.personas.slice(0, 3).map((item, index) => (
                     <div key={index} className="mb-4">
-                      <code className="block bg-white rounded-md shadow-sm p-3 overflow-auto">
+                      <pre className="block bg-white rounded-md shadow-sm p-3 overflow-auto text-sm text-gray-700 whitespace-pre-wrap">
                         {JSON.stringify(item, null, 2)}
-                      </code>
+                      </pre>
                     </div>
                   ))
                 ) : (
-                  <span>No JSON data yet</span>
+                  <span className="text-sm text-gray-500">No JSON data yet</span>
                 )}
-              </pre>
-            </div>
-            {jsonData && jsonData.length > 3 && (
-              <p className="text-xs text-muted-foreground mt-2 text-right">
-                Showing 3 of {jsonData.length} items
-              </p>
-            )}
-          </TabsContent>
+              </div>
+              {jsonData && Array.isArray(jsonData.personas) && jsonData.personas.length > 3 && (
+                <p className="text-xs text-muted-foreground mt-2 text-right">
+                  Showing 3 of {jsonData.personas.length} items
+                </p>
+              )}
+            </TabsContent>
           </Tabs>
 
           <div className="flex flex-wrap gap-3">
