@@ -59,34 +59,42 @@ export const getPersonasFromFile = async (
         reader.onload = async () => {
             try {
                 if (typeof reader.result === 'string') {
-                    const data = JSON.parse(reader.result)
-                    const personas: CreatePersonaDto[] = []
-                    const prompts = await getExpertMode()
+                    const data = JSON.parse(reader.result);
+                    const personas: CreatePersonaDto[] = [];
+                    const prompts = await getExpertMode();
+        
                     for (const persona of data.personas) {
-                        const thumb_file = await base64ToBlob(
-                            persona.profile_image_base64
-                        )
+        
                         const payload = {
-                            other_description: persona.description,
-                            img_gen_model: persona.model,
+                            id: persona.id,
                             name: persona.name,
                             profile_description: persona.profile_description,
-                            original_file: persona.id,
-                            thumb_file,
+                            other_description: persona.other_description,
+                            created_at: persona.created_at,
+                            updated_at: persona.updated_at,
+                            status: persona.status,
+                            extraction_prompt: persona.extraction_prompt,
                             format_extraction_prompt:
-                                prompts?.format_extraction_prompt,
-                            chat_prompt: prompts?.chat_prompt,
-                        } as CreatePersonaDto
-                        personas.push(payload)
+                                persona.format_extraction_prompt || prompts?.format_extraction_prompt,
+                            chat_prompt: persona.chat_prompt || prompts?.chat_prompt,
+                            img_gen_model: persona.img_gen_model,
+                            img_gen_prompt: persona.img_gen_prompt,
+                            group_id: persona.group_id,
+                            original_file: undefined,
+                            thumb_file: undefined,
+                        } as CreatePersonaDto;
+        
+                        personas.push(payload);
                     }
-                    resolve(personas)
+        
+                    resolve(personas);
                 } else {
-                    reject('File content is not a string')
+                    reject('File content is not a string');
                 }
             } catch (error) {
-                reject('Error parsing JSON')
+                reject('Error parsing JSON');
             }
-        }
+        };
 
         reader.onerror = () => {
             reject('Error reading the file')
