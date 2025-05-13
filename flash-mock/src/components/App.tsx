@@ -67,7 +67,7 @@ const App = ({
     const isFilterState = useStore(filterStatus);
     const languageStore = useStore(language)
 
-    const { themeArray, loadGenerations } = useTheme()
+    const { themeArray, loadGenerations, getSampleIdeas } = useTheme()
 
     const isOnboardingOpenedStore = useStore(onboardingOpened)
 
@@ -146,7 +146,7 @@ const App = ({
             return
         }
         const generation = await generateSameIdeas(cloneIdeaIdState)
-        const themeArray = await loadGenerations()
+        // const themeArray = await loadGenerations()
         if (!themeArray) {
             return
         }
@@ -163,10 +163,16 @@ const App = ({
                         if (selectedKeywords.length === group.keywords.length) {
                             const allMatch = selectedKeywords.every(keyword => group.keywords.includes(keyword));
                             if (allMatch) {
+                                const oldestBanner = group.ideas.reduce(
+                                    (oldest, banner) =>
+                                        (!oldest || banner.id > oldest.id) ? banner : oldest,
+                                    undefined as IdeaType | undefined
+                                );
+                                const sampleIdeas = getSampleIdeas(oldestBanner?.id, cloneIdeaIdState)
                                 return {
                                     ...group,
                                     isNew: true,
-                                    ideas: [...AdditionalIdeas, ...group.ideas]
+                                    ideas: [...sampleIdeas, ...group.ideas]
                                 }
                             }
                         }
@@ -180,7 +186,8 @@ const App = ({
                         keywords: selectedKeywords,
                         isNew: true,
                         ideas: AdditionalIdeas,
-                        themeName: ""
+                        themeName: "",
+                        created_date: ""
                     }
                     groups = [newUpdatedGroup, ...groups]
                 }
@@ -199,10 +206,9 @@ const App = ({
         console.log("updatedThemeArray: ", updatedThemeArray)
         themeArrayStore.set(updatedThemeArray)
         if (themeRef.current) handleScrollTo(themeRef.current)
-        await startGenerateSameIdeas(generation, selectedKeywords)
+        // await startGenerateSameIdeas(generation, selectedKeywords)
     }
     
-
     /**
      * テーマを生成
      */
@@ -219,7 +225,7 @@ const App = ({
                 await handleGenerateSameIdeas(keywords, sameNameTheme[0].id)
             } else {
                 const newTheme: IdeaThemeType = {
-                    id: 10000,
+                    id: themeArray[0].id + 1,
                     name: theme,
                     groups: [
                         {
@@ -234,10 +240,10 @@ const App = ({
                 }
                 themeArrayStore.set([newTheme, ...themeArray])
                 if (themeRef.current) handleScrollTo(themeRef.current)
-                await generateIdeas({
-                    theme,
-                    keywords
-                });
+                // await generateIdeas({
+                //     theme,
+                //     keywords
+                // });
             }
             
             await insertSearchHistory({ search_query: theme });
