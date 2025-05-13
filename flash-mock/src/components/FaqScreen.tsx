@@ -290,6 +290,7 @@ const faqScreen = () => {
                                                                 l: (
                                                                     <a
                                                                         href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
+                                                                        target="_blank"
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),

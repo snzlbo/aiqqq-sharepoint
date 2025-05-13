@@ -34,6 +34,7 @@ import { checkPassword } from '@backend/utils/expertMode'
 import { defaultPrompt } from "@backend/static/defaultPrompt"
 import { TALK_URL } from 'astro:env/client'
 import { Trans, useTranslation } from 'react-i18next'
+import CautionShape from 'package/mock-components/shapes/CautionShape'
 
 const SettingScreen = () => {
     const { t, i18n } = useTranslation()
@@ -629,14 +630,6 @@ const SettingScreen = () => {
                                     i18nKey={t(
                                         'setting.expertModeOnModal.notes'
                                     )}
-                                    components={{
-                                        l: (
-                                            <a
-                                                href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
-                                                className="TextLink"
-                                            ></a>
-                                        ),
-                                    }}
                                 />
                             </p>
                         </div>
@@ -729,6 +722,16 @@ const SettingScreen = () => {
                                 </div>
                             </div>
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t(
+                                            'common.alert.neverDisclosePrompts'
+                                        )}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t('setting.editPrompt.cancel')}
@@ -786,6 +789,16 @@ const SettingScreen = () => {
                                 </div>
                             </div>
                             <div className="control">
+                                <div className="attention">
+                                    <div className="shape">
+                                        <CautionShape />
+                                    </div>
+                                    <div>
+                                        {t(
+                                            'common.alert.neverDisclosePrompts'
+                                        )}
+                                    </div>
+                                </div>
                                 <div className="buttons">
                                     <Btn
                                         label={t('setting.editPrompt.cancel')}

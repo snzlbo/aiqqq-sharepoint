@@ -363,9 +363,7 @@ const IdeaDetail = ({
                                 border="gray"
                                 icon={<CopyShape />}
                                 onClick={() => {
-                                    clipboardText.set(
-                                        `ダミー。${idea.title}のアイデアプロンプト`
-                                    )
+                                    clipboardText.set(idea.idea_prompt)
                                     setIsPromptCopyModalOpened(true)
                                 }}
                             />
@@ -375,9 +373,7 @@ const IdeaDetail = ({
                                 border="gray"
                                 icon={<CopyShape />}
                                 onClick={() => {
-                                    clipboardText.set(
-                                        `ダミー。${idea.title}の画像プロンプト`
-                                    )
+                                    clipboardText.set(idea.image_prompt)
                                     setIsPromptCopyModalOpened(true)
                                 }}
                             />

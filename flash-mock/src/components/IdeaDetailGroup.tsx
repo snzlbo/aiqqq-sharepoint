@@ -56,7 +56,9 @@ const IdeaDetailGroup = ({
     const swiperNextButtonRef = useRef<HTMLButtonElement>(null)
     const swiperPrevButtonRef = useRef<HTMLButtonElement>(null)
     const filterOption = useStore(filterStatus)
-    //
+    const themeId = useStore(currentIdeaThemeId)
+    const groupId = useStore(currentIdeaGroupId)
+
     const [localIdeas, setLocalIdeas] = useState<IdeaType[]>([
         ...group.ideas
     ])
