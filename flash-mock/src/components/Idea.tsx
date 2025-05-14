@@ -127,11 +127,11 @@ function Idea({
                     <div className="thumbnail">
                         {!s3_url && (
                             <div
-                                className={`generate ${isGenerating && 'generate--generating'}`}
+                                className={`generate ${(isGenerating || is_generating) && 'generate--generating'}`}
                             >
                                 <div className="spacer">
                                     <button
-                                        className={`btn ${isGenerating && 'btn--generating'}`}
+                                        className={`btn ${(isGenerating || is_generating) && 'btn--generating'}`}
                                         onClick={handleGenerate}
                                     >
                                         <span className="icon">

@@ -72,11 +72,6 @@ const IdeaDetail = ({
         }
     }
 
-    const copyToClipBoard = (prompt: string) => {
-        if (!navigator.clipboard) return
-        navigator.clipboard.writeText(prompt).then(() => console.log(prompt))
-    }
-
     const blobToBase64 = (blob: Blob): Promise<string> => {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -177,7 +172,7 @@ const IdeaDetail = ({
             align: "left"
           });
 
-          const title = "フューチャーインタラクション"
+          const title = idea.title
           let descriptionY = 2.5
           if (title?.length >= 11) {
             descriptionY = 2.65

@@ -125,7 +125,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
+                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),

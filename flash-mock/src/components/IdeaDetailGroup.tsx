@@ -147,7 +147,7 @@ const IdeaDetailGroup = ({
 
     const copyToClipBoard = (prompt: string) => {
         if (!navigator.clipboard) return
-        navigator.clipboard.writeText(prompt).then(() => console.log(prompt))
+        navigator.clipboard.writeText(prompt)
     }
 
     return (

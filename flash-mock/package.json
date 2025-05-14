@@ -2,7 +2,7 @@
     "name": "flash-mock",
     "type": "module",
     "version": "0.0.1",
-    "homepage": "https://esq365.sharepoint.com/sites/FLASH/Style%20Library",
+    "homepage": "https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/Style%20Library/home",
     "scripts": {
         "dev": "astro dev",
         "build": "astro build",

@@ -10,9 +10,10 @@ export default defineConfig({
       configFile: '../package/styles/tailwind-flash.config.js',
     }),
   ],
-  site: 'https://esq365.sharepoint.com/sites/FLASH/Style%20Library',
+  site: 'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/Style%20Library/home',
   build: {
-    assetsPrefix: 'https://esq365.sharepoint.com/sites/FLASH/Style%20Library',
+    assetsPrefix:
+      'https://esq365.sharepoint.com/sites/dd-AIQQQ-dev/Style%20Library/home',
   },
   env: {
     schema: {

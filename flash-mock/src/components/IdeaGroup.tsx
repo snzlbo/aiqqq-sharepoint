@@ -10,7 +10,6 @@ import { Flipper, Flipped } from "react-flip-toolkit";
 import {
     ideaDetailGroupOpened,
     ideaDetailGroupClosing,
-    filterStatus,
 } from "@store/store.ts";
 import { useStore } from "@nanostores/react";
 import { gsap } from "gsap";
@@ -43,7 +42,6 @@ const IdeaGroup = forwardRef(
     const IdeaGroupRef = useRef<HTMLDivElement>(null);
     const [ideaArray, setIdeaArray] = useState<IdeaType[]>(ideas);
     const [start, setStart] = useState(isNew);
-    const filterOption = useStore(filterStatus)
     
     useImperativeHandle(ref, () => ({
       downloadPpt: downloadPpt

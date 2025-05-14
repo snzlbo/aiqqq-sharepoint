@@ -212,7 +212,6 @@ const App = ({
             return;
         }
         const sameNameTheme = await findDuplicatedGenerations(theme, keywords)
-        
         setIsProcessing(true)
         try {
             if (sameNameTheme.length > 0) {
@@ -243,7 +242,6 @@ const App = ({
             await insertSearchHistory({ search_query: theme });
             await loadGenerations();
         } catch (error) {}
-
         setIsProcessing(false)
     }
 
@@ -295,6 +293,9 @@ const App = ({
         setIsShowImageAnimating: (isShowImageAnimating: boolean) => void
     ) => {
         try {
+            if (idea.onStartGenerate) {
+                idea.onStartGenerate(idea.id, true)
+            }
             await generateImage(idea.id);
             await loadGenerations();
         } catch (error) {}

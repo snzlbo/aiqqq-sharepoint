@@ -1,9 +1,8 @@
 import {
-    type IdeaGroupType,
     type IdeaThemeType,
     type IdeaType,
 } from "../types/idea.types.ts";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
     themeFieldFocused,
     themeInput,
@@ -23,6 +22,15 @@ const IdeaTheme = ({
 }: IdeaThemeType) => {
     const { t } = useTranslation()
     const groupRefs = useRef<Record<number, any>>({});
+
+    useEffect(() => {
+      const groupIds = groups.map(g => g.id);
+      Object.keys(groupRefs.current).forEach((id) => {
+        if (!groupIds.includes(Number(id))) {
+          delete groupRefs.current[id];
+        }
+      });
+    }, [groups]);
 
   function setInput(keywords: string[]) {
     themeFieldFocused.set(true);

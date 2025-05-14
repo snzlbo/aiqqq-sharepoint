@@ -28,7 +28,7 @@ export const startGenerateSameIdeas = async (generation: Generation, keywords: s
   try {
     const defaultParams = await getLastPromptTemplate();
 
-    const ideaPrompt = await getIdeaPrompt(generation.theme, generation.keywords);
+    const ideaPrompt = await getIdeaPrompt(generation.theme, keywords);
     const imagePromptTemplate = await getImagePrompt();
 
     if (!generation.idea_prompt) {
@@ -59,7 +59,7 @@ export const startGenerateSameIdeas = async (generation: Generation, keywords: s
             generation_id: generation.id,
             name: idea?.name || idea?.tagline,
             description: idea?.description || idea.summary,
-            idea_prompt: generation.idea_prompt,
+            idea_prompt: ideaPrompt,
             image_prompt: fullImagePrompt,
             score: idea.score?.toString() || "No score provided",
             created_date: new Date().toLocaleString(),
