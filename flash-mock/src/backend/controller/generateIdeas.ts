@@ -8,7 +8,6 @@ import { getLastPromptTemplate } from "@backend/database/prompt.ts";
 
 export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
   try {
-    const defaultParams = await getLastPromptTemplate();
     if (!theme || typeof theme !== "string" || theme.trim() === "") {
       throw new Error("Theme cannot be empty.");
     }
@@ -23,8 +22,6 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
 
     const ideaPrompt = await getIdeaPrompt(theme, keywords);
 
-    let imagePromptTemplate = await getImagePrompt();
-
     const generationData: CreateGenerationDto = {
       theme,
       keywords,
@@ -35,6 +32,31 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
     };
 
     const genId = await insertGeneration(generationData);
+    return genId
+  } catch (error) {
+    console.error("Generation failed:", error);
+    throw error;
+  }
+};
+
+
+export const startGenerateIdeas = async ({ theme, keywords }: GenerationOptions, genId: number) => {
+  try {
+    const defaultParams = await getLastPromptTemplate();
+    if (!theme || typeof theme !== "string" || theme.trim() === "") {
+      throw new Error("Theme cannot be empty.");
+    }
+
+    if (!Array.isArray(keywords)) {
+      throw new Error("Keywords must be an array.");
+    }
+
+    if (keywords.length > 3) {
+      throw new Error("Maximum number of keywords is 3.");
+    }
+
+    const ideaPrompt = await getIdeaPrompt(theme, keywords);
+    let imagePromptTemplate = await getImagePrompt();
 
     let ideas;
     let response;
@@ -94,4 +116,4 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
     console.error("Generation failed:", error);
     throw error;
   }
-};
+}

@@ -28,7 +28,7 @@ import IdeaTheme from '@components/IdeaTheme'
 import {
   insertSearchHistory
 } from "@backend/database/searchHistory.ts";
-import { generateIdeas } from "@backend/controller/generateIdeas.ts";
+import { generateIdeas, startGenerateIdeas } from "@backend/controller/generateIdeas.ts";
 import IdeaDetailGroup from '@components/IdeaDetailGroup.tsx'
 import Onboarding from '@components/Onboarding'
 import DummyImage from '@assets/images/placeholder/image1.webp'
@@ -224,8 +224,12 @@ const App = ({
             if (sameNameTheme.length > 0) {
                 await handleGenerateSameIdeas(keywords, sameNameTheme[0].id)
             } else {
+                const genId = await generateIdeas({
+                    theme,
+                    keywords
+                });
                 const newTheme: IdeaThemeType = {
-                    id: themeArray[0].id + 1,
+                    id: genId,
                     name: theme,
                     groups: [
                         {
@@ -240,10 +244,10 @@ const App = ({
                 }
                 themeArrayStore.set([newTheme, ...themeArray])
                 if (themeRef.current) handleScrollTo(themeRef.current)
-                // await generateIdeas({
-                //     theme,
-                //     keywords
-                // });
+                await startGenerateIdeas({
+                    theme,
+                    keywords
+                }, genId);
             }
             
             await insertSearchHistory({ search_query: theme });
