@@ -58,11 +58,11 @@ export const listGenerations = async () => {
       })
     );
 
-    const generationsWithNonEmptyBanners = generationsWithBanners.filter(
-      (generation) => generation.banners.length > 0
-    );
+    // const generationsWithNonEmptyBanners = generationsWithBanners.filter(
+    //   (generation) => generation.banners.length > 0
+    // );
 
-    return generationsWithNonEmptyBanners;
+    return generationsWithBanners;
   } catch (error) {
     console.error("Error in listGenerations:", error);
     throw error;

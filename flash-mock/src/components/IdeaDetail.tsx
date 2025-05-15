@@ -63,6 +63,8 @@ const IdeaDetail = ({
 
     async function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
         if (idea.onUpdate) {
+          event.stopPropagation()
+
           if (!idea.pinned) {
               await addPin(idea.id);
           } else {

@@ -107,19 +107,19 @@ const SettingScreen = () => {
             },
         },
         {
+            label: "Gemini 2.5 Flash",
+            value: "gemini-2.5-flash-preview-04-17",
+            onSelect: () => {
+                setSelectedModelState("gemini-2.5-flash-preview-04-17");
+                setIdeaModel({ idea_model: "gemini-2.5-flash-preview-04-17" });
+            },
+        },
+        {
             label: "Gemini 2.0 Flash",
             value: "gemini-2.0-flash-001",
             onSelect: () => {
                 setSelectedModelState("gemini-2.0-flash-001");
                 setIdeaModel({ idea_model: "gemini-2.0-flash-001" });
-            },
-        },
-        {
-            label: "Gemini 2.0 Pro",
-            value: "gemini-2.0-pro-exp-02-05",
-            onSelect: () => {
-                setSelectedModelState("gemini-2.0-pro-exp-02-05");
-                setIdeaModel({ idea_model: "gemini-2.0-pro-exp-02-05" });
             },
         },
     ];

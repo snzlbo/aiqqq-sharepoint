@@ -1,5 +1,5 @@
 import { loadGeminiKey } from "./loadKey.ts";
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, HarmBlockThreshold, HarmCategory, PersonGeneration, SafetyFilterLevel } from '@google/genai';
 
 const getGeminiClient = async () => {
   const key = await loadGeminiKey();
@@ -27,7 +27,25 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
       model: modelName || 'gemini-2.0-flash',
       config: {
         systemInstruction: "あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します",
-        temperature: 1
+        temperature: 1,
+        safetySettings: [
+          {
+            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+            threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+            threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+            threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+            threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+          },
+        ]
       },
       contents: prompt,
     });
@@ -92,6 +110,8 @@ export const generateImage = async (prompt: string, model: string) => {
       prompt: enPrompt,
       config: {
         numberOfImages: 1,
+        personGeneration: PersonGeneration.ALLOW_ADULT,
+        safetyFilterLevel: SafetyFilterLevel.BLOCK_LOW_AND_ABOVE
       },
     });
     if (!response.generatedImages) {

@@ -28,6 +28,7 @@ export const generateIdeas = async ({ theme, keywords }: GenerationOptions) => {
       idea_prompt: ideaPrompt,
       error_message: "",
       created_date: new Date().toLocaleString(),
+      updated_date: new Date().toLocaleString(),
       is_new: true
     };
 

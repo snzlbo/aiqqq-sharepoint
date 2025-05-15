@@ -2,7 +2,7 @@ export type IdeaModelType =
   "gpt-4o" |
   "gpt-4o-mini" |
   "gemini-2.0-flash-001" |
-  "gemini-2.0-pro-exp-02-05";
+  "gemini-2.5-flash-preview-04-17";
 
 export type IdeaImageModelType = 
   "dall-e-3" |
@@ -31,6 +31,7 @@ export interface CreateGenerationDto {
   idea_prompt: string;
   error_message?: string;
   created_date?: string;
+  updated_date?: string;
   is_new: boolean;
 }
 

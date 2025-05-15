@@ -10,6 +10,7 @@ import { Flipper, Flipped } from "react-flip-toolkit";
 import {
     ideaDetailGroupOpened,
     ideaDetailGroupClosing,
+    filterStatus,
 } from "@store/store.ts";
 import { useStore } from "@nanostores/react";
 import { gsap } from "gsap";
@@ -46,7 +47,8 @@ const IdeaGroup = forwardRef(
     useImperativeHandle(ref, () => ({
       downloadPpt: downloadPpt
     }));
-
+    
+    const isFilterState = useStore(filterStatus);
     const isIdeaDetailGroupOpened = useStore(ideaDetailGroupOpened)
     const isIdeaDetailGroupClosing = useStore(ideaDetailGroupClosing)
 
@@ -72,7 +74,15 @@ const IdeaGroup = forwardRef(
     }
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        const sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+        let sortedIdeas = useSortIdeas(ideaArray, idea_id, pinned, s3_url)
+        switch (isFilterState) {
+          case 'bookmark':
+            sortedIdeas = sortedIdeas.filter((idea) => idea.pinned);
+            break
+          case 'url':
+            sortedIdeas = sortedIdeas.filter((idea) => idea.s3_url.trim() !== '');
+            break
+        }
         setIdeaArray(sortedIdeas)
         updateIdeas(id, sortedIdeas)
     }
@@ -322,15 +332,13 @@ const IdeaGroup = forwardRef(
             </div>
             {start && (
                 <div className="ideas">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                        <IdeaSkeleton key={index} type="generating" />
-                    ))}
+                    {ideaArray.map((idea, index) => idea.isNew && (<IdeaSkeleton type="generating" />))}
                 </div>
             )}
             {!start && (
                 <Flipper className="ideas" flipKey={flipKey}>
                     {ideaArray.map((idea) => (
-                        <Flipped key={idea.id} flipId={idea.id}>
+                        <Flipped key={`${idea.generation_id}-${idea.id}-${idea.isNew}`} flipId={`${idea.generation_id}-${idea.id}-${idea.isNew}`}>
                             {idea.isNew ? (
                                 <IdeaSkeleton type="generating" />
                             ) : (

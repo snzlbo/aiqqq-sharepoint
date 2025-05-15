@@ -34,7 +34,7 @@ export async function getChatAnswer(
           }
         ],
         max_tokens: 4000,
-        temperature: 0.7,
+        temperature: 1,
         response_format: { type: "json_object" },
         top_p: 1,
         frequency_penalty: 0,

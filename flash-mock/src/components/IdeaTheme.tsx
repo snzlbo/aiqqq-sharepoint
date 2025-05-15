@@ -68,7 +68,7 @@ const IdeaTheme = ({
       <div className="groups">
         {groups.map((group) => (
           <IdeaGroup
-            key={group.id}
+            key={`${id}-${group.id}`}
             ref={(el) => {
               if (el) groupRefs.current[group.id] = el;
             }}

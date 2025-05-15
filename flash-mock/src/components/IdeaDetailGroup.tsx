@@ -55,7 +55,7 @@ const IdeaDetailGroup = ({
     const swiperRef = useRef<SwiperCore | null>(null)
     const swiperNextButtonRef = useRef<HTMLButtonElement>(null)
     const swiperPrevButtonRef = useRef<HTMLButtonElement>(null)
-    const filterOption = useStore(filterStatus)
+    const isFilterState = useStore(filterStatus);
     const themeId = useStore(currentIdeaThemeId)
     const groupId = useStore(currentIdeaGroupId)
 
@@ -107,12 +107,15 @@ const IdeaDetailGroup = ({
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
         let sortedIdeas = useSortIdeas(group.ideas, idea_id, pinned, s3_url)
-
-        if (filterOption === 'bookmark') {
-          sortedIdeas = sortedIdeas.filter((banner) => {
-            return banner.pinned
-          });
+        switch (isFilterState) {
+          case 'bookmark':
+            sortedIdeas = sortedIdeas.filter((idea) => idea.pinned);
+            break
+          case 'url':
+            sortedIdeas = sortedIdeas.filter((idea) => idea.s3_url.trim() !== '');
+            break
         }
+        setLocalIdeas(sortedIdeas)
         updateIdeas(theme.id, group.id, sortedIdeas)
     }
 

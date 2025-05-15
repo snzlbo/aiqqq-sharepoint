@@ -55,12 +55,12 @@ export const model = {
       return vertexAiChatAnswer(prompt, "gemini-2.0-flash-001");
     }
   },
-  "gemini-2.0-pro-exp-02-05": {
+  "gemini-2.5-flash-preview-04-17": {
     generateImage: (prompt: string) => {
       throw new Error("Error in with this model");
     },
     generateIdea: (prompt: string) => {
-      return vertexAiChatAnswer(prompt, "gemini-2.0-pro-exp-02-05");
+      return vertexAiChatAnswer(prompt, "gemini-2.5-flash-preview-04-17");
     }
   },
   "dall-e-3": {
