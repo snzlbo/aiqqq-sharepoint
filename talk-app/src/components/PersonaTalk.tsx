@@ -34,6 +34,7 @@ import {
 } from 'src/server/database/chatlog.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import CautionShape from 'package/mock-components/shapes/CautionShape.tsx'
+import { getExpertMode } from 'src/server/database/expert.ts'
 
 interface PersonaTalkProps {
     personaList: PersonaTypes[]
@@ -45,6 +46,7 @@ const PersonaTalk = ({ personaList, fetch }: PersonaTalkProps) => {
     }, [currentExpertData.get()])
 
     const { t } = useTranslation()
+    const expertData = useStore(currentExpertData)
     const isPersonaTalkOpened = useStore(personaTalkOpened)
     const personaTalkRef = useRef<HTMLDivElement>(null)
     const [isLogListOpen, setIsLogListOpen] = useState(false)
@@ -52,7 +54,7 @@ const PersonaTalk = ({ personaList, fetch }: PersonaTalkProps) => {
         useState(false)
     const [isExpertSettingModalOpened, setIsExpertSettingModalOpened] =
         useState(false)
-    const [expertPrompt, setExpertPrompt] = useState('')
+    const [expertPrompt, setExpertPrompt] = useState(expertData?.chat_prompt)
 
     const personaData: PersonaTypes | undefined = personaList.find(
         (persona) => persona.id === currentPersonaId.get()
@@ -75,10 +77,21 @@ const PersonaTalk = ({ personaList, fetch }: PersonaTalkProps) => {
     useEffect(() => {
         if (isExpertSettingModalOpened) {
             BackfaceScrollingDisabled.set(true)
+            const fetchExpertData = async () => {
+                const expertData = await getExpertMode()
+                currentExpertData.set(expertData)
+            }
+            fetchExpertData()
             return
         }
         BackfaceScrollingDisabled.set(false)
     }, [isExpertSettingModalOpened])
+
+    useEffect(() => {
+        setExpertPrompt(
+            personaData?.chat_prompt ?? expertData?.chat_prompt ?? ''
+        )
+    }, [expertData])
 
     const onDeleteCurrentTalklog = () => {
         const convoId = currentTalkLogConvoId.get()
