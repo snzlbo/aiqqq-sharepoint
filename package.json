@@ -1,0 +1,20 @@
+{
+  "name": "aq-mock-dev",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "flash-app",
+    "talk-app",
+    "flash-mock",
+    "talk-mock",
+    "package"
+  ],
+  "scripts": {
+    "install:all": "yarn install"
+  },
+  "packageManager": "yarn@4.6.0",
+  "dependencies": {
+    "react-router-dom": "^7.4.1"
+  }
+}
+
