@@ -146,7 +146,6 @@ const App = ({
             return
         }
         const generation = await generateSameIdeas(cloneIdeaIdState)
-        // const themeArray = await loadGenerations()
         if (!themeArray) {
             return
         }
@@ -206,7 +205,7 @@ const App = ({
             }
             return theme
         })
-        // console.log("updatedThemeArray: ", updatedThemeArray)
+
         themeArrayStore.set(updatedThemeArray)
         if (themeRef.current) handleScrollTo(themeRef.current)
         await loadGenerations(true);
@@ -320,6 +319,7 @@ const App = ({
         } catch (error) {}
         setIsShowImageAnimating(false)
     }
+    
     const onShowImage = (idea: IdeaType) => {
         if (idea.onUpdate) {
             idea.onUpdate(idea.id, idea.pinned, DummyImage.src)

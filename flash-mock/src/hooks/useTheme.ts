@@ -39,158 +39,130 @@ export function useTheme() {
       const themeArray = themeArrayStore.get();
       const generationsWithBanners = await filterGenerations(filterOption);
 
-      const formatGenerationsWithBanners = generationsWithBanners.map(
-        (generation) => {
-          let formatBanners = generation.banners.map((banner) => {
-            let keywords = generation.keywords;
+      const formattedGenerations = generationsWithBanners.map((generation) => {
+        // Format the banners within a generation
+        const formattedBanners = generation.banners.map((banner) => {
+          const keywords = banner?.keywords?.length
+            ? banner.keywords
+            : generation.keywords;
+          return {
+            id: banner.id,
+            generation_id: banner.generation_id,
+            title: banner.name,
+            description: banner.description,
+            idea_prompt: banner.idea_prompt,
+            image_prompt: banner.image_prompt,
+            pinned: banner.pinned,
+            s3_url: banner?.s3_url || '',
+            score: parseInt(banner.score),
+            hierarchy: banner.hierarchy,
+            image_file: banner?.image_file,
+            created_date: banner?.created_date,
+            is_generating: false,
+            keywords,
+          };
+        });
 
-            if (banner?.keywords && banner.keywords.length > 0) {
-              keywords = banner?.keywords;
-            }
-            return {
-              id: banner.id,
-              generation_id: banner.generation_id,
-              title: banner.name,
-              description: banner.description,
-              idea_prompt: banner.idea_prompt,
-              image_prompt: banner.image_prompt,
-              pinned: banner.pinned,
-              s3_url: banner?.s3_url || '',
-              score: parseInt(banner.score),
-              hierarchy: banner.hierarchy,
-              image_file: banner?.image_file,
-              created_date: banner?.created_date,
-              is_generating: false,
-              keywords,
-            };
-          });
-
-          function groupByKeywordList(banners: IdeaType[], themeName: string) {
-            const groupMap: Record<string, IdeaType[]> = {};
-
-            for (const banner of banners) {
-              const key = banner.keywords.slice().sort().join(',');
-              if (!groupMap[key]) {
-                groupMap[key] = [];
-              }
-              groupMap[key].push(banner);
-            }
-
-            const groups = Object.entries(groupMap)
-              .map(([key, banners], index) => {
-                const oldestBanner = banners.reduce(
-                  (oldest, banner) =>
-                    !oldest || banner.created_date > oldest.created_date
-                      ? banner
-                      : oldest,
-                  undefined as IdeaType | undefined
-                );
-
-                return {
-                  id: index,
-                  keywords: banners[0].keywords.slice().sort(),
-                  isNew: false,
-                  ideas: banners,
-                  themeName: themeName,
-                  created_date:
-                    oldestBanner?.created_date || generation.created_date,
-                };
-              })
-              .sort((a, b) => {
-                return (
-                  new Date(b.created_date!).getTime() -
-                  new Date(a.created_date!).getTime()
-                );
-              });
-
-            return groups;
-          }
-
-          const oldTheme = themeArray.find((theme) => {
-            return theme.id === generation.id;
-          });
-
-          let bannerGroups = [
-            {
-              id: 0,
-              keywords: generation.keywords,
-              isNew: false,
-              ideas: [] as IdeaType[],
-              themeName: generation.theme,
-              created_date: generation.created_date,
-            },
-          ];
-          if (formatBanners.length > 0) {
-            bannerGroups = groupByKeywordList(formatBanners, generation.theme);
-          }
-
-          if (oldTheme && createNewBanner) {
-            const newBannerGroups = oldTheme.groups
-              .filter((oldGroup) =>
-                bannerGroups.every(
-                  (bg) =>
-                    !oldGroup.keywords.every((keyword) =>
-                      bg.keywords.includes(keyword)
-                    )
-                )
-              )
-              .map((oldGroup) => ({
-                id: oldGroup.id,
-                keywords: oldGroup.keywords,
+        // Group banners by their sorted keyword lists
+        const groups: Array<any> = (() => {
+          if (formattedBanners.length === 0) {
+            return [
+              {
+                id: 0,
+                keywords: generation.keywords,
                 isNew: false,
-                ideas: [] as IdeaType[],
+                ideas: [],
                 themeName: generation.theme,
                 created_date: generation.created_date,
-              }));
-            // console.log("newBannerGroups: ", newBannerGroups)
-
-            bannerGroups = [...newBannerGroups, ...bannerGroups].map(
-              (group) => {
-                const matchedOldGroup = oldTheme.groups.find((oldGroup) =>
-                  oldGroup.keywords.every((keyword) =>
-                    group.keywords.includes(keyword)
-                  )
-                );
-
-                if (matchedOldGroup) {
-                  const missingIdeasCount =
-                    matchedOldGroup.ideas.length - group.ideas.length;
-                  
-                  // console.log("keyword: ", group.keywords)
-                  // console.log("group.ideas: ", group.ideas)
-                  // console.log("matchedOldGroup.ideas: ", matchedOldGroup.ideas)
-                  // console.log("missingIdeasCount: ", missingIdeasCount)
-
-                  if (missingIdeasCount > 4) {
-                    const lastIdeaId = group.ideas[group.ideas.length - 1]?.id;
-                    const notLoadedIdeas = getSampleIdeas(
-                      lastIdeaId,
-                      oldTheme.id,
-                      missingIdeasCount,
-                      group.keywords
-                    );
-                    return {
-                      ...group,
-                      ideas: [...notLoadedIdeas, ...group.ideas],
-                    };
-                  }
-                }
-                return group;
-              }
-            );
+              },
+            ];
           }
 
-          return {
-            id: generation.id,
-            name: generation.theme,
-            groups: bannerGroups,
-            isNew: false,
-          };
+          const groupMap: Record<string, typeof formattedBanners> = {};
+          for (const banner of formattedBanners) {
+            const key = banner.keywords.slice().sort().join(',');
+            if (!groupMap[key]) groupMap[key] = [];
+            groupMap[key].push(banner);
+          }
+
+          return Object.entries(groupMap)
+            .map(([key, banners], idx) => {
+              const oldestBanner = banners.reduce(
+                (oldest, b) =>
+                  !oldest || b.created_date > oldest.created_date ? b : oldest,
+                undefined as (typeof banners)[0] | undefined
+              );
+              return {
+                id: idx,
+                keywords: banners[0].keywords.slice().sort(),
+                isNew: false,
+                ideas: banners,
+                themeName: generation.theme,
+                created_date:
+                  oldestBanner?.created_date || generation.created_date,
+              };
+            })
+            .sort(
+              (a, b) =>
+                new Date(b.created_date!).getTime() -
+                new Date(a.created_date!).getTime()
+            );
+        })();
+
+        // Combine with previous state if needed
+        const oldTheme = themeArray.find((theme) => theme.id === generation.id);
+        let bannerGroups = groups;
+
+        if (oldTheme && createNewBanner) {
+          const missingGroups = oldTheme.groups
+            .filter((oldGroup) =>
+              bannerGroups.every(
+                (bg) => !oldGroup.keywords.every((k) => bg.keywords.includes(k))
+              )
+            )
+            .map((oldGroup) => ({
+              id: oldGroup.id,
+              keywords: oldGroup.keywords,
+              isNew: false,
+              ideas: [],
+              themeName: generation.theme,
+              created_date: generation.created_date,
+            }));
+
+          bannerGroups = [...missingGroups, ...bannerGroups].map((group) => {
+            const matchingOldGroup = oldTheme.groups.find((oldGroup) =>
+              oldGroup.keywords.every((k) => group.keywords.includes(k))
+            );
+            if (matchingOldGroup) {
+              const missingIdeasCount =
+                matchingOldGroup.ideas.length - group.ideas.length;
+              if (missingIdeasCount > 4) {
+                const lastIdeaId = group.ideas[group.ideas.length - 1]?.id;
+                const notLoadedIdeas = getSampleIdeas(
+                  lastIdeaId,
+                  oldTheme.id,
+                  missingIdeasCount,
+                  group.keywords
+                );
+                return {
+                  ...group,
+                  ideas: [...notLoadedIdeas, ...group.ideas],
+                };
+              }
+            }
+            return group;
+          });
         }
-      );
-      // console.log('Format generations: ', formatGenerationsWithBanners);
-      themeArrayStore.set(formatGenerationsWithBanners);
-      return formatGenerationsWithBanners;
+
+        return {
+          id: generation.id,
+          name: generation.theme,
+          groups: bannerGroups,
+          isNew: false,
+        };
+      });
+
+      themeArrayStore.set(formattedGenerations);
     } catch (error) {
       console.error('Failed to load generations:', error);
     }
