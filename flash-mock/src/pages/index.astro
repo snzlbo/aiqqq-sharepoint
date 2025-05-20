@@ -1,5 +1,10 @@
 ---
-import SceneList from "@layouts/SceneList.astro"
+import Layout from '@layouts/Layout.astro';
+import { type StoresType, homeOpened } from '@store/store';
+homeOpened.set(true);
+const Stores: StoresType = {
+  isHomeOpened: homeOpened.get(),
+};
 ---
 
-<SceneList />
+<Layout stores={Stores} />

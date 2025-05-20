@@ -5,9 +5,6 @@ import Btn from 'package/mock-components/Btn'
 import KeywordChip from '@components/ui/KeywordChip'
 import {
     CandidateKeywords,
-    CombinedKeywords,
-    CandidateKeywordsEn,
-    CombinedKeywordsEn,
 } from '@data/group.data.ts'
 import { useTranslation } from 'react-i18next'
 
@@ -20,18 +17,23 @@ const AdditionalKeywords = ({
 }: AdditionalKeywordsProps) => {
     const { t } = useTranslation()
     const currentAdditionalKeywordsInput = useStore(additionalKeywordsInput)
-    const [currentCandidateKeywords, setCurrentCandidateKeywords] =
-        useState(CandidateKeywords)
+    const translateKeywords = CandidateKeywords.map((keyword) => {
+        return t(keyword)
+    })
     const [inputText, setInputText] = useState<string>('') // テキストフィールドの入力値用の状態
     const [isFocused, setIsFocused] = useState(false) // テキストフィールドのフォーカス状態
     const [isComposing, setIsComposing] = useState<boolean>(false)
-    const languageState = useStore(language)
+// <<<<<<< HEAD
+// =======
+    
+//     const languageState = useStore(language)
 
-    useEffect(() => {
-        if (languageState === 'en') {
-            setCurrentCandidateKeywords(CandidateKeywordsEn)
-        }
-    }, [languageState])
+//     useEffect(() => {
+//         if (languageState === 'en') {
+//             setCurrentCandidateKeywords(CandidateKeywordsEn)
+//         }
+//     }, [languageState])
+// >>>>>>> feature/frontend
 
     useEffect(() => {
         handleKeywordsChange(additionalKeywordsInput.get())
@@ -108,9 +110,7 @@ const AdditionalKeywords = ({
      * ランダム入力機能
      */
     const setRandomKeywords = () => {
-        const keywords =
-            language.get() === 'ja' ? CombinedKeywords : CombinedKeywordsEn
-        const randomKeywords = keywords
+        const randomKeywords = translateKeywords
             .sort(() => Math.random() - 0.5)
             .slice(0, 3)
         additionalKeywordsInput.set(randomKeywords)
@@ -173,7 +173,7 @@ const AdditionalKeywords = ({
                     {t('generator.additionalKeywords.suggest')}
                 </div>
                 <ul className="flex flex-wrap gap-2">
-                    {currentCandidateKeywords.map((keyword) => (
+                    {translateKeywords.map((keyword) => (
                         <li key={keyword}>
                             <label className="keyword">
                                 <input

@@ -121,9 +121,11 @@
         @apply opacity-0 invisible pointer-events-none;
         animation-name: modalFadeIn;
 
-        .content {
-            transform: scale(0.97);
-            animation-name: modalFadeIn--content;
+        > .inner {
+            > .content {
+                transform: scale(0.97);
+                animation-name: modalFadeIn--content;
+            }
         }
     }
 

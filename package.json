@@ -12,5 +12,9 @@
   "scripts": {
     "install:all": "yarn install"
   },
-  "packageManager": "yarn@4.6.0"
+  "packageManager": "yarn@4.6.0",
+  "dependencies": {
+    "react-router-dom": "^7.4.1"
+  }
 }
+

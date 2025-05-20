@@ -18,6 +18,7 @@ export interface IdeaGroupType {
     setInput?: (keyword: string[]) => void
     updateIdeas?: (group_id: number, ideas: IdeaType[]) => void
     theme_id?: number
+    themeName: string
 }
 
 export interface IdeaType {
@@ -34,6 +35,7 @@ export interface IdeaType {
     hierarchy: number
     order?: number
     edited?: boolean
+    image_file?: ArrayBuffer | Blob | null
     onUpdate?: (id: number, bookmark: boolean, s3_url: string) => void
     is_generating?: boolean
     onStartGenerate?: (idea_id: number, is_generating: boolean) => void
@@ -41,4 +43,6 @@ export interface IdeaType {
     group_id?: number
     isNew?: boolean
     flipProps?: object
+    created_date: string
+    keywords: string[]
 }

@@ -10,6 +10,9 @@ import { useStore } from '@nanostores/react'
 import ClockShape from '@components/shapes/ClockShape'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
 import { useTranslation } from 'react-i18next'
+import {
+  listSearchHistory
+} from "@backend/database/searchHistory.ts";
 
 interface SuggestFormProps {
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
@@ -17,39 +20,20 @@ interface SuggestFormProps {
 }
 
 const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
-    const suggestWords = [
-        '2030年のレストラン',
-        '飲まないビタミン剤',
-        '自動車メーカーがやるべき少子化対策',
-        '10年後の保育園',
-        '子宮頸がんワクチンの接種を増やす方法',
-        '国政選挙に行きたくなるアイデア',
-    ]
-
-    const suggestWordsEn = [
-        'Restaurants in 2030',
-        "Vitamins you don't take",
-        'Measures that automakers should take to combat the declining birthrate',
-        'Kindergartens in 10 years',
-        'How to increase cervical cancer vaccinations',
-        'Ideas that will make you want to vote in national elections',
-    ]
+    const [searchHistories, setSearchHistories] = useState<string[]>([]);
 
     const { t } = useTranslation()
     const themeFieldRef = useRef<HTMLInputElement>(null)
     const popupRef = useRef<HTMLDivElement>(null)
     const toggleRef = useRef<HTMLButtonElement>(null)
     const optionsRef = useRef<HTMLUListElement>(null)
-    const [currentSuggestWords, setCurrentSuggestWords] = useState(suggestWords)
+
     const isThemeFieldFocused = useStore(themeFieldFocused)
     const isSuggestKeywordsOpen = useStore(suggestKeywordsOpen)
     const currentThemeInput = useStore(themeInput)
     const languageState = useStore(language)
 
     useEffect(() => {
-        if (languageState === 'en') {
-            setCurrentSuggestWords(suggestWordsEn)
-        }
     }, [languageState])
 
     const handleThemeFieldFocusToggle = () => {
@@ -79,6 +63,21 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
             themeFieldRef.current.value = currentThemeInput
         }
     }, [currentThemeInput])
+    
+    useEffect(() => {
+        loadSearchHistories();
+    }, []);
+
+    const loadSearchHistories = async () => {
+        try {
+            const histories = await listSearchHistory();
+            const formatHistories = histories.map((history) => {
+                return history.search_query
+            })
+            const removeDuplicatedHistories = Array.from(new Set(formatHistories))
+            setSearchHistories(removeDuplicatedHistories.slice(0, 10));
+        } catch (error) {}
+    };
 
     const selectSuggestWord = (word: string) => {
         if (themeFieldRef.current) {
@@ -114,7 +113,10 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                     className={`${(!isSuggestKeywordsOpen || currentThemeInput.trim() !== '') && 'current'}`}
                     ref={themeFieldRef}
                     onChange={onChange}
-                    onFocus={onFocus}
+                    onFocus={(e) => {
+                        loadSearchHistories()
+                        onFocus(e)
+                    }}
                     onClick={() =>
                         suggestKeywordsOpen.set(!isSuggestKeywordsOpen)
                     }
@@ -125,7 +127,7 @@ const SuggestForm = ({ onChange, onFocus }: SuggestFormProps) => {
                     ref={optionsRef}
                     className={`words ${isSuggestKeywordsOpen && currentThemeInput.trim() === '' && 'words--active'}`}
                 >
-                    {currentSuggestWords.map((word, index) => (
+                    {searchHistories.map((word, index) => (
                         <li key={index} className="word">
                             <button
                                 className="text"

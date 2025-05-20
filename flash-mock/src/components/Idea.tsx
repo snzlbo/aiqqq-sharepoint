@@ -6,14 +6,18 @@ import {
     currentIdeaGroupId,
     currentIdeaId,
 } from '@store/store.ts'
-import { type IdeaType } from '../types/idea.types.ts'
+import { type IdeaThemeType, type IdeaType } from '../types/idea.types.ts'
 import BookmarkShape from '@components/shapes/BookmarkShape'
 import LoadingDotShape from '@components/shapes/LoadingDotsShape.tsx'
 import generateIcon from '@assets/images/genrate.webp'
 import { useState } from 'react'
 
-//dummy
-import DummyImage from '@assets/images/placeholder/image1.webp'
+import { generateImage } from "@backend/controller/generateImage.ts";
+import {
+  addPin,
+  deletePin
+} from "@backend/database/pin.ts"
+import { useTheme } from '@hooks/useTheme.ts'
 import { useTranslation } from 'react-i18next'
 
 function Idea({
@@ -30,6 +34,7 @@ function Idea({
     hierarchy = 4,
     order = 0,
     edited = false,
+    image_file = null,
     onUpdate = () => {},
     is_generating = false,
     onStartGenerate = () => {},
@@ -40,28 +45,61 @@ function Idea({
 }: IdeaType) {
     const { t } = useTranslation()
     const [isShowImageAnimating, setIsShowImageAnimating] = useState(false)
+    const [isGenerating, setIsGenerating] = useState(false)
 
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    useEffect(() => {
+        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+        if (isProcessing) {
+            e.preventDefault();
+            e.returnValue = 'You have an ongoing process. Are you sure you want to leave?';
+            return e.returnValue;
+        }
+        };
+
+        if (isProcessing) {
+            window.addEventListener('beforeunload', handleBeforeUnload);
+        } else {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        }
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, [isProcessing]);
+
+    const { loadGenerations } = useTheme()
     /**
      * 画像生成
      */
-    function handleGenerate(event: React.MouseEvent<HTMLButtonElement>) {
+    async function handleGenerate(event: React.MouseEvent<HTMLButtonElement>) {
         event.stopPropagation()
-        onStartGenerate(id, true)
-
-        //仮想のロード時間。
-        setTimeout(() => {
+        setIsProcessing(true)
+        try {
+            onStartGenerate(id, true)
+            setIsGenerating(true)
             setIsShowImageAnimating(true)
-        }, 3000)
-    }
-    const handleShowImage = () => {
-        onUpdate(id, pinned, DummyImage.src)
+
+            await generateImage(id);
+            // //仮想のロード時間。
+            await loadGenerations();
+        } catch (error) {}
+        setIsProcessing(false)
     }
 
     /**
      * ブックマーク
      */
-    function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
+
+    async function toggleBookMark(event: React.MouseEvent<HTMLButtonElement>) {
         event.stopPropagation()
+        if (!pinned) {
+            await addPin(id);
+        } else {
+            await deletePin({"banner_id": id})
+        }
+
         onUpdate(id, !pinned, s3_url)
     }
 
@@ -89,12 +127,11 @@ function Idea({
                     <div className="thumbnail">
                         {!s3_url && (
                             <div
-                                className={`generate ${is_generating && 'generate--generating'} ${isShowImageAnimating && 'fade-out'}`}
-                                onAnimationEnd={handleShowImage}
+                                className={`generate ${(isGenerating || is_generating) && 'generate--generating'}`}
                             >
                                 <div className="spacer">
                                     <button
-                                        className={`btn ${is_generating && 'btn--generating'}`}
+                                        className={`btn ${(isGenerating || is_generating) && 'btn--generating'}`}
                                         onClick={handleGenerate}
                                     >
                                         <span className="icon">

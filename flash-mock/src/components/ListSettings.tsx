@@ -3,12 +3,12 @@ import { filterStatus, language } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import { type FilterCriteria } from '../types/filter.types.ts'
 import { useClickOutside } from 'package/hooks/useClickOutside.ts'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 const ListSettings = () => {
     const { t } = useTranslation()
     const pulldownRef = useRef<HTMLDivElement>(null)
-    const [filterLabel, setFilterLabel] = useState(t('filter.label'))
+    const [filterLabel, setFilterLabel] = useState('filter.label')
     const [isFilterFocused, setIsFilterFocused] = useState(false)
     const isFilterStatus = useStore(filterStatus)
     const currentLanguage = useStore(language)
@@ -16,12 +16,12 @@ const ListSettings = () => {
     const getFilterLabel = (filterCriteria: FilterCriteria) => {
         switch (filterCriteria) {
             case 'bookmark':
-                return t('filter.bookmarked')
+                return 'filter.bookmarked'
             case 'url':
-                return t('filter.generated')
+                return 'filter.generated'
             case 'none':
             default:
-                return t('filter.label')
+                return 'filter.label'
         }
     }
 
@@ -51,7 +51,7 @@ const ListSettings = () => {
                 >
                     <button className="toggle" onClick={handleFilterToggle}>
                         <div className="Btn Btn--sm Btn--pulldown">
-                            {filterLabel}
+                            <Trans i18nKey={filterLabel} />
                         </div>
                     </button>
                     <div className="cover">

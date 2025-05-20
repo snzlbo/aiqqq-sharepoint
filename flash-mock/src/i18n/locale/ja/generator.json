@@ -13,5 +13,147 @@
         "text": "現在絞込中のため、<br />生成したアイデアが見えなくなります。<br />絞込を解除しますか？",
         "disagree": "解除しない",
         "agree": "解除する"
+    },
+    "keyword": {
+        "generative_ai": {
+            "tagline": "生成AI",
+            "summary": ""
+        },
+        "general_ai": {
+            "tagline": "汎用AI",
+            "summary": ""
+        },
+        "quantum_computing": {
+            "tagline": "量子コンピュータ",
+            "summary": "計算速度が劇的に速まり、あらゆる領域で技術革新が加速する"
+        },
+        "digital_twin": {
+            "tagline": "デジタルツイン",
+            "summary": "日常空間がデジタル空間に気軽に写像され、個性化される社会"
+        },
+        "autonomous_driving": {
+            "tagline": "自動運転",
+            "summary": ""
+        },
+        "drone_delivery": {
+            "tagline": "ドローン配送",
+            "summary": ""
+        },
+        "metaverse": {
+            "tagline": "メタバース",
+            "summary": "ヴァーチャル都市がどんどん増え淘汰されていく世界に"
+        },
+        "virtual_human": {
+            "tagline": "バーチャルヒューマン",
+            "summary": ""
+        },
+        "autonomous_robot": {
+            "tagline": "自律ロボット",
+            "summary": ""
+        },
+        "hydrogen_energy": {
+            "tagline": "水素エネルギー",
+            "summary": ""
+        },
+        "brainwave_interface": {
+            "tagline": "脳波インタフェース",
+            "summary": ""
+        },
+        "gene_editing": {
+            "tagline": "遺伝子編集",
+            "summary": ""
+        },
+        "climate_change": {
+            "tagline": "気候変動",
+            "summary": "食糧と水の不足は深刻化し、世界中で争奪戦が激化する可能性"
+        },
+        "circular_economy": {
+            "tagline": "循環型経済",
+            "summary": ""
+        },
+        "carbon_neutral": {
+            "tagline": "カーボンニュートラル",
+            "summary": ""
+        },
+        "poverty_inequality": {
+            "tagline": "貧困と格差",
+            "summary": ""
+        },
+        "labor_shortage": {
+            "tagline": "労働力不足",
+            "summary": "高齢化に伴い、労働人材不足代わりに、シニア・女性の雇用拡大"
+        },
+        "mental_health": {
+            "tagline": "メンタルヘルス",
+            "summary": ""
+        },
+        "reskilling": {
+            "tagline": "リスキリング",
+            "summary": ""
+        },
+        "regional_revitalization": {
+            "tagline": "地方創生",
+            "summary": ""
+        },
+        "multicultural_coexistence": {
+            "tagline": "多文化共生",
+            "summary": "外国人にとっても住みやすい街づくりに"
+        },
+        "esg_investment": {
+            "tagline": "ESG投資",
+            "summary": ""
+        },
+        "short_video": {
+            "tagline": "ショート動画",
+            "summary": ""
+        },
+        "user_participation": {
+            "tagline": "ユーザー参加型",
+            "summary": ""
+        },
+        "live_experience": {
+            "tagline": "ライブ体験",
+            "summary": ""
+        },
+        "creator_economy": {
+            "tagline": "クリエイターエコノミー",
+            "summary": ""
+        },
+        "immersive_experience": {
+            "tagline": "没入型体験",
+            "summary": ""
+        },
+        "inclusive_expression": {
+            "tagline": "インクルーシブ表現",
+            "summary": ""
+        },
+        "cross_industry_collab": {
+            "tagline": "異業種コラボ",
+            "summary": ""
+        },
+        "omo": {
+            "tagline": "OMO",
+            "summary": ""
+        },
+        "social_experiment": {
+            "tagline": "社会実験",
+            "summary": ""
+        },
+        "hyper_personalization": {
+            "tagline": "ハイパーパーソナライズ",
+            "summary": ""
+        },
+        "voice_ui": {
+            "tagline": "音声UI",
+            "summary": ""
+        },
+        "spatial_computing": {
+            "tagline": "空間コンピューティング",
+            "summary": ""
+        },
+        "platform_hack": {
+            "tagline": "プラットフォームハック",
+            "summary": ""
+        }
     }
 }

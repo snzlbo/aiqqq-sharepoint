@@ -72,69 +72,84 @@ export const Ideas: IdeaType[] = [
 
 export const AdditionalIdeas: IdeaType[] = [
     {
-        id: 5,
+        id: 10005,
         generation_id: 5,
         title: '追加したアイデア1',
-        description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+        description: 'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
         s3_url: '',
         hierarchy: 3,
         score: 0,
+        loaded: false,
+        created_date: '',
+        keywords: [],
+        isNew: true
     },
     {
-        id: 6,
+        id: 10006,
         generation_id: 6,
         title: '追加したアイデア2',
-        description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+        description: 'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
         s3_url: '',
         hierarchy: 3,
         score: 0,
+        loaded: false,
+        created_date: '',
+        keywords: [],
+        isNew: true
     },
     {
-        id: 7,
+        id: 10007,
         generation_id: 7,
         title: '追加したアイデア3',
-        description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+        description: 'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
         s3_url: '',
         hierarchy: 3,
         score: 0,
+        loaded: false,
+        created_date: '',
+        keywords: [],
+        isNew: true
     },
     {
-        id: 8,
+        id: 10008,
         generation_id: 8,
         title: '追加したアイデア4',
-        description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+        description: 'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
         s3_url: '',
         hierarchy: 3,
         score: 0,
+        loaded: false,
+        created_date: '',
+        keywords: [],
+        isNew: true
     },
     {
-        id: 9,
+        id: 10009,
         generation_id: 9,
         title: '追加したアイデア5',
-        description:
-            'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
+        description: 'すべてが屋外で調理可能な移動型レストラン。新鮮な食材をその場で調理し、出来立てを提供。',
         idea_prompt: '',
         image_prompt: '',
         pinned: false,
         s3_url: '',
         hierarchy: 3,
         score: 0,
+        loaded: false,
+        created_date: '',
+        keywords: [],
+        isNew: true
     },
 ]
 

@@ -8,6 +8,7 @@ type DialogModalProps = {
     message?: React.ReactNode
     control: (handleDialogModalClose: () => void) => React.ReactNode
     onModalClose: () => void
+    keepBackfaceScrollingState?: boolean
 }
 
 const DialogModal = ({
@@ -15,8 +16,12 @@ const DialogModal = ({
     message,
     control,
     onModalClose,
+    keepBackfaceScrollingState = false,
 }: DialogModalProps) => {
     const onBeforeClose = () => {
+        // trueの場合、モーダルを閉じるときに背景のスクロールロックを解除しない。
+        // モーダル中の子モーダルなどで使用。
+        if (keepBackfaceScrollingState) return
         BackfaceScrollingDisabled.set(false)
     }
 
@@ -30,11 +35,12 @@ const DialogModal = ({
     //呼び出し元のコンポーネントのhandleClose関数と重複しないためにラップ
     const handleDialogModalClose = () => {
         handleClose()
+        onModalClose()
     }
 
     return (
         <div
-            className={`Modal ${isCloseAnimating ? 'Modal--close' : 'Modal--open'}`}
+            className={`Modal Modal--open'}`}
             onAnimationEnd={handleAnimationEnd}
         >
             <div className="inner">
