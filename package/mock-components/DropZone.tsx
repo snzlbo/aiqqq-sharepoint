@@ -12,8 +12,7 @@ interface DropZoneProps {
     label?: string
 }
 
-export interface UploadImageProps {
-    name?: string
+export interface UploadImageProps extends File {
     path?: string
     preview: string
 }

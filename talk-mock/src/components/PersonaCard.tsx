@@ -29,7 +29,7 @@ const PersonaCard = ({
     format_extraction_prompt,
     chat_prompt,
     status,
-    dalle_prompt,
+    img_gen_prompt,
     group,
     group_id,
     is_deleting = false,
