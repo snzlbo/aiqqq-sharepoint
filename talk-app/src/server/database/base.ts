@@ -124,11 +124,6 @@ const openDB = (): Promise<IDBDatabase> => {
                     'gemini_extract_text_prompt',
                     { unique: false }
                 )
-                store.createIndex(
-                    'format_extraction_prompt',
-                    'format_extraction_prompt',
-                    { unique: false }
-                )
 
                 store.transaction.oncomplete = async () => {
                     await createDefaultPersonas()

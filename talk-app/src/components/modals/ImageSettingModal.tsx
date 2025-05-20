@@ -153,7 +153,12 @@ const ImageSettingModal = ({
                                             </div>
                                             <div>
                                                 <Select
-                                                    defaultValue={expertData?.img_gen_model === 'imagen-3.0-generate-002' ? 'Imagen 3.0' : 'Dall-E 3'} 
+                                                    defaultValue={
+                                                        expertData?.img_gen_model ===
+                                                        'imagen-3.0-generate-002'
+                                                            ? 'Imagen 3.0'
+                                                            : 'Dall-E 3'
+                                                    }
                                                     options={[
                                                         {
                                                             label: 'Dall-E 3',
