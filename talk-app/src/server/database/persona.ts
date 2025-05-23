@@ -6,7 +6,7 @@ import type {
     PersonaGroupTypes,
 } from '../../types/Persona.types.ts'
 import { listGroups, updateGroup } from './group.ts'
-import { getStore, handleRequest } from './base.ts'
+import { getStore, handleRequest } from '@store/dbHelpers.ts'
 import { getExpertMode } from './expert.ts'
 
 // Creates a new persona entry, optionally associating it with a group and using default prompts if not provided

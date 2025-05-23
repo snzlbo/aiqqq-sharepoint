@@ -5,7 +5,7 @@ import type {
     CreateChatLogDto,
     UpdateChatLogDto,
 } from '../../types/Chatlog.types.ts'
-
+import { getStore, handleRequest } from '@store/dbHelpers.ts'
 // Creates a new chat log entry with foreign key validation (persona_id)
 export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
     await addDataWithFK(
@@ -25,28 +25,17 @@ export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
 
 // Retrieves a single chat log entry by its ID
 export const getChatLogById = async (id: number): Promise<Chatlog | null> => {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const req = db.transaction('Chatlog').objectStore('Chatlog').get(id)
-        req.onsuccess = () => resolve(req.result || null)
-        req.onerror = () => reject(req.error)
-    })
+    const store = await getStore('Chatlog')
+    return handleRequest(store.get(id))
 }
 
 // Retrieves all chat logs associated with a specific conversation ID
 export const getChatLogsByConversationId = async (
     conversation_id: string
 ): Promise<Chatlog[] | null> => {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const transaction = db.transaction('Chatlog', 'readonly')
-        const store = transaction.objectStore('Chatlog')
-        const index = store.index('conversation_id')
-        const req = index.getAll(conversation_id)
-
-        req.onsuccess = () => resolve(req.result || null)
-        req.onerror = () => reject(req.error)
-    })
+    const store = await getStore('Chatlog')
+    const index = store.index('conversation_id')
+    return handleRequest(index.getAll(conversation_id))
 }
 
 // Retrieves chat logs grouped by creation date and conversation ID for a specific persona
@@ -145,39 +134,28 @@ export async function getChatLogsByPersonaId(personaId: number) {
 
 // Retrieves the latest message from each conversation
 export async function getLastMessages() {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const tx = db.transaction('chatlogs', 'readonly')
-        const store = tx.objectStore('chatlogs')
-        const request = store.getAll()
+    const store = await getStore('Chatlog')
+    const allLogs: any[] = await handleRequest(store.getAll())
 
-        request.onsuccess = () => {
-            const allLogs: any[] = request.result
-            const conversations: Record<string, any> = {}
+    const conversations: Record<string, any> = {}
 
-            allLogs.forEach((log) => {
-                if (
-                    !conversations[log.conversation_id] ||
-                    new Date(log.timestamp) >
-                        new Date(conversations[log.conversation_id].timestamp)
-                ) {
-                    conversations[log.conversation_id] = log
-                }
-            })
-
-            resolve(
-                Object.values(conversations).map((log) => ({
-                    conversation_id: log.conversation_id,
-                    lastMessage: log.content,
-                    timestamp: log.timestamp,
-                    date: log.timestamp.split('T')[0],
-                    time: log.timestamp.split('T')[1].split('.')[0],
-                }))
-            )
+    allLogs.forEach((log) => {
+        if (
+            !conversations[log.conversation_id] ||
+            new Date(log.timestamp) >
+                new Date(conversations[log.conversation_id].timestamp)
+        ) {
+            conversations[log.conversation_id] = log
         }
-
-        request.onerror = () => reject(request.error)
     })
+
+    return Object.values(conversations).map((log) => ({
+        conversation_id: log.conversation_id,
+        lastMessage: log.content,
+        timestamp: log.timestamp,
+        date: log.timestamp.split('T')[0],
+        time: log.timestamp.split('T')[1].split('.')[0],
+    }))
 }
 
 // Updates an existing chat log entry by ID
@@ -185,72 +163,39 @@ export const updateChatLog = async (
     id: number,
     data: UpdateChatLogDto
 ): Promise<boolean> => {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const tx = db.transaction('Chatlog', 'readwrite')
-        const store = tx.objectStore('Chatlog')
-        const getRequest = store.get(id)
+    const store = await getStore('Chatlog', 'readwrite')
+    const existingLog = await handleRequest(store.get(id))
 
-        getRequest.onsuccess = () => {
-            if (!getRequest.result) {
-                reject(`ChatLog with id ${id} not found.`)
-                return
-            }
+    if (!existingLog) {
+        throw new Error(`ChatLog with id ${id} not found.`)
+    }
 
-            const updated = {
-                ...getRequest.result,
-                ...data,
-                updated_at: new Date().toISOString(),
-            }
+    const updated = {
+        ...existingLog,
+        ...data,
+        updated_at: new Date().toISOString(),
+    }
 
-            const putRequest = store.put(updated)
-            putRequest.onsuccess = () => resolve(true)
-            putRequest.onerror = () => reject(putRequest.error)
-        }
-
-        getRequest.onerror = () => reject(getRequest.error)
-    })
+    await handleRequest(store.put(updated))
+    return true
 }
 
 // Deletes a chat log entry by ID
 export const deleteChatLog = async (id: number): Promise<boolean> => {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const req = db
-            .transaction('Chatlog', 'readwrite')
-            .objectStore('Chatlog')
-            .delete(id)
-        req.onsuccess = () => resolve(true)
-        req.onerror = () => reject(req.error)
-    })
+    const store = await getStore('Chatlog', 'readwrite')
+    await handleRequest(store.delete(id))
+    return true
 }
 
 // Retrieves all chat log entries
 export const listChatLogs = async (): Promise<Chatlog[]> => {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const transaction = db.transaction('Chatlog', 'readonly')
-        const store = transaction.objectStore('Chatlog')
-        const req = store.getAll()
-
-        req.onsuccess = () => resolve(req.result || [])
-        req.onerror = () => reject(req.error)
-    })
+    const store = await getStore('Chatlog')
+    return handleRequest(store.getAll())
 }
 
 // Deletes multiple chat log entries by their IDs
 export const bulkDeleteChatLogs = async (ids: number[]): Promise<boolean> => {
-    const db = await openDB()
-    return new Promise((resolve, reject) => {
-        const transaction = db.transaction('Chatlog', 'readwrite')
-        const store = transaction.objectStore('Chatlog')
-
-        transaction.oncomplete = () => resolve(true)
-        transaction.onerror = () => reject(transaction.error)
-
-        ids.forEach((id) => {
-            const req = store.delete(id)
-            req.onerror = () => reject(req.error)
-        })
-    })
+    const store = await getStore('Chatlog', 'readwrite')
+    await Promise.all(ids.map((id) => handleRequest(store.delete(id))))
+    return true
 }

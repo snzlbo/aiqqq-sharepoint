@@ -6,6 +6,7 @@ import {
 } from '../../static/prompt.ts'
 import { ENV } from 'astro:env/client'
 import { createDefaultPersonas } from './logic.ts'
+import { handleRequest } from '@store/dbHelpers.ts'
 
 // Database name and version configuration
 export const DB_NAME = `TalkAppDB-${ENV}`
@@ -198,23 +199,6 @@ const addDataWithFK = async (
     })
 }
 
-// Retrieves an object store with specified transaction mode
-const getStore = async (
-    storeName: string,
-    mode: IDBTransactionMode = 'readonly'
-) => {
-    const db = await openDB()
-    const tx = db.transaction(storeName, mode)
-    return tx.objectStore(storeName)
-}
-
-// Handles IndexedDB requests and returns a promise
-const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
-    return new Promise((resolve, reject) => {
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-    })
-}
 
 // Clears specified tables and reinitializes default data
 export const clearTable = async () => {
@@ -249,4 +233,4 @@ export const clearTable = async () => {
     }
 }
 
-export { openDB, addDataWithFK, getStore, handleRequest }
+export { openDB, addDataWithFK }

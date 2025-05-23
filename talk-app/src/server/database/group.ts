@@ -1,6 +1,6 @@
 import type { Group } from '../../types/Group.types.ts'
 import { addDataWithFK, openDB } from './base.ts'
-import { getStore, handleRequest } from './base.ts'
+import { getStore, handleRequest } from '@store/dbHelpers.ts'
 
 // Creates a new group with the provided name and current timestamp
 export const createGroup = async (name: string): Promise<number> => {
