@@ -171,7 +171,7 @@ export const answer = async (
 
 export const jsonAnswer = async (prompt: string) => {
     // Retrieve the OpenAI API key from configuration
-    const apiKey = OPENAI_API_KEY;
+    const apiKey = OPENAI_API_KEY
 
     // Construct the message payload with the provided prompt
     const messages = [
@@ -179,10 +179,10 @@ export const jsonAnswer = async (prompt: string) => {
             role: 'system',
             content: prompt,
         },
-    ];
+    ]
 
     // Retrieve expert mode settings, including the preferred chat model
-    const expertData = await getExpertMode();
+    const expertData = await getExpertMode()
 
     // Send a POST request to OpenAI's Chat Completion API
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -195,25 +195,24 @@ export const jsonAnswer = async (prompt: string) => {
             model: expertData?.chat_model ?? 'gpt-4o', // Use expert mode model or default to 'gpt-4o'
             messages: messages,
         }),
-    });
+    })
 
     // Parse the JSON response from the API
     const jsonResponse = (await response.json()) as {
-        choices: { message: { content: string } }[];
-    };
+        choices: { message: { content: string } }[]
+    }
 
     // Return the content of the first message from the response
-    return jsonResponse.choices[0].message.content;
-};
-
+    return jsonResponse.choices[0].message.content
+}
 
 function blobToBase64(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject; // Reject promise if an error occurs during reading
+        const reader = new FileReader()
+        reader.onerror = reject // Reject promise if an error occurs during reading
         reader.onloadend = () => {
-            resolve(reader.result as string); // Resolve promise with base64 string upon successful reading
-        };
-        reader.readAsDataURL(blob); // Initiate reading of the Blob as a base64-encoded data URL
-    });
+            resolve(reader.result as string) // Resolve promise with base64 string upon successful reading
+        }
+        reader.readAsDataURL(blob) // Initiate reading of the Blob as a base64-encoded data URL
+    })
 }

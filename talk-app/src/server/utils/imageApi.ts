@@ -8,17 +8,17 @@ import {
 
 export async function image2Text(imageSrc: string | Blob, prompt: string) {
     // Initialize the Google Gemini AI client with the provided API key
-    const apiKey = GEMINI_API_KEY;
-    const ai = new GoogleGenAI({ apiKey: apiKey });
+    const apiKey = GEMINI_API_KEY
+    const ai = new GoogleGenAI({ apiKey: apiKey })
 
     // Upload the provided image to Gemini AI and obtain its URI and MIME type
     const image = await ai.files.upload({
         file: imageSrc,
-    });
+    })
 
     // Verify successful image upload
     if (!image || !image.uri || !image.mimeType) {
-        throw new Error('Image upload failed');
+        throw new Error('Image upload failed')
     }
 
     // Generate content using the uploaded image and provided prompt
@@ -30,10 +30,10 @@ export async function image2Text(imageSrc: string | Blob, prompt: string) {
                 createPartFromUri(image.uri, image.mimeType),
             ]),
         ],
-    });
+    })
 
     // Return the generated text content from the AI response
-    return response.text;
+    return response.text
 }
 
 export async function generateImage(
@@ -217,6 +217,6 @@ async function resizeImage(
 
     URL.revokeObjectURL(url) // Clean up memory
 
-     // Return the resized image Blob
+    // Return the resized image Blob
     return resizedBlob
 }
