@@ -7,14 +7,21 @@ import {
 } from '@google/genai'
 
 export async function image2Text(imageSrc: string | Blob, prompt: string) {
-    const apiKey = GEMINI_API_KEY
-    const ai = new GoogleGenAI({ apiKey: apiKey })
+    // Initialize the Google Gemini AI client with the provided API key
+    const apiKey = GEMINI_API_KEY;
+    const ai = new GoogleGenAI({ apiKey: apiKey });
+
+    // Upload the provided image to Gemini AI and obtain its URI and MIME type
     const image = await ai.files.upload({
         file: imageSrc,
-    })
+    });
+
+    // Verify successful image upload
     if (!image || !image.uri || !image.mimeType) {
-        throw new Error('Image upload failed')
+        throw new Error('Image upload failed');
     }
+
+    // Generate content using the uploaded image and provided prompt
     const response = await ai.models.generateContent({
         model: 'gemini-2.0-flash',
         contents: [
@@ -23,8 +30,10 @@ export async function image2Text(imageSrc: string | Blob, prompt: string) {
                 createPartFromUri(image.uri, image.mimeType),
             ]),
         ],
-    })
-    return response.text
+    });
+
+    // Return the generated text content from the AI response
+    return response.text;
 }
 
 export async function generateImage(
@@ -34,13 +43,14 @@ export async function generateImage(
 ): Promise<Blob> {
     let base64Image: string
 
-    // Use the appropriate model based on the input
+    // Select the appropriate image generation function based on the specified model
     if (model === 'imagen-3.0-generate-002') {
         base64Image = await imagen3(prompt, model, signal)
     } else {
         base64Image = await dalle3(prompt, model, signal)
     }
 
+    // Decode the base64-encoded image data into binary format
     const byteChars = atob(base64Image)
     const byteArray = new Uint8Array(byteChars.length)
 
@@ -48,10 +58,13 @@ export async function generateImage(
         byteArray[i] = byteChars.charCodeAt(i)
     }
 
+    // Create a Blob object from the binary image data
     const originalBlob = new Blob([byteArray], { type: 'image/png' })
 
+    // Resize the original image Blob to 256x256 pixels
     const resizedBlob = await resizeImage(originalBlob, 256, 256)
 
+    // Return the resized image Blob
     return resizedBlob
 }
 
@@ -61,8 +74,10 @@ async function dalle3(
     signal?: AbortSignal,
     imageSize: string = '1024x1024'
 ) {
+    // Retrieve the OpenAI API key from configuration
     const apiKey = OPENAI_API_KEY
 
+    // Send a POST request to OpenAI's image generation endpoint
     const response = await fetch(
         'https://api.openai.com/v1/images/generations',
         {
@@ -82,7 +97,10 @@ async function dalle3(
         }
     )
 
+    // Check if the response is successful; throw an error otherwise
     if (!response.ok) throw new Error(response.statusText)
+
+    // Parse the JSON response and extract the base64-encoded image data
     const result = await response.json()
     return result.data[0].b64_json
 }
@@ -111,9 +129,11 @@ async function imagen3(
     model: 'imagen-3.0-generate-002' | string,
     signal?: AbortSignal
 ) {
+    // Initialize the Google Gemini AI client with the provided API key
     const apiKey = GEMINI_API_KEY
     const ai = new GoogleGenAI({ apiKey: apiKey })
 
+    // Prepare the image generation request with specified parameters
     const imageGenerationPromise = ai.models.generateImages({
         model: model,
         prompt: prompt,
@@ -124,6 +144,7 @@ async function imagen3(
         },
     })
 
+    // Handle optional abort signal to allow request cancellation
     if (signal) {
         return await Promise.race([
             imageGenerationPromise,
@@ -133,6 +154,7 @@ async function imagen3(
                 })
             }),
         ]).then((response: any) => {
+            // Extract and return the base64-encoded image data from the response
             if (
                 response.generatedImages &&
                 response.generatedImages.length > 0
@@ -142,6 +164,7 @@ async function imagen3(
             throw new Error('No image was generated!')
         })
     } else {
+        // Await the image generation response without cancellation handling
         const response = await imageGenerationPromise
         if (response.generatedImages && response.generatedImages.length > 0) {
             return response.generatedImages[0]?.image?.imageBytes ?? ''
@@ -155,28 +178,36 @@ async function resizeImage(
     width: number,
     height: number
 ): Promise<Blob> {
+    // Create a new Image object to load the Blob data
     const img = new Image()
+    // Generate a temporary URL for the Blob to use as the image source
     const url = URL.createObjectURL(blob)
     img.src = url
 
+    // Wait for the image to load successfully or fail
     await new Promise((resolve, reject) => {
         img.onload = resolve
         img.onerror = reject
     })
 
+    // Create a canvas element to draw and resize the image
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
 
+    // Get the 2D rendering context from the canvas
     const ctx = canvas.getContext('2d')
 
+    // Check if the context was successfully obtained
     if (!ctx) {
         URL.revokeObjectURL(url)
         throw new Error('Could not get canvas context')
     }
 
+    // Draw the loaded image onto the canvas, resizing it to the specified dimensions
     ctx.drawImage(img, 0, 0, width, height)
 
+    // Convert the canvas content back into a Blob object
     const resizedBlob: Blob = await new Promise((resolve, reject) => {
         canvas.toBlob((b) => {
             if (b) resolve(b)
@@ -185,5 +216,7 @@ async function resizeImage(
     })
 
     URL.revokeObjectURL(url) // Clean up memory
+
+     // Return the resized image Blob
     return resizedBlob
 }

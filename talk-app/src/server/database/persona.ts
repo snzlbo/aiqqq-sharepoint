@@ -9,6 +9,7 @@ import { listGroups, updateGroup } from './group.ts'
 import { getStore, handleRequest } from './base.ts'
 import { getExpertMode } from './expert.ts'
 
+// Creates a new persona entry, optionally associating it with a group and using default prompts if not provided
 export const createPersona = async (
     data: CreatePersonaDto
 ): Promise<number> => {
@@ -32,6 +33,7 @@ export const createPersona = async (
     }
     let id: number | null = null
 
+    // Adds persona with foreign key validation if group_id is provided
     if (personaData.group_id) {
         id = await addDataWithFK('Persona', personaData, {
             store: 'Group',
@@ -45,6 +47,7 @@ export const createPersona = async (
     return Number(id)
 }
 
+// Retrieves a persona by its ID
 export const getPersonaById = async (
     id: number
 ): Promise<PersonaTypes | null> => {
@@ -59,6 +62,7 @@ export const getPersonaById = async (
     return persona
 }
 
+// Updates an existing persona entry by its ID
 export const updatePersona = async (
     id: number,
     data: UpdatePersonaDto
@@ -81,12 +85,14 @@ export const updatePersona = async (
     return true
 }
 
+// Deletes a persona entry by its ID
 export const deletePersona = async (id: number): Promise<boolean> => {
     const store = await getStore('Persona', 'readwrite')
     await handleRequest(store.delete(id))
     return true
 }
 
+// Duplicates an existing persona, creating a new entry with "(Copy)" appended to its name
 export const duplicatePersona = async (id: number): Promise<number> => {
     const store = await getStore('Persona', 'readwrite')
     const existingPersona = await handleRequest(store.get(id))
@@ -106,6 +112,7 @@ export const duplicatePersona = async (id: number): Promise<number> => {
     return newId as number
 }
 
+// Lists all personas sorted by creation or update date, in ascending or descending order
 export const listPersonas = async (
     direction: 'ASC' | 'DESC' = 'DESC'
 ): Promise<PersonaTypes[]> => {
@@ -120,6 +127,7 @@ export const listPersonas = async (
     })
 }
 
+// Lists personas grouped by their associated group, optionally filtering by a specific group ID
 export const listPersonasByGroup = async (
     groupId?: number,
     direction: 'ASC' | 'DESC' = 'DESC'
@@ -177,6 +185,8 @@ export const listPersonasByGroup = async (
 
     return grouped
 }
+
+// Deletes multiple personas by their IDs
 export const bulkDeletePersonas = async (ids: number[]): Promise<boolean> => {
     const store = await getStore('Persona', 'readwrite')
     await Promise.all(ids.map((id) => handleRequest(store.delete(id))))

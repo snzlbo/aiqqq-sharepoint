@@ -6,6 +6,7 @@ import type {
     UpdateChatLogDto,
 } from '../../types/Chatlog.types.ts'
 
+// Creates a new chat log entry with foreign key validation (persona_id)
 export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
     await addDataWithFK(
         'Chatlog',
@@ -22,6 +23,7 @@ export const createChatLog = async (data: CreateChatLogDto): Promise<number> =>
         { store: 'Persona', key: 'persona_id' }
     )
 
+// Retrieves a single chat log entry by its ID
 export const getChatLogById = async (id: number): Promise<Chatlog | null> => {
     const db = await openDB()
     return new Promise((resolve, reject) => {
@@ -31,6 +33,7 @@ export const getChatLogById = async (id: number): Promise<Chatlog | null> => {
     })
 }
 
+// Retrieves all chat logs associated with a specific conversation ID
 export const getChatLogsByConversationId = async (
     conversation_id: string
 ): Promise<Chatlog[] | null> => {
@@ -46,6 +49,7 @@ export const getChatLogsByConversationId = async (
     })
 }
 
+// Retrieves chat logs grouped by creation date and conversation ID for a specific persona
 export async function getChatLogsByPersonaId(personaId: number) {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME)
@@ -117,6 +121,7 @@ export async function getChatLogsByPersonaId(personaId: number) {
 
                     cursor.continue()
                 } else {
+                    // Sort logs by timestamp within each conversation
                     Object.keys(chatLogsCreatedAt).forEach((created_at) => {
                         Object.keys(chatLogsCreatedAt[created_at]).forEach(
                             (conversation_id) => {
@@ -138,6 +143,7 @@ export async function getChatLogsByPersonaId(personaId: number) {
     })
 }
 
+// Retrieves the latest message from each conversation
 export async function getLastMessages() {
     const db = await openDB()
     return new Promise((resolve, reject) => {
@@ -174,6 +180,7 @@ export async function getLastMessages() {
     })
 }
 
+// Updates an existing chat log entry by ID
 export const updateChatLog = async (
     id: number,
     data: UpdateChatLogDto
@@ -205,6 +212,7 @@ export const updateChatLog = async (
     })
 }
 
+// Deletes a chat log entry by ID
 export const deleteChatLog = async (id: number): Promise<boolean> => {
     const db = await openDB()
     return new Promise((resolve, reject) => {
@@ -217,6 +225,7 @@ export const deleteChatLog = async (id: number): Promise<boolean> => {
     })
 }
 
+// Retrieves all chat log entries
 export const listChatLogs = async (): Promise<Chatlog[]> => {
     const db = await openDB()
     return new Promise((resolve, reject) => {
@@ -229,6 +238,7 @@ export const listChatLogs = async (): Promise<Chatlog[]> => {
     })
 }
 
+// Deletes multiple chat log entries by their IDs
 export const bulkDeleteChatLogs = async (ids: number[]): Promise<boolean> => {
     const db = await openDB()
     return new Promise((resolve, reject) => {

@@ -4,6 +4,7 @@ import type {
     UpdateExpertModeDto,
 } from '../../types/Expert.types.ts'
 
+// Creates a new ExpertMode entry with provided chat and extraction prompts
 const createExpertMode = async ({
     chat_prompt,
     format_extraction_prompt,
@@ -25,6 +26,7 @@ const createExpertMode = async ({
     }
 }
 
+// Retrieves the first available ExpertMode configuration from the database
 const getExpertMode = async (): Promise<ExpertMode | null> => {
     try {
         const db = await openDB()
@@ -45,6 +47,7 @@ const getExpertMode = async (): Promise<ExpertMode | null> => {
     }
 }
 
+// Updates an existing ExpertMode entry identified by its ID
 const updateExpertMode = async (
     data: UpdateExpertModeDto
 ): Promise<boolean> => {
@@ -80,6 +83,7 @@ const updateExpertMode = async (
     }
 }
 
+// Deletes an ExpertMode entry by its ID
 const deleteExpertMode = async (id: number): Promise<boolean> => {
     try {
         const db = await openDB()
