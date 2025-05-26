@@ -6,18 +6,22 @@ import {
 } from '../../static/prompt.ts'
 import { ENV } from 'astro:env/client'
 import { createDefaultPersonas } from './logic.ts'
+import { handleRequest } from '@store/dbHelpers.ts'
 
+// Database name and version configuration
 export const DB_NAME = `TalkAppDB-${ENV}`
 const DB_VERSION = 1
 
+// Opens IndexedDB and initializes object stores if needed
 const openDB = (): Promise<IDBDatabase> => {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION)
 
+        // Handles database schema creation and upgrades
         request.onupgradeneeded = (event) => {
             const db = (event.target as IDBOpenDBRequest).result
 
-            // PERSONA TABLE
+            // PERSONA TABLE: Stores persona-related data
             if (!db.objectStoreNames.contains('Persona')) {
                 const store = db.createObjectStore('Persona', {
                     keyPath: 'id',
@@ -55,7 +59,7 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('group_id', 'group_id', { unique: false })
             }
 
-            // GROUP TABLE
+            // GROUP TABLE: Stores group-related data
             if (!db.objectStoreNames.contains('Group')) {
                 const store = db.createObjectStore('Group', {
                     keyPath: 'id',
@@ -66,7 +70,7 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('updated_at', 'updated_at', { unique: false })
             }
 
-            // CHATLOG TABLE
+            // CHATLOG TABLE: Stores chat conversation logs
             if (!db.objectStoreNames.contains('Chatlog')) {
                 const store = db.createObjectStore('Chatlog', {
                     keyPath: 'id',
@@ -84,7 +88,7 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('model', 'model', { unique: false })
             }
 
-            // SEARCH HISTORY TABLE
+            // SEARCH HISTORY TABLE: Stores user search queries
             if (!db.objectStoreNames.contains('SearchHistory')) {
                 const store = db.createObjectStore('SearchHistory', {
                     keyPath: 'id',
@@ -96,7 +100,7 @@ const openDB = (): Promise<IDBDatabase> => {
                 store.createIndex('group_id', 'group_id', { unique: false })
             }
 
-            // EXPERT MODE TABLE
+            // EXPERT MODE TABLE: Stores expert mode configurations
             if (!db.objectStoreNames.contains('ExpertMode')) {
                 const store = db.createObjectStore('ExpertMode', {
                     keyPath: 'id',
@@ -130,6 +134,7 @@ const openDB = (): Promise<IDBDatabase> => {
                     { unique: false }
                 )
 
+                // Initialize default data after creating ExpertMode table
                 store.transaction.oncomplete = async () => {
                     await createDefaultPersonas()
                     const ExpertModeStore = db
@@ -153,6 +158,7 @@ const openDB = (): Promise<IDBDatabase> => {
     })
 }
 
+// Adds data to a store with optional foreign key constraint checking
 const addDataWithFK = async (
     storeName: string,
     data: any,
@@ -193,22 +199,8 @@ const addDataWithFK = async (
     })
 }
 
-const getStore = async (
-    storeName: string,
-    mode: IDBTransactionMode = 'readonly'
-) => {
-    const db = await openDB()
-    const tx = db.transaction(storeName, mode)
-    return tx.objectStore(storeName)
-}
 
-const handleRequest = <T>(request: IDBRequest<T>): Promise<T> => {
-    return new Promise((resolve, reject) => {
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-    })
-}
-
+// Clears specified tables and reinitializes default data
 export const clearTable = async () => {
     const db = await openDB()
     const transaction = db.transaction(
@@ -241,4 +233,4 @@ export const clearTable = async () => {
     }
 }
 
-export { openDB, addDataWithFK, getStore, handleRequest }
+export { openDB, addDataWithFK }

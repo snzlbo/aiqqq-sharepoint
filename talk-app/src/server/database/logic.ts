@@ -8,6 +8,7 @@ import { createPersona, getPersonaById } from './persona.ts'
 import { DummyPersonaData } from '@data/persona.data.ts'
 import PersonaImportModal from '@components/modals/PersonaImportModal.tsx'
 
+// Converts a base64-encoded image string to a Blob object
 export const base64ToBlob = async (base64Image: string): Promise<Blob> => {
     return new Promise((resolve, reject) => {
         try {
@@ -24,6 +25,7 @@ export const base64ToBlob = async (base64Image: string): Promise<Blob> => {
     })
 }
 
+// Converts a Blob object to a base64-encoded string
 export const blobToBase64 = (blob: Blob): Promise<string> => {
     return new Promise((resolve, reject) => {
         const reader = new FileReader()
@@ -44,6 +46,7 @@ export const blobToBase64 = (blob: Blob): Promise<string> => {
     })
 }
 
+// Reads a JSON file containing persona data and converts it into CreatePersonaDto objects
 export const getPersonasFromFile = async (
     file: File
 ): Promise<CreatePersonaDto[]> => {
@@ -104,6 +107,7 @@ export const getPersonasFromFile = async (
     })
 }
 
+// Exports selected personas as a JSON Blob, including their images encoded in base64
 export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
     try {
         const personas = await Promise.all(
@@ -146,6 +150,7 @@ export const exportPersonas = async (personaIds: number[]): Promise<Blob> => {
     }
 }
 
+// Creates default personas and assigns them to a default group
 export const createDefaultPersonas = async (): Promise<void> => {
     const groupId = await createGroup('サンプルペルソナ')
     DummyPersonaData.forEach(async (persona) => {
