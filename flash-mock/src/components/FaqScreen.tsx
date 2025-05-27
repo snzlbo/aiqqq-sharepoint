@@ -6,7 +6,7 @@ import {
     settingOpened,
     faqOpened,
 } from '@store/store.ts'
-import { useRef } from 'react'
+import React, { useRef } from 'react'
 import LargeCrossShape from 'package/mock-components/shapes/LargeCrossShape'
 import ArrowShape from 'package/mock-components/shapes/ArrowShape'
 import AnchorScrollLink from 'package/mock-components/AnchorScrollLink'
@@ -289,8 +289,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
-                                                                        target="_blank"
+                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),
@@ -382,7 +381,7 @@ const faqScreen = () => {
                                                             components={{
                                                                 l: (
                                                                     <a
-                                                                        href="mailto:watabe.kazuhiro@dentsudigital.co.jp "
+                                                                        href="mailto:aiqqqstudio@dentsu.co.jp"
                                                                         className="TextLink"
                                                                     ></a>
                                                                 ),

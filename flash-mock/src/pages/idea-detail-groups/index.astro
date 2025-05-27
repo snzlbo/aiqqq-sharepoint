@@ -1,0 +1,12 @@
+---
+import Layout from '@layouts/Layout.astro';
+import {type StoresType, homeOpened, ideaDetailGroupOpened} from '@store/store';
+homeOpened.set(true)
+ideaDetailGroupOpened.set(true)
+const Stores:StoresType = {
+    isHomeOpened: homeOpened.get(),
+    isIdeaDetailGroupOpened: ideaDetailGroupOpened.get()
+}
+---
+
+<Layout stores={Stores} />
