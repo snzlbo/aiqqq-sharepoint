@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import SwiperCore from 'swiper'
 import { Navigation, Keyboard, Mousewheel } from 'swiper/modules'
@@ -22,12 +22,12 @@ import CautionShape from 'package/mock-components/shapes/CautionShape'
 import Btn from 'package/mock-components/Btn'
 import DialogModal from 'package/mock-components/DialogModal'
 import { useSortIdeas } from '../hooks/useSortIdeas.ts'
-import { useStore } from '@nanostores/react'
-import { Trans, useTranslation } from 'react-i18next'
 import {
     getCurrentTheme,
     getCurrentGroup,
 } from '../hooks/useGetCurrentObjects.ts'
+import { useStore } from '@nanostores/react'
+import { Trans, useTranslation } from 'react-i18next'
 
 interface IdeaDetailGroupProps {
     themeArray: IdeaThemeType[]
@@ -45,22 +45,44 @@ const IdeaDetailGroup = ({
     onShowImage,
 }: IdeaDetailGroupProps) => {
     const { t } = useTranslation()
-    const theme = themeArray.filter(
-        (theme) => theme.id === currentIdeaThemeId.get()
-    )[0]
-    const group = theme.groups.filter(
-        (group) => group.id === currentIdeaGroupId.get()
-    )[0]
-    
+    const filteredIdeas = () => {
+        switch (filterStatus.get()) {
+            case 'bookmark':
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter((idea) => idea.pinned && !idea.isNew)
+            case 'url':
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter(
+                    (idea) => idea.s3_url.trim() !== '' && !idea.isNew
+                )
+            case 'none':
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter((idea) => !idea.isNew)
+            default:
+                return getCurrentGroup(
+                    themeArray,
+                    themeId,
+                    groupId
+                ).ideas.filter((idea) => !idea.isNew)
+        }
+    }
     const swiperRef = useRef<SwiperCore | null>(null)
     const swiperNextButtonRef = useRef<HTMLButtonElement>(null)
     const swiperPrevButtonRef = useRef<HTMLButtonElement>(null)
-    const isFilterState = useStore(filterStatus);
     const themeId = useStore(currentIdeaThemeId)
     const groupId = useStore(currentIdeaGroupId)
 
     const [localIdeas, setLocalIdeas] = useState<IdeaType[]>([
-        ...group.ideas
+        ...filteredIdeas(),
     ])
     const [isPromptCopyModalOpened, setIsPromptCopyModalOpened] =
         useState(false)
@@ -82,16 +104,14 @@ const IdeaDetailGroup = ({
         setLocalIdeas((prev) => {
             // filteredIdeas を id をキーとして Map にする
             const globalMap = new Map(
-                group.ideas.map((idea) => [idea.id, idea])
+                filteredIdeas().map((idea) => [idea.id, idea])
             )
             // ローカルにある各アイデアを、グローバル側に変更があれば上書きする。ただし、順番はそのまま。
             return prev.map(
                 (localIdea) => globalMap.get(localIdea.id) ?? localIdea
             )
         })
-    }, [group.ideas])
-
-    useEffect(() => {}, [ideaDetailGroupOpened])
+    }, [filterStatus.get(), themeArray])
 
     const onBeforeClose = () => {
         BackfaceScrollingDisabled.set(false)
@@ -106,27 +126,35 @@ const IdeaDetailGroup = ({
         useAnimationClose(onBeforeClose, onClose)
 
     function sortIdeas(idea_id: number, pinned: boolean, s3_url: string) {
-        let sortedIdeas = useSortIdeas(group.ideas, idea_id, pinned, s3_url)
-        switch (isFilterState) {
-          case 'bookmark':
-            sortedIdeas = sortedIdeas.filter((idea) => idea.pinned);
-            break
-          case 'url':
-            sortedIdeas = sortedIdeas.filter((idea) => idea.s3_url.trim() !== '');
-            break
-        }
-        setLocalIdeas(sortedIdeas)
-        updateIdeas(theme.id, group.id, sortedIdeas)
+        const sortedIdeas = useSortIdeas(
+            getCurrentGroup(themeArray, themeId, groupId).ideas,
+            idea_id,
+            pinned,
+            s3_url
+        )
+        updateIdeas(
+            getCurrentTheme(themeArray, themeId).id,
+            getCurrentGroup(themeArray, themeId, groupId).id,
+            sortedIdeas
+        )
     }
 
     function startGenerate(idea_id: number, is_generating: boolean) {
         // idea_id で指定したアイデアの is_generating を切り替える
-        const updateIdea = group.ideas.map((idea) =>
+        const updateIdea = getCurrentGroup(
+            themeArray,
+            themeId,
+            groupId
+        ).ideas.map((idea) =>
             idea.id === idea_id
                 ? { ...idea, is_generating: is_generating }
                 : idea
         )
-        updateIdeas(theme.id, group.id, updateIdea)
+        updateIdeas(
+            getCurrentTheme(themeArray, themeId).id,
+            getCurrentGroup(themeArray, themeId, groupId).id,
+            updateIdea
+        )
     }
 
     useEffect(() => {
@@ -150,7 +178,7 @@ const IdeaDetailGroup = ({
 
     const copyToClipBoard = (prompt: string) => {
         if (!navigator.clipboard) return
-        navigator.clipboard.writeText(prompt)
+        navigator.clipboard.writeText(prompt).then(() => console.log(prompt))
     }
 
     return (
@@ -224,32 +252,31 @@ const IdeaDetailGroup = ({
                                                     setIsPromptCopyModalOpened={
                                                         setIsPromptCopyModalOpened
                                                     }
-                                                    isShowAnimatingDefault={idea?.is_generating ? idea.is_generating : false}
                                                 />
                                             </div>
                                         </SwiperSlide>
                                     ))}
                                 </Swiper>
 
-                            <div className="navigation navigation--prev">
-                                <button
-                                    ref={swiperPrevButtonRef}
-                                    className="btn"
-                                >
-                                    <ArrowShape />
-                                </button>
-                            </div>
+                                <div className="navigation navigation--prev">
+                                    <button
+                                        ref={swiperPrevButtonRef}
+                                        className="btn"
+                                    >
+                                        <ArrowShape />
+                                    </button>
+                                </div>
 
-                            <div className="navigation navigation--next">
-                                <button
-                                    ref={swiperNextButtonRef}
-                                    className="btn"
-                                >
-                                    <ArrowShape />
-                                </button>
+                                <div className="navigation navigation--next">
+                                    <button
+                                        ref={swiperNextButtonRef}
+                                        className="btn"
+                                    >
+                                        <ArrowShape />
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
                 </div>
             </div>
 

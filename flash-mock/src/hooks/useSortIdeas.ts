@@ -4,7 +4,7 @@ export function useSortIdeas(
     prevItems: IdeaType[],
     idea_id: number,
     pinned: boolean,
-    s3_url: string,
+    s3_url: string
 ) {
     // 更新対象のアイテムに対して新しい hierarchy を計算
     // hierarchy:0 ... s3_urlが空ではなくpinnedがtrue（最優先）
@@ -89,10 +89,13 @@ export function useSortIdeas(
 
     // ソート順は、① hierarchy（昇順）、② order（昇順）、③id（昇順）
     updatedItems.sort((a, b) => {
-        if (a.hierarchy === 3 && b.hierarchy === 3)  {
-            return new Date(b.created_date).getTime() - new Date(a.created_date).getTime();
+        if (a.hierarchy !== b.hierarchy) {
+            return a.hierarchy - b.hierarchy
         }
-        return a.hierarchy - b.hierarchy
+        if ((a.order ?? 0) !== (b.order ?? 0)) {
+            return (a.order ?? 0) - (b.order ?? 0)
+        }
+        return a.id - b.id
     })
 
     return updatedItems

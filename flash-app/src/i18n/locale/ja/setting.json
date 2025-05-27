@@ -1,0 +1,101 @@
+{
+    "title": "設定",
+    "common": {
+        "edit": "編集",
+        "confirm": "確定",
+        "cancel": "キャンセル"
+    },
+    "language": {
+        "label": "言語",
+        "options": {
+            "ja": "日本語",
+            "en": "English"
+        }
+    },
+    "DeleteAllIdeas": {
+        "label": "アイデアを全て削除する",
+        "button": {
+            "label": "削除"
+        }
+    },
+    "faq": {
+        "label": "よくあるご質問",
+        "button": {
+            "label": "FAQ"
+        }
+    },
+    "expertMode": {
+        "label": "エキスパートモード",
+        "notes": "言語モデルの選択やプロンプトの書き換えができるモードです。",
+        "errorMessage": "パスワードが正しくありません。"
+    },
+    "ideaGeneration": {
+        "label": "アイデア生成"
+    },
+    "defaultLanguageModel": {
+        "label": "デフォルト言語モデル"
+    },
+    "ideaGenerationPrompt": {
+        "label": "アイデア生成プロンプト",
+        "notes": "アイデアの方向性や思考の枠組みをチューニングできます。"
+    },
+    "imageGeneration": {
+        "label": "画像生成"
+    },
+    "defaultImageGenerationModel": {
+        "label": "デフォルト画像生成モデル"
+    },
+    "imageGenerationPrompt": {
+        "label": "画像生成プロンプト",
+        "notes": "画像の印象や方向性をチューニングできます。"
+    },
+    "otherLinks": {
+        "label": "その他リンク"
+    },
+    "openAIQQQTALK": {
+        "label": "AIQQQ TALK",
+        "notes": "AIQQQ TALK（アイキュー トーク）は、瞬時に想定顧客を再現し、インタビューできるAIペルソナシステムです。",
+        "button": {
+            "label": "AIQQQ TALK"
+        }
+    },
+    "logout": {
+        "label": "ログアウト",
+        "cancel": "いいえ",
+        "confirm": "はい"
+    },
+    "expertModeOnModal": {
+        "label": "エキスパートモード",
+        "text": "パスワードを入力してください",
+        "notes": "パスワードの発行は事務局にお問い合わせください。<br />watabe.kazuhiro@dentsudigital.co.jp<br /><br />メールの件名は以下の通り記載してください。<br />【AIQQQ FLASH パスワード照会】"
+    },
+    "expertModeOffModal": {
+        "label": "エキスパートモードをOFFにする",
+        "text": "編集したプロンプトはデフォルトに戻ります。<br />よろしいですか？"
+    },
+    "deleteModal": {
+        "areYouSureToDelete": "本当に削除しますか？",
+        "bookmarkedIdeasIncluded1": "ブックマークされているアイディアが(",
+        "bookmarkedIdeasIncluded2": "件)件含まれています。",
+        "deleteTheseToo": "これらも削除しますか？",
+        "deleteAllIdeas1": "全て(",
+        "deleteAllIdeas2": "件)のアイディアを削除します。",
+        "deletedIdeasCannotBeRestored": "※削除したアイディアは復元できません。",
+        "deleteExceptBookmarks": "ブックマーク以外を削除",
+        "deleteAllIncludingBookmarks": "ブックマークも含め全削除",
+        "areYouSureToLogout": "本当にログアウトしますか？",
+        "logoutOfAllOktaServices": "Okta認証が必要な社内サービス（ESQ関連、Microsoftソフト等）から全てログアウトします。",
+        "isThatOkay": "よろしいですか？",
+        "cancel": "キャンセル",
+        "confirm": "確定"
+    },
+    "editPrompt": {
+        "ideaPromptEdit": "アイディアプロンプト編集",
+        "ideaPromptCustomInfo": "デフォルトのアイディアプロンプトをお好みの内容にチューニングできます。ご不明な場合はFAQをご確認ください。",
+        "revertToDefaultPrompt": "デフォルトプロンプトに戻す",
+        "cancel": "キャンセル",
+        "save": "保存",
+        "imagePromptEdit": "画像プロンプト編集",
+        "imagePromptEditDescription": "デフォルトの画像プロンプトをお好みの内容にチューニングできます。ご不明な場合はFAQをご確認ください。"
+    }
+}

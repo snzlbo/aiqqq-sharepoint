@@ -49,10 +49,6 @@ export const currentIdeaId = atom<number>(0)
 
 export const faqOpened = atom<boolean>(false)
 
-export const editPromptOpened = atom<boolean>(false)
-
-export const editImagePromptOpened = atom<boolean>(false)
-
 export const settingOpened = atom<boolean>(false)
 
 export const onboardingOpened = atom<boolean>(false)
@@ -64,3 +60,4 @@ export const clipboardText = atom<string>('')
 export const exportMode = atom<boolean>(false)
 
 export const language = atom<'ja' | 'en'>('ja')
+//追加予定

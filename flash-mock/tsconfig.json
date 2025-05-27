@@ -9,9 +9,7 @@
             "@script/*": ["src/script/*"],
             "@assets/*": ["src/assets/*"],
             "@store/*": ["src/store/*"],
-            "@types/*": ["src/types/*"],
-            "@backend/*": ["src/backend/*"],
-            "@hooks/*": ["src/hooks/*"],
+            "@types/*": ["src/types/*"]
         }
     },
     "exclude": ["dist"]
