@@ -1,4 +1,4 @@
-import { SITE_URL, ENCRYPTION_KEY } from "astro:env/client";
+import { SITE_URL, ENCRYPTION_KEY } from 'astro:env/client';
 
 function base64ToUint8Array(base64String: string) {
   const binaryString = window.atob(base64String);
@@ -49,9 +49,7 @@ async function decryptJsonData(
 
 export const loadOpenAIKey = async (): Promise<string> => {
   try {
-    const res = await fetch(
-      SITE_URL + '/api.json'
-    );
+    const res = await fetch(SITE_URL + '/api.json');
     if (!res.ok) {
       throw new Error(
         `Failed to load API key: ${res.status} ${res.statusText}`
@@ -65,20 +63,20 @@ export const loadOpenAIKey = async (): Promise<string> => {
       encryptedData.authTag
     );
     if (!data || !data.OPENAI_API_KEY) {
-      throw new Error("API key not found in configuration");
+      throw new Error('API key not found in configuration');
     }
 
     return data.OPENAI_API_KEY;
   } catch (error) {
     throw new Error(
-      "Failed to load credentials. Please check your configuration."
+      'Failed to load credentials. Please check your configuration.'
     );
   }
 };
 
 export const loadGeminiKey = async (): Promise<string> => {
   try {
-    const res = await fetch(SITE_URL + '/api.json'); 
+    const res = await fetch(SITE_URL + '/api.json');
     if (!res.ok) {
       throw new Error(
         `Failed to load API key: ${res.status} ${res.statusText}`
@@ -92,17 +90,18 @@ export const loadGeminiKey = async (): Promise<string> => {
       encryptedData.authTag
     );
 
-    if (!data ||  !data.GEMINI_API_KEY) {
-      throw new Error("API key not found in configuration");
+    if (!data || !data.GEMINI_API_KEY) {
+      throw new Error('API key not found in configuration');
     }
 
     return data.GEMINI_API_KEY;
   } catch (error) {
     throw new Error(
-      "Failed to load credentials. Please check your configuration."
+      'Failed to load credentials. Please check your configuration.'
     );
   }
 };
+
 export const loadFireflyCredentials = async (): Promise<{
   clientId: string;
   clientSecret: string;
@@ -123,7 +122,7 @@ export const loadFireflyCredentials = async (): Promise<{
       !data.FIREFLY_SERVICES_CLIENT_SECRET ||
       !data.FIREFLY_SERVICES_ACCESS_TOKEN
     ) {
-      throw new Error("Credentials not found in configuration");
+      throw new Error('Credentials not found in configuration');
     }
 
     return {
@@ -133,7 +132,7 @@ export const loadFireflyCredentials = async (): Promise<{
     };
   } catch (error) {
     throw new Error(
-      "Failed to load credentials. Please check your configuration."
+      'Failed to load credentials. Please check your configuration.'
     );
   }
 };

@@ -36,13 +36,13 @@ export interface IdeaType {
     order?: number
     edited?: boolean
     image_file?: ArrayBuffer | Blob | null
-    onUpdate?: (id: number, bookmark: boolean, s3_url: string) => void
     is_generating?: boolean
-    onStartGenerate?: (idea_id: number, is_generating: boolean) => void
     theme_id?: number
     group_id?: number
     isNew?: boolean
     flipProps?: object
     created_date: string
     keywords: string[]
+    onUpdate?: (id: number, bookmark: boolean, s3_url: string) => void
+    onStartGenerate?: (idea_id: number, is_generating: boolean) => void
 }

@@ -2,13 +2,12 @@ import { useStore } from '@nanostores/react';
 import { themeArrayStore, themeDetailStore } from '@store/themeStore';
 import { filterGenerations } from '@backend/controller/filter.ts';
 import { filterStatus } from '@store/store';
-import type { IdeaType } from '@types/idea.types';
 
 export function useTheme() {
   const themeArray = useStore(themeArrayStore);
   const themeDetail = useStore(themeDetailStore);
   const filterOption = useStore(filterStatus);
-
+  
   const getSampleIdeas = (
     startingIndex = 0,
     genId = 0,
@@ -113,6 +112,7 @@ export function useTheme() {
         const oldTheme = themeArray.find((theme) => theme.id === generation.id);
         let bannerGroups = groups;
 
+        // Only use for idea skeleton, loading animation
         if (oldTheme && createNewBanner) {
           const missingGroups = oldTheme.groups
             .filter((oldGroup) =>

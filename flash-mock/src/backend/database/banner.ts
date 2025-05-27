@@ -1,26 +1,26 @@
-import { openDB, addDataWithFK } from "./index.ts";
+import { openDB, addDataWithFK } from './index.ts';
 import type {
   Banner,
   CreateBannerDto,
   Pin,
-  UpdateBannerDto
-} from "../types/index.ts";
+  UpdateBannerDto,
+} from '../types/index.ts';
 
 export const insertBanner = async (data: CreateBannerDto): Promise<number> => {
   return addDataWithFK(
-    "Banner",
+    'Banner',
     {
       ...data,
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     },
-    { store: "Generation", key: "generation_id" }
+    { store: 'Generation', key: 'generation_id' }
   );
 };
 
 export const getBannerById = async (id: any): Promise<Banner | null> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const req = db.transaction("Banner").objectStore("Banner").get(id);
+    const req = db.transaction('Banner').objectStore('Banner').get(id);
     req.onsuccess = () => resolve(req.result || null);
     req.onerror = () => reject(req.error);
   });
@@ -30,16 +30,18 @@ export const getBannersByGenerationId = async (
   generationId: number
 ): Promise<Banner[]> => {
   const db = await openDB();
-  const tx = db.transaction("Banner", "readonly");
-  const store = tx.objectStore("Banner");
-  const index = store.index("generation_id");
+  const tx = db.transaction('Banner', 'readonly');
+  const store = tx.objectStore('Banner');
+  const index = store.index('generation_id');
 
   return new Promise((resolve, reject) => {
     const request = index.getAll(generationId);
     request.onsuccess = () => {
       const banners = request.result.map((banner) => ({
         ...banner,
-        image_file: banner.image_file ? new Blob([banner.image_file], { type: "image/png" }) : null
+        image_file: banner.image_file
+          ? new Blob([banner.image_file], { type: 'image/png' })
+          : null,
       }));
       resolve(banners);
     };
@@ -49,14 +51,14 @@ export const getBannersByGenerationId = async (
 
 export const listBanners = async () => {
   const db = await openDB();
-  const tx = db.transaction("Banner", "readonly");
-  const store = tx.objectStore("Banner");
+  const tx = db.transaction('Banner', 'readonly');
+  const store = tx.objectStore('Banner');
   return new Promise((resolve, reject) => {
     const request = store.getAll();
     request.onsuccess = () => {
       const banners = request.result.map((banner) => ({
         ...banner,
-        image_file: new Blob([banner.image_file], { type: "image/png" })
+        image_file: new Blob([banner.image_file], { type: 'image/png' }),
       }));
       resolve(banners);
     };
@@ -69,7 +71,7 @@ export const updateBanner = async (
   data: UpdateBannerDto
 ): Promise<boolean> => {
   const db = await openDB();
-  const store = db.transaction("Banner", "readwrite").objectStore("Banner");
+  const store = db.transaction('Banner', 'readwrite').objectStore('Banner');
   return new Promise((resolve, reject) => {
     const getRequest = store.get(id);
     getRequest.onsuccess = () => {
@@ -83,11 +85,11 @@ export const updateBanner = async (
 export const deleteAllBanners = async () => {
   try {
     const db = await openDB();
-    const tx = db.transaction(["Banner", "Generation", "Pin"], "readwrite");
-    const bannerStore = tx.objectStore("Banner");
-    const generationStore = tx.objectStore("Generation");
-    const pinStore = tx.objectStore("Pin");
-    
+    const tx = db.transaction(['Banner', 'Generation', 'Pin'], 'readwrite');
+    const bannerStore = tx.objectStore('Banner');
+    const generationStore = tx.objectStore('Generation');
+    const pinStore = tx.objectStore('Pin');
+
     const pins = await new Promise<Pin[]>((resolve, reject) => {
       const request = pinStore.getAll();
       request.onsuccess = () => resolve(request.result);
@@ -107,7 +109,7 @@ export const deleteAllBanners = async () => {
     const banners = await new Promise<Banner[]>((resolve, reject) => {
       const request = bannerStore.getAll();
       request.onsuccess = () => {
-        return resolve(request.result)
+        return resolve(request.result);
       };
       request.onerror = () => reject(request.error);
     });
@@ -151,7 +153,6 @@ export const deleteAllBanners = async () => {
 
     return true;
   } catch (error) {
-    console.error("Error in deleteAllBanners:", error);
     throw error;
   }
 };
@@ -160,8 +161,8 @@ export const deleteBanner = async (id: number): Promise<boolean> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const req = db
-      .transaction("Banner", "readwrite")
-      .objectStore("Banner")
+      .transaction('Banner', 'readwrite')
+      .objectStore('Banner')
       .delete(id);
     req.onsuccess = () => resolve(true);
     req.onerror = () => reject(req.error);
@@ -171,8 +172,8 @@ export const deleteBanner = async (id: number): Promise<boolean> => {
 export const countBanner = async (): Promise<number> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction("Banner", "readonly");
-    const store = transaction.objectStore("Banner");
+    const transaction = db.transaction('Banner', 'readonly');
+    const store = transaction.objectStore('Banner');
     const countRequest = store.count();
 
     countRequest.onsuccess = () => {
@@ -182,17 +183,17 @@ export const countBanner = async (): Promise<number> => {
       reject(countRequest.error);
     };
   });
-}
+};
 
 export const countPinnedBanner = async (): Promise<number> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction("Pin", "readonly");
-    const store = transaction.objectStore("Pin");
-    const index = store.index("banner_id"); 
+    const transaction = db.transaction('Pin', 'readonly');
+    const store = transaction.objectStore('Pin');
+    const index = store.index('banner_id');
 
     let count = 0;
-    let lastBannerId: number|undefined = undefined;
+    let lastBannerId: number | undefined = undefined;
 
     index.openCursor().onsuccess = (event: any) => {
       const cursor = event.target.result;
@@ -210,4 +211,4 @@ export const countPinnedBanner = async (): Promise<number> => {
       reject(index.openCursor().error);
     };
   });
-}
+};

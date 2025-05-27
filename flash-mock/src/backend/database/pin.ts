@@ -1,19 +1,12 @@
-import { addDataWithFK, openDB } from "./index.ts";
-import type {
-  Pin,
-  UpdatePinDto,
-  Banner,
-  UnPinDto
-} from "../types/index.ts";
+import { addDataWithFK, openDB } from './index.ts';
+import type { Pin, UpdatePinDto, Banner, UnPinDto } from '../types/index.ts';
 
-export const getDataByIndex = async (
-  value: any
-): Promise<Pin[]> => {
+export const getDataByIndex = async (value: any): Promise<Pin[]> => {
   try {
     const db = await openDB();
-    const tx = db.transaction(["Pin"], "readonly");
-    const store = tx.objectStore("Pin");
-    const index = store.index("banner_id");
+    const tx = db.transaction(['Pin'], 'readonly');
+    const store = tx.objectStore('Pin');
+    const index = store.index('banner_id');
 
     return await new Promise<any[]>((resolve, reject) => {
       const results: Pin[] = [];
@@ -31,7 +24,6 @@ export const getDataByIndex = async (
       request.onerror = () => reject(request.error);
     });
   } catch (error) {
-    console.error("Error in getDataByIndex:", error);
     throw error;
   }
 };
@@ -41,42 +33,38 @@ export const addPin = async (bannerId: number) => {
     const existingPins = await getDataByIndex(bannerId);
 
     if (existingPins && existingPins.length > 0) {
-      console.warn(`Pin with banner_id ${bannerId} already exists.`);
-      return null; 
+      return null;
     }
 
     const pinData = {
       banner_id: bannerId,
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     };
 
-    const pinId = await addDataWithFK("Pin", pinData, {
-      store: "Banner",
-      key: "banner_id"
+    const pinId = await addDataWithFK('Pin', pinData, {
+      store: 'Banner',
+      key: 'banner_id',
     });
 
     return pinId;
   } catch (error) {
-    console.error("Error adding pin:", error);
   }
 };
 
 export const getPin = async (id: number): Promise<Pin | null> => {
   try {
     const db = await openDB();
-    const tx = db.transaction("Pin", "readonly");
-    const store = tx.objectStore("Pin");
+    const tx = db.transaction('Pin', 'readonly');
+    const store = tx.objectStore('Pin');
     const request = store.get(id);
 
     return new Promise((resolve, reject) => {
       request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => {
-        console.error("Error getting pin:", request.error);
         reject(request.error);
       };
     });
   } catch (error) {
-    console.error("Error in getPin:", error);
     return null;
   }
 };
@@ -87,8 +75,8 @@ export const updatePin = async (
 ): Promise<boolean> => {
   try {
     const db = await openDB();
-    const tx = db.transaction("Pin", "readwrite");
-    const store = tx.objectStore("Pin");
+    const tx = db.transaction('Pin', 'readwrite');
+    const store = tx.objectStore('Pin');
     const getRequest = store.get(id);
 
     return new Promise((resolve, reject) => {
@@ -101,7 +89,7 @@ export const updatePin = async (
         const updatedData = {
           ...existingData,
           ...data,
-          updated_date: existingData.created_date
+          updated_date: existingData.created_date,
         };
 
         const updateRequest = store.put(updatedData);
@@ -111,7 +99,6 @@ export const updatePin = async (
       getRequest.onerror = () => reject(getRequest.error);
     });
   } catch (error) {
-    console.error("Error in updatePin:", error);
     return false;
   }
 };
@@ -121,8 +108,8 @@ export const deletePin = async (data: UnPinDto): Promise<boolean> => {
     const existingPins = await getDataByIndex(data.banner_id);
 
     const db = await openDB();
-    const tx = db.transaction("Pin", "readwrite");
-    const store = tx.objectStore("Pin");
+    const tx = db.transaction('Pin', 'readwrite');
+    const store = tx.objectStore('Pin');
     const request = store.delete(existingPins[0].id);
 
     return new Promise((resolve, reject) => {
@@ -130,7 +117,6 @@ export const deletePin = async (data: UnPinDto): Promise<boolean> => {
       request.onerror = () => reject(request.error);
     });
   } catch (error) {
-    console.error("Error in deletePin:", error);
     return false;
   }
 };
@@ -139,9 +125,9 @@ export const deleteAllPinnedBanners = async () => {
   try {
     const db = await openDB();
 
-    const tx = db.transaction(["Pin", "Banner"], "readwrite");
-    const pinStore = tx.objectStore("Pin");
-    const bannerStore = tx.objectStore("Banner");
+    const tx = db.transaction(['Pin', 'Banner'], 'readwrite');
+    const pinStore = tx.objectStore('Pin');
+    const bannerStore = tx.objectStore('Banner');
 
     const pins = await new Promise<Pin[]>((resolve, reject) => {
       const request = pinStore.getAll();
@@ -166,14 +152,12 @@ export const deleteAllPinnedBanners = async () => {
           deletePinRequest.onsuccess = () => resolve();
           deletePinRequest.onerror = () => reject(deletePinRequest.error);
         });
-        console.log("Delete pinned banner :", pinnedBannersCount);
         return pinnedBannersCount;
       })
     );
 
     return true;
   } catch (error) {
-    console.error("Error in deleteAllPinnedBanners:", error);
     throw error;
   }
 };
@@ -181,10 +165,10 @@ export const deleteAllPinnedBanners = async () => {
 export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
   try {
     const db = await openDB();
-    const tx = db.transaction(["Pin", "Banner", "Generation"], "readwrite");
-    const pinStore = tx.objectStore("Pin");
-    const bannerStore = tx.objectStore("Banner");
-    const generationStore = tx.objectStore("Generation");
+    const tx = db.transaction(['Pin', 'Banner', 'Generation'], 'readwrite');
+    const pinStore = tx.objectStore('Pin');
+    const bannerStore = tx.objectStore('Banner');
+    const generationStore = tx.objectStore('Generation');
 
     const pins = await new Promise<Pin[]>((resolve, reject) => {
       const request = pinStore.getAll();
@@ -220,7 +204,6 @@ export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
           deleteBannerRequest.onsuccess = () => resolve();
           deleteBannerRequest.onerror = () => reject(deleteBannerRequest.error);
         });
-        // console.log("Delete not pinned banner :", notPinnedBannersCount);
         return notPinnedBannersCount;
       })
     );
@@ -248,7 +231,6 @@ export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
 
     return true;
   } catch (error) {
-    console.error("Error in deleteAllNotPinnedBanners:", error);
     throw error;
   }
 };
@@ -256,9 +238,9 @@ export const deleteAllNotPinnedBanners = async (): Promise<boolean> => {
 export const listPins = async (): Promise<Banner[]> => {
   try {
     const db = await openDB();
-    const tx = db.transaction(["Pin", "Banner"], "readonly");
-    const pinStore = tx.objectStore("Pin");
-    const bannerStore = tx.objectStore("Banner");
+    const tx = db.transaction(['Pin', 'Banner'], 'readonly');
+    const pinStore = tx.objectStore('Pin');
+    const bannerStore = tx.objectStore('Banner');
 
     const pins = await new Promise<Pin[]>((resolve, reject) => {
       const request = pinStore.getAll();
@@ -274,10 +256,10 @@ export const listPins = async (): Promise<Banner[]> => {
             const banner = request.result;
             if (banner) {
               banner.image_file = new Blob([banner.image_file], {
-                type: "image/png"
+                type: 'image/png',
               });
               resolve({ ...banner, pin_id: pin.id });
-            } 
+            }
           };
           request.onerror = () => reject(request.error);
         });
@@ -286,7 +268,6 @@ export const listPins = async (): Promise<Banner[]> => {
 
     return banners.filter(Boolean);
   } catch (error) {
-    console.error("error in listPins:", error);
     throw error;
   }
 };

@@ -1,26 +1,26 @@
-import { getLastPromptTemplate } from "../database/prompt.ts";
+import { getLastPromptTemplate } from '../database/prompt.ts';
 import {
   getChatAnswer as openAiChatAnswer,
-  generateImage as openAiGenerateImage
-} from "./openaiApi.ts";
+  generateImage as openAiGenerateImage,
+} from './openaiApi.ts';
 import {
   getChatAnswer as vertexAiChatAnswer,
-  generateImage as vertexAiGenerateImage
-} from "./geminiApi.ts";
-import { generateImage as adobeGenerateImage } from "./fireflyApi.ts";
+  generateImage as vertexAiGenerateImage,
+} from './geminiApi.ts';
+import { generateImage as adobeGenerateImage } from './fireflyApi.ts';
 
 export const defaultParams = await getLastPromptTemplate();
 
 export const getIdeaPrompt = async (theme: string, keywords: string[]) => {
   const defaultParams = await getLastPromptTemplate();
   const [keyword1, keyword2, keyword3] = keywords;
-  const promptTemplate = defaultParams?.idea_prompt || "";
+  const promptTemplate = defaultParams?.idea_prompt || '';
 
   const finalPrompt = promptTemplate
     .replace(/\${theme}/g, theme)
-    .replace(/\${keyword1}/g, keyword1 || "")
-    .replace(/\${keyword2}/g, keyword2 || "")
-    .replace(/\${keyword3}/g, keyword3 || "");
+    .replace(/\${keyword1}/g, keyword1 || '')
+    .replace(/\${keyword2}/g, keyword2 || '')
+    .replace(/\${keyword3}/g, keyword3 || '');
 
   return finalPrompt;
 };
@@ -31,68 +31,68 @@ export const getImagePrompt = async () => {
 };
 
 export const model = {
-  "gpt-4o": {
+  'gpt-4o': {
     generateImage: (prompt: string) => {
-      throw new Error("Error in with this model");
+      throw new Error('Error in with this model');
     },
     generateIdea: (prompt: string) => {
-      return openAiChatAnswer(prompt, "gpt-4o");
-    }
+      return openAiChatAnswer(prompt, 'gpt-4o');
+    },
   },
-  "gpt-4o-mini": {
+  'gpt-4o-mini': {
     generateImage: (prompt: string) => {
-      throw new Error("Error in with this model");
+      throw new Error('Error in with this model');
     },
     generateIdea: (prompt: string) => {
-      return openAiChatAnswer(prompt, "gpt-4o-mini");
-    }
+      return openAiChatAnswer(prompt, 'gpt-4o-mini');
+    },
   },
-  "gemini-2.0-flash-001": {
+  'gemini-2.0-flash-001': {
     generateImage: (prompt: string) => {
-      throw new Error("Error in with this model");
+      throw new Error('Error in with this model');
     },
     generateIdea: (prompt: string) => {
-      return vertexAiChatAnswer(prompt, "gemini-2.0-flash-001");
-    }
+      return vertexAiChatAnswer(prompt, 'gemini-2.0-flash-001');
+    },
   },
-  "gemini-2.5-flash-preview-04-17": {
+  'gemini-2.5-flash-preview-04-17': {
     generateImage: (prompt: string) => {
-      throw new Error("Error in with this model");
+      throw new Error('Error in with this model');
     },
     generateIdea: (prompt: string) => {
-      return vertexAiChatAnswer(prompt, "gemini-2.5-flash-preview-04-17");
-    }
+      return vertexAiChatAnswer(prompt, 'gemini-2.5-flash-preview-04-17');
+    },
   },
-  "dall-e-3": {
+  'dall-e-3': {
     generateImage: (prompt: string) => {
-      return openAiGenerateImage(prompt, "dall-e-3");
+      return openAiGenerateImage(prompt, 'dall-e-3');
     },
     generateIdea: (prompt: string) => {
-      throw new Error("Error in with this model");
-    }
+      throw new Error('Error in with this model');
+    },
   },
-  "dall-e-2": {
+  'dall-e-2': {
     generateImage: (prompt: string) => {
-      return openAiGenerateImage(prompt, "dall-e-2");
+      return openAiGenerateImage(prompt, 'dall-e-2');
     },
     generateIdea: (prompt: string) => {
-      throw new Error("Error in with this model");
-    }
+      throw new Error('Error in with this model');
+    },
   },
-  "imagen-3": {
+  'imagen-3': {
     generateImage: (prompt: string) => {
-      return vertexAiGenerateImage(prompt, "imagen-3");
+      return vertexAiGenerateImage(prompt, 'imagen-3');
     },
     generateIdea: (prompt: string) => {
-      throw new Error("Error in with this model");
-    }
+      throw new Error('Error in with this model');
+    },
   },
-  "firefly": {
+  firefly: {
     generateImage: (prompt: string) => {
       return adobeGenerateImage(prompt);
     },
     generateIdea: () => {
-      throw new Error("Error in generate ideas with firefly function");
-    }
-  }
+      throw new Error('Error in generate ideas with firefly function');
+    },
+  },
 };
