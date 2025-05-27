@@ -17,6 +17,7 @@ interface PersonaDetailEditorProps {
     setDraft: (draft: CreatePersonaDto | PersonaTypes | null) => void
     setGroupName: (value: string | null) => void
     abortControllerRef: React.MutableRefObject<AbortController | null>
+    setImageIsGenerating?: (isGenerating: boolean) => void
 }
 
 const PersonaDetailEditor = ({
@@ -27,12 +28,15 @@ const PersonaDetailEditor = ({
     setDraft,
     setGroupName,
     abortControllerRef,
+    setImageIsGenerating
 }: PersonaDetailEditorProps) => {
     const { t } = useTranslation()
     const prompts = useStore(currentExpertData)
     const [isImageSettingModalOpened, setIsImageSettingModalOpened] =
         useState(false)
     const [isGenerating, setIsGenerating] = useState(false)
+
+    type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002';
     const splitString = (value: string = '') => {
         return value.split(/(\n)/)
     }
@@ -42,16 +46,17 @@ const PersonaDetailEditor = ({
         signal?: AbortSignal
     ) => {
         setIsGenerating(true)
-        const inputAvatarPrompt =
-            (prompts?.img_gen_prompt ?? '') +
-            '\n' +
-            (profile_description ?? draft?.profile_description ?? '')
+        setImageIsGenerating?.(true)
+        const inputAvatarPrompt = profile_description ?? draft?.img_gen_prompt ?? ''
+        const selectedModel: ImageGenerationModelTypes = (draft?.img_gen_model ??
+            prompts?.img_gen_model ??
+            'dall-e-3') as ImageGenerationModelTypes;
 
         await jsonAnswer(inputAvatarPrompt)
             .then(async (imagePrompt: string) => {
                 const generatedBlob = await generateImage(
                     imagePrompt,
-                    prompts?.img_gen_model ?? 'dall-e-3',
+                    selectedModel,
                     signal
                 )
                 setDraft({
@@ -60,6 +65,7 @@ const PersonaDetailEditor = ({
                     other_description: draft?.other_description ?? '',
                     group_id: draft?.group_id ?? null,
                     thumb_file: generatedBlob,
+                    img_gen_model: selectedModel,
                 })
             })
             .catch((error) => {
@@ -71,6 +77,7 @@ const PersonaDetailEditor = ({
             })
             .finally(() => {
                 setIsGenerating(false)
+                setImageIsGenerating?.(false)
             })
     }
 
