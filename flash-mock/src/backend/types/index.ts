@@ -1,13 +1,10 @@
-export type IdeaModelType = 
-  "gpt-4o" |
-  "gpt-4o-mini" |
-  "gemini-2.0-flash-001" |
-  "gemini-2.5-flash-preview-04-17";
+export type IdeaModelType =
+  | 'gpt-4o'
+  | 'gpt-4o-mini'
+  | 'gemini-2.0-flash-001'
+  | 'gemini-2.5-flash-preview-04-17';
 
-export type IdeaImageModelType = 
-  "dall-e-3" |
-  "dall-e-2" |
-  "imagen-3"
+export type IdeaImageModelType = 'dall-e-3' | 'dall-e-2' | 'imagen-3';
 
 // Base type
 interface BaseEntity {
@@ -105,7 +102,7 @@ export interface UnPinDto {
 export interface PromptTemplate extends BaseEntity {
   idea_model: IdeaModelType;
   image_model: IdeaImageModelType;
-  language: "ja" | "en";
+  language: 'ja' | 'en';
   idea_prompt: string;
   image_prompt: string;
   created_date: string;
@@ -129,7 +126,7 @@ export interface ImagePromptDto {
   updated_date?: string;
 }
 export interface LanguageDto {
-  language: "ja" | "en";
+  language: 'ja' | 'en';
   updated_date?: string;
 }
 
@@ -156,7 +153,7 @@ export interface ChatCompletionResponse {
   choices: {
     index: number;
     message: {
-      role: "assistant";
+      role: 'assistant';
       content: string;
     };
     finish_reason: string;

@@ -39,5 +39,3 @@ export const allKeywords = [
 export const CandidateKeywords = allKeywords.map((tagline) => {
   return tagline.tagline;
 });
-
-export const CombinedKeywords = [...CandidateKeywords];

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '@nanostores/react'
 import useAnimationClose from 'package/hooks/useAnimationClose'
 import {
@@ -26,7 +26,7 @@ import {
   updateLastDataIdeaPrompt,
   updateLastDataImagePrompt,
   resetSettings
-} from "@backend/database/prompt.ts";
+} from "@backend/database/prompt.ts"
 import type { IdeaImageModelType, IdeaModelType, PromptTemplate } from '@backend/types'
 import { deleteAllNotPinnedBanners } from '@backend/database/pin'
 import { countBanner, countPinnedBanner, deleteAllBanners } from '@backend/database/banner'

@@ -1,5 +1,11 @@
-import { loadGeminiKey } from "./loadKey.ts";
-import { GoogleGenAI, HarmBlockThreshold, HarmCategory, PersonGeneration, SafetyFilterLevel } from '@google/genai';
+import { loadGeminiKey } from './loadKey.ts';
+import {
+  GoogleGenAI,
+  HarmBlockThreshold,
+  HarmCategory,
+  PersonGeneration,
+  SafetyFilterLevel,
+} from '@google/genai';
 
 const getGeminiClient = async () => {
   const key = await loadGeminiKey();
@@ -17,16 +23,17 @@ const translate = async (content: string) => {
   }
 
   return response.text;
-}
+};
 
 export const getChatAnswer = async (prompt: string, modelName: string) => {
   try {
     const genAI = await getGeminiClient();
-    
+
     const response = await genAI.models.generateContent({
       model: modelName || 'gemini-2.0-flash',
       config: {
-        systemInstruction: "あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します",
+        systemInstruction:
+          'あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します',
         temperature: 1,
         safetySettings: [
           {
@@ -45,7 +52,7 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
             category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
             threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
           },
-        ]
+        ],
       },
       contents: prompt,
     });
@@ -74,8 +81,7 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
         parsedJson = { ideas: parsedJson };
       }
     } catch (error) {
-      // console.error("Failed to parse JSON:", error);
-      throw new Error("Gemini response is not valid JSON");
+      throw new Error('Gemini response is not valid JSON');
     }
 
     if (!parsedJson.ideas || !Array.isArray(parsedJson.ideas)) {
@@ -83,26 +89,24 @@ export const getChatAnswer = async (prompt: string, modelName: string) => {
     }
 
     parsedJson.ideas = parsedJson.ideas.map((idea: any) => ({
-      name: idea?.name || idea?.tagline || "",
-      description: idea?.description || idea?.summary || "",
-      score: idea.score || "",
-      imagePrompt: idea.imagePrompt || ""
+      name: idea?.name || idea?.tagline || '',
+      description: idea?.description || idea?.summary || '',
+      score: idea.score || '',
+      imagePrompt: idea.imagePrompt || '',
     }));
-    // console.log("raw data from gemini:", parsedJson);
     return parsedJson;
   } catch (error) {
-    // console.error("Error generating content from Gemini:", error);
-    throw error;
+    throw new Error('Something went wrong');
   }
 };
 
 export const generateImage = async (prompt: string, model: string) => {
   try {
     const genAI = await getGeminiClient();
-    const enPrompt = await translate(prompt)
-    
+    const enPrompt = await translate(prompt);
+
     if (!enPrompt) {
-      return
+      return;
     }
 
     const response = await genAI.models.generateImages({
@@ -111,7 +115,7 @@ export const generateImage = async (prompt: string, model: string) => {
       config: {
         numberOfImages: 1,
         personGeneration: PersonGeneration.ALLOW_ADULT,
-        safetyFilterLevel: SafetyFilterLevel.BLOCK_LOW_AND_ABOVE
+        safetyFilterLevel: SafetyFilterLevel.BLOCK_LOW_AND_ABOVE,
       },
     });
     if (!response.generatedImages) {
@@ -132,8 +136,6 @@ export const generateImage = async (prompt: string, model: string) => {
       }
     }
   } catch (error) {
-    // console.error('Error generating content from Gemini:', error);
-    throw error;
+    throw new Error('Something went wrong');
   }
 };
-

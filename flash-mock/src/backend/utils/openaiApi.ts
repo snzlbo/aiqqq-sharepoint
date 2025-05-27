@@ -1,83 +1,77 @@
-import { loadOpenAIKey } from "./loadKey.ts";
-import type { ChatCompletionResponse, ChatPrompt } from "../types/index.ts";
-
+import { loadOpenAIKey } from './loadKey.ts';
+import type { ChatCompletionResponse, ChatPrompt } from '../types/index.ts';
 
 export async function getChatAnswer(
   prompt: string,
-  model: "gpt-4o" | Object
+  model: 'gpt-4o' | Object
 ): Promise<string> {
   try {
     const apiKey = await loadOpenAIKey();
 
     let parsedPrompt: ChatPrompt = {
-        systemPrompt:
-          "あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します",
-        userPrompt: prompt
-      }
+      systemPrompt:
+        'あなたは優秀なアシスタントです。返答はすべてJSONフォーマットで出力します',
+      userPrompt: prompt,
+    };
 
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model: model,
         messages: [
           {
-            role: "system",
-            content: parsedPrompt.systemPrompt
+            role: 'system',
+            content: parsedPrompt.systemPrompt,
           },
           {
-            role: "user",
-            content: parsedPrompt.userPrompt
-          }
+            role: 'user',
+            content: parsedPrompt.userPrompt,
+          },
         ],
         max_tokens: 4000,
         temperature: 1,
-        response_format: { type: "json_object" },
+        response_format: { type: 'json_object' },
         top_p: 1,
         frequency_penalty: 0,
-        presence_penalty: 0
-      })
+        presence_penalty: 0,
+      }),
     });
-
-    // if (!response.ok) {
-    //   const errorText = await response.text();
-    // }
 
     const data: ChatCompletionResponse = await response.json();
 
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      throw new Error("Invalid response format from OpenAI API");
+      throw new Error('Invalid response format from OpenAI API');
     }
 
     return data.choices[0].message.content;
   } catch (error) {
-    console.error("Error in getChatAnswer:", error);
-    throw error;
+    throw new Error('Something went wrong');
   }
 }
 
 export async function generateImage(
   prompt: string,
-  model: "dall-e-3" | "dall-e-2"
+  model: 'dall-e-3' | 'dall-e-2'
 ): Promise<Blob> {
   const apiKey = await loadOpenAIKey();
 
-  const response = await fetch("https://api.openai.com/v1/images/generations", {
-    method: "POST",
+  const response = await fetch('https://api.openai.com/v1/images/generations', {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
       model: model,
       prompt: prompt,
-      size: model === "dall-e-3" ? "1024x1024" : "256x256",
+      size: model === 'dall-e-3' ? '1024x1024' : '256x256',
       n: 1,
-      response_format: "b64_json"
-    })
+      response_format: 'b64_json',
+    }),
   });
 
   if (!response.ok) throw new Error(response.statusText);
@@ -91,18 +85,16 @@ export async function generateImage(
     byteArray[i] = byteChars.charCodeAt(i);
   }
 
-  const blob = new Blob([byteArray], { type: "image/png" });
+  const blob = new Blob([byteArray], { type: 'image/png' });
   return blob;
 }
 
-export const translate = async (
-  ideas: any[]
-) => {
+export const translate = async (ideas: any[]) => {
   const ideasToTranslate = ideas.map((idea) => ({
     name: idea?.name || idea?.tagline,
     score: idea.score,
     description: idea?.description || idea?.summary,
-    imagePrompt: idea.imagePrompt
+    imagePrompt: idea.imagePrompt,
   }));
 
   const systemPrompt = `Translate the given JSON content from Japanese to English without altering the JSON format.
@@ -116,49 +108,45 @@ The output should be in JSON format, with all Japanese text translated into Engl
   try {
     const apiKey = await loadOpenAIKey();
 
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model: 'gpt-4o',
         messages: [
           {
-            role: "system",
-            content: systemPrompt
+            role: 'system',
+            content: systemPrompt,
           },
           {
-            role: "user",
-            content: `${JSON.stringify(ideasToTranslate, null, 2)}`
-          }
+            role: 'user',
+            content: `${JSON.stringify(ideasToTranslate, null, 2)}`,
+          },
         ],
         max_tokens: 8000,
         temperature: 1,
         top_p: 1,
         frequency_penalty: 0,
-        presence_penalty: 0
-      })
+        presence_penalty: 0,
+      }),
     });
-
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-    }
 
     const data: ChatCompletionResponse = await response.json();
 
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      throw new Error("Invalid response format from OpenAI API");
+      throw new Error('Invalid response format from OpenAI API');
     }
 
     const content = data.choices[0].message.content;
-    const parsedResponse = JSON.parse(content.replace('```json', '').replace('```', ''));
+    const parsedResponse = JSON.parse(
+      content.replace('```json', '').replace('```', '')
+    );
 
-    return parsedResponse
+    return parsedResponse;
   } catch (error) {
-    console.error("Error in getChatAnswer:", error);
-    throw error;
+    throw new Error('Something went wrong');
   }
 };

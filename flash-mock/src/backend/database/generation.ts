@@ -1,22 +1,22 @@
-import { openDB } from "./index.ts";
+import { openDB } from './index.ts';
 import type {
   Generation,
   CreateGenerationDto,
-  UpdateGenerationDto
-} from "../types/index.ts";
-import { getBannersByGenerationId } from "./banner.ts";
+  UpdateGenerationDto,
+} from '../types/index.ts';
+import { getBannersByGenerationId } from './banner.ts';
 
 export const insertGeneration = async (
   data: CreateGenerationDto
 ): Promise<number> => {
   const db = await openDB();
-  const tx = db.transaction("Generation", "readwrite");
-  const store = tx.objectStore("Generation");
+  const tx = db.transaction('Generation', 'readwrite');
+  const store = tx.objectStore('Generation');
 
   return new Promise((resolve, reject) => {
     const request = store.add({
       ...data,
-      created_date: new Date().toLocaleString()
+      created_date: new Date().toLocaleString(),
     });
 
     request.onsuccess = () => resolve(request.result as number);
@@ -28,7 +28,7 @@ export const getGenerationById = async (
   id: number
 ): Promise<Generation | null> => {
   const db = await openDB();
-  const req = db.transaction("Generation").objectStore("Generation").get(id);
+  const req = db.transaction('Generation').objectStore('Generation').get(id);
   return await new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result || null);
     req.onerror = () => reject(req.error);
@@ -38,8 +38,8 @@ export const getGenerationById = async (
 export const listGenerations = async () => {
   try {
     const db = await openDB();
-    const tx = db.transaction("Generation", "readonly");
-    const store = tx.objectStore("Generation");
+    const tx = db.transaction('Generation', 'readonly');
+    const store = tx.objectStore('Generation');
 
     const generations = await new Promise<Generation[]>((resolve, reject) => {
       const request = store.getAll();
@@ -53,18 +53,13 @@ export const listGenerations = async () => {
 
         return {
           ...generation,
-          banners
+          banners,
         };
       })
     );
 
-    // const generationsWithNonEmptyBanners = generationsWithBanners.filter(
-    //   (generation) => generation.banners.length > 0
-    // );
-
     return generationsWithBanners;
   } catch (error) {
-    console.error("Error in listGenerations:", error);
     throw error;
   }
 };
@@ -75,8 +70,8 @@ export const updateGeneration = async (
 ): Promise<boolean> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction("Generation", "readwrite");
-    const store = tx.objectStore("Generation");
+    const tx = db.transaction('Generation', 'readwrite');
+    const store = tx.objectStore('Generation');
     const getRequest = store.get(id);
     getRequest.onsuccess = () => {
       const updated = { ...getRequest.result, ...data };
@@ -92,8 +87,8 @@ export const deleteGeneration = async (id: number): Promise<boolean> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const req = db
-      .transaction("Generation", "readwrite")
-      .objectStore("Generation")
+      .transaction('Generation', 'readwrite')
+      .objectStore('Generation')
       .delete(id);
     req.onsuccess = () => resolve(true);
     req.onerror = () => reject(req.error);
@@ -104,19 +99,22 @@ export const deleteAllGenerations = async (): Promise<boolean> => {
   const db = await openDB();
   return new Promise((resolve, reject) => {
     const req = db
-      .transaction("Generation", "readwrite")
-      .objectStore("Generation")
+      .transaction('Generation', 'readwrite')
+      .objectStore('Generation')
       .clear();
     req.onsuccess = () => resolve(true);
     req.onerror = () => reject(req.error);
   });
 };
 
-export const findDuplicatedGenerations = async (theme: string, keywords: string[]) => {
+export const findDuplicatedGenerations = async (
+  theme: string,
+  keywords: string[]
+) => {
   try {
     const db = await openDB();
-    const tx = db.transaction("Generation", "readonly");
-    const store = tx.objectStore("Generation");
+    const tx = db.transaction('Generation', 'readonly');
+    const store = tx.objectStore('Generation');
 
     const generations = await new Promise<Generation[]>((resolve, reject) => {
       const request = store.getAll();
@@ -124,10 +122,10 @@ export const findDuplicatedGenerations = async (theme: string, keywords: string[
       request.onerror = () => reject(request.error);
     });
     const sameNameTheme = generations.filter((generation) => {
-      return generation.theme?.trim() === theme?.trim()
-    })
-    return sameNameTheme
+      return generation.theme?.trim() === theme?.trim();
+    });
+    return sameNameTheme;
   } catch (error) {
-    return [[], []]
+    return [[], []];
   }
-}
+};

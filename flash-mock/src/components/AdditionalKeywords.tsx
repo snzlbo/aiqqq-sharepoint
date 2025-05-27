@@ -23,17 +23,6 @@ const AdditionalKeywords = ({
     const [inputText, setInputText] = useState<string>('') // テキストフィールドの入力値用の状態
     const [isFocused, setIsFocused] = useState(false) // テキストフィールドのフォーカス状態
     const [isComposing, setIsComposing] = useState<boolean>(false)
-// <<<<<<< HEAD
-// =======
-    
-//     const languageState = useStore(language)
-
-//     useEffect(() => {
-//         if (languageState === 'en') {
-//             setCurrentCandidateKeywords(CandidateKeywordsEn)
-//         }
-//     }, [languageState])
-// >>>>>>> feature/frontend
 
     useEffect(() => {
         handleKeywordsChange(additionalKeywordsInput.get())
