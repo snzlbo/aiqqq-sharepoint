@@ -12,6 +12,7 @@ import { useStore } from '@nanostores/react'
 import { currentExpertData, exportMode } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
 import { Trans, useTranslation } from 'react-i18next'
+import { DALLE_PROMPT } from 'src/static/prompt'
 
 interface ImageSettingModalProps {
     isOpened: boolean
@@ -37,11 +38,11 @@ const ImageSettingModal = ({
     }, [prompts])
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
-    const [prompt, setPrompt] = useState(draft?.img_gen_prompt)
+    const [prompt, setPrompt] = useState(DALLE_PROMPT)
     type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
     useEffect(() => {
-        setPrompt(draft?.img_gen_prompt)
+        setPrompt(DALLE_PROMPT)
     }, [draft])
 
     useEffect(() => {
@@ -209,7 +210,7 @@ const ImageSettingModal = ({
                                                         border="gray"
                                                         onClick={() => {
                                                             setPrompt(
-                                                                defaultPrompt
+                                                                defaultPrompt || DALLE_PROMPT
                                                             )
                                                         }}
                                                     />
@@ -254,7 +255,7 @@ const ImageSettingModal = ({
                     )}
                     onModalClose={() => {
                         setFiles([])
-                        setPrompt(draft?.img_gen_prompt)
+                        setPrompt(draft?.img_gen_prompt || DALLE_PROMPT)
                         setIsOpened(false)
                     }}
                 />
