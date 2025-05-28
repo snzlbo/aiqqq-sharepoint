@@ -38,10 +38,20 @@ const ImageSettingModal = ({
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [prompt, setPrompt] = useState(draft?.img_gen_prompt)
+    type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
     useEffect(() => {
         setPrompt(draft?.img_gen_prompt)
     }, [draft])
+
+    useEffect(() => {
+        if (isOpened && draft) {
+            setDraft({
+                ...draft,
+                img_gen_model: (expertData?.img_gen_model ?? 'dall-e-3') as ImageGenerationModelTypes,
+            })
+        }
+    }, [isOpened])
 
     const setModel = (value: 'dall-e-3' | 'imagen-3.0-generate-002') => {
         setDraft({
@@ -55,7 +65,7 @@ const ImageSettingModal = ({
 
     const fileSizeExceeded = useMemo(() => {
         const totalSize = files.reduce((sum, file) => sum + (file.size || 0), 0)
-        return totalSize > 1 * 1024 * 1024 // 1MB in bytes
+        return totalSize > 3 * 1024 * 1024 // 3MB in bytes
     }, [files])
 
     const handleUploadImage = () => {
@@ -130,14 +140,14 @@ const ImageSettingModal = ({
                                                 i18nKey={
                                                     'imageSetting.fileMode.notes'
                                                 }
-                                                values={{ size: '1' }}
+                                                values={{ size: '3' }}
                                             />
                                         </p>
                                     ) : (
                                         <p className="notes">
                                             {t(
                                                 'imageSetting.fileMode.exceededNotes',
-                                                { size: '1' }
+                                                { size: '3' }
                                             )}
                                         </p>
                                     )}
@@ -153,7 +163,7 @@ const ImageSettingModal = ({
                                             </div>
                                             <div>
                                                 <Select
-                                                    defaultValue={expertData?.img_gen_model === 'imagen-3.0-generate-002' ? 'Imagen 3.0' : 'Dall-E 3'} 
+                                                    defaultValue={expertData?.img_gen_model === 'imagen-3.0-generate-002' ? 'imagen-3.0-generate-002' : 'dall-e-3'}
                                                     options={[
                                                         {
                                                             label: 'Dall-E 3',
@@ -217,6 +227,10 @@ const ImageSettingModal = ({
                                 label={t('imageSetting.common.confirm')}
                                 onClick={() => {
                                     if (isFileMode) {
+                                        if (fileSizeExceeded || files.length === 0) {
+                                            // Хэрэв файлын хэмжээ хэтэрсэн эсвэл файл байхгүй бол ямар ч үйлдэл хийхгүй
+                                            return
+                                        }
                                         handleUploadImage()
                                     } else {
                                         setDraft({
@@ -227,7 +241,7 @@ const ImageSettingModal = ({
                                             group_id: draft?.group_id ?? null,
                                             img_gen_prompt: prompt,
                                         })
-                                        handleGenerateImage()
+                                        handleGenerateImage(prompt)
                                     }
                                     handleDialogModalClose()
                                 }}

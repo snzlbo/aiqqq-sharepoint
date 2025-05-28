@@ -46,6 +46,9 @@ const PersonaDetail = ({
     const personaDetailRef = useRef<HTMLDivElement>(null)
     const [isEdit, setIsEdit] = useState(false)
     const [isDuplicate, setIsDuplicate] = useState(false)
+
+    const [isGenerating, setIsGenerating] = useState(false)
+
     const [isCloseConfirmModalOpened, setIsCloseConfirmModalOpened] =
         useState(false)
     const [isRemoveConfirmModalOpened, setIsRemoveConfirmModalOpened] =
@@ -213,6 +216,7 @@ const PersonaDetail = ({
                             }
                             setGroupName={setGroupName}
                             abortControllerRef={abortControllerRef}
+                            setImageIsGenerating = {setIsGenerating}
                         />
                     </div>
                     <div
@@ -280,6 +284,7 @@ const PersonaDetail = ({
                                     size="sm"
                                     label={t('personaDetail.editMode.confirm')}
                                     color="quaternary"
+                                    disabled={isGenerating}
                                     border="none"
                                     onClick={async () => {
                                         await handleEditConfirm()

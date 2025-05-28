@@ -129,47 +129,45 @@ async function imagen3(
     model: 'imagen-3.0-generate-002' | string,
     signal?: AbortSignal
 ) {
-    // Initialize the Google Gemini AI client with the provided API key
-    const apiKey = GEMINI_API_KEY
-    const ai = new GoogleGenAI({ apiKey: apiKey })
+    const apiKey = GEMINI_API_KEY;
+    const ai = new GoogleGenAI({ apiKey });
 
-    // Prepare the image generation request with specified parameters
     const imageGenerationPromise = ai.models.generateImages({
-        model: model,
-        prompt: prompt,
+        model,
+        prompt,
         config: {
             numberOfImages: 1,
             personGeneration: PersonGeneration.ALLOW_ADULT,
             aspectRatio: '1:1',
         },
-    })
+    });
 
-    // Handle optional abort signal to allow request cancellation
     if (signal) {
-        return await Promise.race([
-            imageGenerationPromise,
-            new Promise<string>((_, reject) => {
-                signal.addEventListener('abort', () => {
-                    reject(new DOMException('Request aborted', 'AbortError'))
-                })
-            }),
-        ]).then((response: any) => {
-            // Extract and return the base64-encoded image data from the response
-            if (
-                response.generatedImages &&
-                response.generatedImages.length > 0
-            ) {
-                return response.generatedImages[0]?.image?.imageBytes ?? ''
-            }
-            throw new Error('No image was generated!')
-        })
-    } else {
-        // Await the image generation response without cancellation handling
-        const response = await imageGenerationPromise
-        if (response.generatedImages && response.generatedImages.length > 0) {
-            return response.generatedImages[0]?.image?.imageBytes ?? ''
+        if (signal.aborted) {
+            throw new DOMException('Request aborted', 'AbortError');
         }
-        throw new Error('No image was generated!')
+
+        const abortPromise = new Promise<never>((_, reject) => {
+            signal.addEventListener('abort', () => {
+                reject(new DOMException('Request aborted', 'AbortError'));
+            });
+        });
+
+        const response: any = await Promise.race([
+            imageGenerationPromise,
+            abortPromise,
+        ]);
+
+        if (response.generatedImages && response.generatedImages.length > 0) {
+            return response.generatedImages[0]?.image?.imageBytes ?? '';
+        }
+        throw new Error('No image was generated!');
+    } else {
+        const response = await imageGenerationPromise;
+        if (response.generatedImages && response.generatedImages.length > 0) {
+            return response.generatedImages[0]?.image?.imageBytes ?? '';
+        }
+        throw new Error('No image was generated!');
     }
 }
 
