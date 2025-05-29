@@ -42,8 +42,10 @@ const ImageSettingModal = ({
     type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
     useEffect(() => {
-        setPrompt(DALLE_PROMPT)
-    }, [draft])
+        if (isOpened) {
+            setPrompt(draft?.img_gen_prompt || DALLE_PROMPT)
+        }
+    }, [isOpened]) 
 
     useEffect(() => {
         if (isOpened && draft) {
