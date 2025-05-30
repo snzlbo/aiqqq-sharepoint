@@ -28,7 +28,7 @@ const PersonaDetailEditor = ({
     setDraft,
     setGroupName,
     abortControllerRef,
-    setImageIsGenerating
+    setImageIsGenerating,
 }: PersonaDetailEditorProps) => {
     const { t } = useTranslation()
     const prompts = useStore(currentExpertData)
@@ -36,7 +36,7 @@ const PersonaDetailEditor = ({
         useState(false)
     const [isGenerating, setIsGenerating] = useState(false)
 
-    type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002';
+    type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
     const splitString = (value: string = '') => {
         return value.split(/(\n)/)
     }
@@ -50,15 +50,15 @@ const PersonaDetailEditor = ({
 
         const defaultPrompt = prompts?.img_gen_prompt ?? ''
         const personaProfileDescription = draft?.profile_description ?? ''
-    
+
         const inputAvatarPrompt = userInputPrompt
-            ? `${userInputPrompt}\n${personaProfileDescription}` 
+            ? `${userInputPrompt}\n${personaProfileDescription}`
             : `${defaultPrompt}\n${personaProfileDescription}`
-        
-            
-        const selectedModel: ImageGenerationModelTypes = (draft?.img_gen_model ??
-            prompts?.img_gen_model ??
-            'dall-e-3') as ImageGenerationModelTypes;
+
+        const selectedModel: ImageGenerationModelTypes =
+            (draft?.img_gen_model ??
+                prompts?.img_gen_model ??
+                'dall-e-3') as ImageGenerationModelTypes
 
         await jsonAnswer(inputAvatarPrompt)
             .then(async (imagePrompt: string) => {

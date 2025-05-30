@@ -45,13 +45,14 @@ const ImageSettingModal = ({
         if (isOpened) {
             setPrompt(draft?.img_gen_prompt || DALLE_PROMPT)
         }
-    }, [isOpened]) 
+    }, [isOpened])
 
     useEffect(() => {
         if (isOpened && draft) {
             setDraft({
                 ...draft,
-                img_gen_model: (expertData?.img_gen_model ?? 'dall-e-3') as ImageGenerationModelTypes,
+                img_gen_model: (expertData?.img_gen_model ??
+                    'dall-e-3') as ImageGenerationModelTypes,
             })
         }
     }, [isOpened])
@@ -166,7 +167,12 @@ const ImageSettingModal = ({
                                             </div>
                                             <div>
                                                 <Select
-                                                    defaultValue={expertData?.img_gen_model === 'imagen-3.0-generate-002' ? 'imagen-3.0-generate-002' : 'dall-e-3'}
+                                                    defaultValue={
+                                                        expertData?.img_gen_model ===
+                                                        'imagen-3.0-generate-002'
+                                                            ? 'imagen-3.0-generate-002'
+                                                            : 'dall-e-3'
+                                                    }
                                                     options={[
                                                         {
                                                             label: 'Dall-E 3',
@@ -212,7 +218,8 @@ const ImageSettingModal = ({
                                                         border="gray"
                                                         onClick={() => {
                                                             setPrompt(
-                                                                defaultPrompt || DALLE_PROMPT
+                                                                defaultPrompt ||
+                                                                    DALLE_PROMPT
                                                             )
                                                         }}
                                                     />
@@ -230,7 +237,10 @@ const ImageSettingModal = ({
                                 label={t('imageSetting.common.confirm')}
                                 onClick={() => {
                                     if (isFileMode) {
-                                        if (fileSizeExceeded || files.length === 0) {
+                                        if (
+                                            fileSizeExceeded ||
+                                            files.length === 0
+                                        ) {
                                             // Хэрэв файлын хэмжээ хэтэрсэн эсвэл файл байхгүй бол ямар ч үйлдэл хийхгүй
                                             return
                                         }
