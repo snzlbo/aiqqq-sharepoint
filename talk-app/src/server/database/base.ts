@@ -128,11 +128,6 @@ const openDB = (): Promise<IDBDatabase> => {
                     'gemini_extract_text_prompt',
                     { unique: false }
                 )
-                store.createIndex(
-                    'format_extraction_prompt',
-                    'format_extraction_prompt',
-                    { unique: false }
-                )
 
                 // Initialize default data after creating ExpertMode table
                 store.transaction.oncomplete = async () => {

@@ -153,7 +153,6 @@ const PersonaDetail = ({
     }
 
     const handleEditCancel = () => {
-        // Abort ongoing requests if any
         if (abortControllerRef.current) {
             abortControllerRef.current.abort()
         }
@@ -175,6 +174,10 @@ const PersonaDetail = ({
     }
 
     const handleDuplicateCancel = () => {
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort()
+        }
+        
         setIsDuplicate(false)
         setDraft(value) //ドラフトを保存済みの内容にリセットする
     }
@@ -308,6 +311,7 @@ const PersonaDetail = ({
                                     label={t(
                                         'personaDetail.duplicateMode.save'
                                     )}
+                                    disabled={isGenerating}
                                     color="quaternary"
                                     border="none"
                                     onClick={handleDuplicateConfirm}
