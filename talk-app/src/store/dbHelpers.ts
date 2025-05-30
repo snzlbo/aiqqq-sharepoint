@@ -1,4 +1,4 @@
-import { openDB } from "src/server/database/base"
+import { openDB } from 'src/server/database/base'
 
 // Retrieves an object store with specified transaction mode
 export const getStore = async (

@@ -199,7 +199,6 @@ const addDataWithFK = async (
     })
 }
 
-
 // Clears specified tables and reinitializes default data
 export const clearTable = async () => {
     const db = await openDB()

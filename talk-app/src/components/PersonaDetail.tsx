@@ -216,7 +216,7 @@ const PersonaDetail = ({
                             }
                             setGroupName={setGroupName}
                             abortControllerRef={abortControllerRef}
-                            setImageIsGenerating = {setIsGenerating}
+                            setImageIsGenerating={setIsGenerating}
                         />
                     </div>
                     <div
