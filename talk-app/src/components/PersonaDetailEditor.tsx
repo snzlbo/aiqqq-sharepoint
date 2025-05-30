@@ -42,12 +42,20 @@ const PersonaDetailEditor = ({
     }
 
     const handleGenerateImage = async (
-        profile_description?: string,
+        userInputPrompt?: string,
         signal?: AbortSignal
     ) => {
         setIsGenerating(true)
         setImageIsGenerating?.(true)
-        const inputAvatarPrompt = profile_description ?? draft?.img_gen_prompt ?? ''
+
+        const defaultPrompt = prompts?.img_gen_prompt ?? ''
+        const personaProfileDescription = draft?.profile_description ?? ''
+    
+        const inputAvatarPrompt = userInputPrompt
+            ? `${userInputPrompt}\n${personaProfileDescription}` 
+            : `${defaultPrompt}\n${personaProfileDescription}`
+        
+            
         const selectedModel: ImageGenerationModelTypes = (draft?.img_gen_model ??
             prompts?.img_gen_model ??
             'dall-e-3') as ImageGenerationModelTypes;
