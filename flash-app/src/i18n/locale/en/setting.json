@@ -1,0 +1,101 @@
+{
+    "title": "Settings",
+    "common": {
+        "edit": "Edit",
+        "confirm": "Confirm",
+        "cancel": "Cancel"
+    },
+    "language": {
+        "label": "Language",
+        "options": {
+            "ja": "日本語",
+            "en": "English"
+        }
+    },
+    "DeleteAllIdeas": {
+        "label": "Delete All Ideas",
+        "button": {
+            "label": "Delete"
+        }
+    },
+    "faq": {
+        "label": "FAQ",
+        "button": {
+            "label": "FAQ"
+        }
+    },
+    "expertMode": {
+        "label": "Expert Mode",
+        "notes": "Expert mode lets you choose the language model and edit prompts.",
+        "errorMessage": "The password is incorrect."
+    },
+    "ideaGeneration": {
+        "label": "Generate Idea"
+    },
+    "defaultLanguageModel": {
+        "label": "Default Language Model"
+    },
+    "ideaGenerationPrompt": {
+        "label": "Idea Generation Prompt",
+        "notes": "Adjust the direction of your ideas and the way you approach them."
+    },
+    "imageGeneration": {
+        "label": "Generate Image"
+    },
+    "defaultImageGenerationModel": {
+        "label": "Default Image Generation Model"
+    },
+    "imageGenerationPrompt": {
+        "label": "Image Generation Prompt",
+        "notes": "Adjust the direction of the generated images with flexible adjustments."
+    },
+    "otherLinks": {
+        "label": "Other Links"
+    },
+    "openAIQQQTALK": {
+        "label": "Open AIQQQ TALK",
+        "notes": "AIQQQ TALK is an AI-powered persona system that instantly simulates target customers for interviews.",
+        "button": {
+            "label": "AIQQQ TALK"
+        }
+    },
+    "logout": {
+        "label": "Log Out",
+        "confirm": "Confirm",
+        "cancel": "Cancel"
+    },
+    "expertModeOnModal": {
+        "label": "Expert Mode",
+        "text": "Please enter your password",
+        "notes": "Please contact the administration at watabe.kazuhiro@dentsudigital.co.jp to request a password.<br /><br />Please write the subject of the email as follows:<br />[AIQQQ FLASH Password Inquiry]"
+    },
+    "expertModeOffModal": {
+        "label": "Turn Off Expert Mode",
+        "text": "Edited prompts will revert to the default. Are you sure?"
+    },
+    "deleteModal": {
+        "areYouSureToDelete": "Are you sure you want to delete?",
+        "bookmarkedIdeasIncluded1": "There are (",
+        "bookmarkedIdeasIncluded2": ") bookmarked ideas included.",
+        "deleteTheseToo": "Do you also want to delete these?",
+        "deleteAllIdeas1": "Delete all (",
+        "deleteAllIdeas2": ") ideas.",
+        "deletedIdeasCannotBeRestored": "Deleted ideas cannot be restored.",
+        "deleteExceptBookmarks": "Delete except for bookmarks",
+        "deleteAllIncludingBookmarks": "Delete all including bookmarks",
+        "areYouSureToLogout": "Are you sure you want to log out?",
+        "logoutOfAllOktaServices": "You will be logged out of all internal services that require Okta authentication (ESQ-related, Microsoft software, etc.).",
+        "isThatOkay": "Is that okay?",
+        "cancel": "Cancel",
+        "confirm": "Confirm"
+    },
+    "editPrompt": {
+        "ideaPromptEdit": "Edit Idea Prompt",
+        "ideaPromptCustomInfo": "You can customize the default idea prompt to your preference. If you have any questions, please check the FAQ.",
+        "revertToDefaultPrompt": "Revert to Default Prompt",
+        "cancel": "Cancel",
+        "save": "Save",
+        "imagePromptEdit": "Image Prompt Editing",
+        "imagePromptEditDescription": "You can fine-tune the default image prompt to your preferred content. If you have any questions, please refer to the FAQ."
+    }
+}

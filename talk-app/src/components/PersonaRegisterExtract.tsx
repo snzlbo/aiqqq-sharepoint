@@ -29,7 +29,7 @@ const PersonaRegisterExtract = ({
             (sum, file) => sum + (file.size || 0),
             0
         )
-        return totalSize > 1 * 1024 * 1024
+        return totalSize > 3 * 1024 * 1024
     }, [extractionSource])
     return (
         <div className="extract">
@@ -52,7 +52,7 @@ const PersonaRegisterExtract = ({
                 ) : (
                     <p className="notes">
                         {t('imageSetting.fileMode.exceededNotes', {
-                            size: '1',
+                            size: '3',
                         })}
                     </p>
                 )}

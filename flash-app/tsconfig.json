@@ -1,0 +1,18 @@
+{
+    "extends": "../package/config/tsconfig/mock.json",
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@layouts/*": ["src/layouts/*"],
+            "@components/*": ["src/components/*"],
+            "@data/*": ["src/data/*"],
+            "@script/*": ["src/script/*"],
+            "@assets/*": ["src/assets/*"],
+            "@store/*": ["src/store/*"],
+            "@types/*": ["src/types/*"],
+            "@backend/*": ["src/backend/*"],
+            "@hooks/*": ["src/hooks/*"],
+        }
+    },
+    "exclude": ["dist"]
+}

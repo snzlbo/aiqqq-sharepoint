@@ -1,0 +1,159 @@
+{
+    "themeField": {
+        "placeholder": "Enter a theme",
+        "generate": "Generate"
+    },
+    "additionalKeywords": {
+        "label": "Additional keywords (optional, up to 3)",
+        "placeholder": "Enter keywords separated by spaces, then click “Generate.”",
+        "random": "Random Input",
+        "suggest": "keywords"
+    },
+    "confirmModal": {
+        "text": "Filtering is active, so the generated ideas are hidden. Would you like to clear the filter?",
+        "disagree": "Keep",
+        "agree": "Clear"
+    },
+    "keyword": {
+        "generative_ai": {
+            "tagline": "Generative AI",
+            "summary": ""
+        },
+        "general_ai": {
+            "tagline": "General AI",
+            "summary": ""
+        },
+        "quantum_computing": {
+            "tagline": "Quantum Computing",
+            "summary": "Dramatic increase in computational speed accelerates innovation in all fields"
+        },
+        "digital_twin": {
+            "tagline": "Digital Twin",
+            "summary": "Everyday spaces are easily mapped into digital space, leading to a personalized society"
+        },
+        "autonomous_driving": {
+            "tagline": "Autonomous Driving",
+            "summary": ""
+        },
+        "drone_delivery": {
+            "tagline": "Drone Delivery",
+            "summary": ""
+        },
+        "metaverse": {
+            "tagline": "Metaverse",
+            "summary": "A world where virtual cities rapidly increase and are selected out"
+        },
+        "virtual_human": {
+            "tagline": "Virtual Human",
+            "summary": ""
+        },
+        "autonomous_robot": {
+            "tagline": "Autonomous Robot",
+            "summary": ""
+        },
+        "hydrogen_energy": {
+            "tagline": "Hydrogen Energy",
+            "summary": ""
+        },
+        "brainwave_interface": {
+            "tagline": "Brainwave Interface",
+            "summary": ""
+        },
+        "gene_editing": {
+            "tagline": "Gene Editing",
+            "summary": ""
+        },
+        "climate_change": {
+            "tagline": "Climate Change",
+            "summary": "Food and water shortages may worsen, intensifying global competition"
+        },
+        "circular_economy": {
+            "tagline": "Circular Economy",
+            "summary": ""
+        },
+        "carbon_neutral": {
+            "tagline": "Carbon Neutral",
+            "summary": ""
+        },
+        "poverty_inequality": {
+            "tagline": "Poverty and Inequality",
+            "summary": ""
+        },
+        "labor_shortage": {
+            "tagline": "Labor Shortage",
+            "summary": "With an aging population, labor shortages are offset by increased employment of seniors and women"
+        },
+        "mental_health": {
+            "tagline": "Mental Health",
+            "summary": ""
+        },
+        "reskilling": {
+            "tagline": "Reskilling",
+            "summary": ""
+        },
+        "regional_revitalization": {
+            "tagline": "Regional Revitalization",
+            "summary": ""
+        },
+        "multicultural_coexistence": {
+            "tagline": "Multicultural Coexistence",
+            "summary": "Creating cities that are comfortable for foreigners as well"
+        },
+        "esg_investment": {
+            "tagline": "ESG Investment",
+            "summary": ""
+        },
+        "short_video": {
+            "tagline": "Short Video",
+            "summary": ""
+        },
+        "user_participation": {
+            "tagline": "User Participation",
+            "summary": ""
+        },
+        "live_experience": {
+            "tagline": "Live Experience",
+            "summary": ""
+        },
+        "creator_economy": {
+            "tagline": "Creator Economy",
+            "summary": ""
+        },
+        "immersive_experience": {
+            "tagline": "Immersive Experience",
+            "summary": ""
+        },
+        "inclusive_expression": {
+            "tagline": "Inclusive Expression",
+            "summary": ""
+        },
+        "cross_industry_collab": {
+            "tagline": "Cross-industry Collaboration",
+            "summary": ""
+        },
+        "omo": {
+            "tagline": "OMO",
+            "summary": ""
+        },
+        "social_experiment": {
+            "tagline": "Social Experiment",
+            "summary": ""
+        },
+        "hyper_personalization": {
+            "tagline": "Hyper-personalization",
+            "summary": ""
+        },
+        "voice_ui": {
+            "tagline": "Voice UI",
+            "summary": ""
+        },
+        "spatial_computing": {
+            "tagline": "Spatial Computing",
+            "summary": ""
+        },
+        "platform_hack": {
+            "tagline": "Platform Hack",
+            "summary": ""
+        }
+    }
+}
