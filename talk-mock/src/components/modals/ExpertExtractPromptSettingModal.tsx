@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import LargeModal from 'package/mock-components/LargeModal.tsx'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea.tsx'
 import Btn from 'package/mock-components/Btn.tsx'
 import { useTranslation } from 'react-i18next'
 import CautionShape from 'package/mock-components/shapes/CautionShape.tsx'

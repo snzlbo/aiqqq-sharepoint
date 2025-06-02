@@ -2,7 +2,7 @@ import React from 'react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
 import LoadingDotShape from 'flash-mock/src/components/shapes/LoadingDotsShape'
 import PenShape from '@components/shapes/PenShape'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import PersonaPlaceholder from '@assets/images/persona-placeholder.webp'
 import { useTranslation } from 'react-i18next'
 
