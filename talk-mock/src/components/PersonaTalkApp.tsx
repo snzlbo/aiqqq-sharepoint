@@ -212,7 +212,6 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                 minHeight={26}
                                 maxHeight={156}
                                 placeholder={t('personaTalk.input.placeholder')}
-                                singleLine={true}
                             />
                             <div className="control">
                                 <button className="btn">

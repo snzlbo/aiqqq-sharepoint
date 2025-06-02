@@ -1,4 +1,9 @@
-import React, { useEffect, useRef, type ChangeEvent } from 'react'
+import React, {
+    useLayoutEffect,
+    useRef,
+    type ChangeEvent,
+    useEffect,
+} from 'react'
 
 interface AutoResizingTextareaProps
     extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -14,6 +19,19 @@ interface AutoResizingTextareaProps
     singleLine?: boolean
 }
 
+/** 最も近いスクロール可能な祖先要素を取得（自身は除外） */
+function getScrollParent(el: HTMLElement | null): HTMLElement | null {
+    let parent = el?.parentElement
+    while (parent) {
+        const style = getComputedStyle(parent)
+        if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+            return parent
+        }
+        parent = parent.parentElement
+    }
+    return null
+}
+
 const AutoResizingTextarea: React.FC<AutoResizingTextareaProps> = ({
     value = '',
     placeholder = '',
@@ -25,46 +43,67 @@ const AutoResizingTextarea: React.FC<AutoResizingTextareaProps> = ({
     maxHeight = 3000,
     modifier = '',
     singleLine = false,
+    ...rest
 }) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null)
+    const mirrorRef = useRef<HTMLDivElement>(null)
 
-    // テキストエリアの高さを調整する関数
-    const adjustHeight = () => {
-        const ta = textareaRef.current
-        if (ta) {
-            // 一旦高さを自動に設定してからスクロール高さを取得する
-            ta.style.height = singleLine ? `${minHeight}px` : 'auto'
-            let newHeight = ta.scrollHeight + 1
+    useLayoutEffect(() => {
+        const textarea = textareaRef.current!
+        const mirror = mirrorRef.current!
 
-            // minHeight と maxHeight でクランプ
-            if (newHeight < minHeight) {
-                newHeight = minHeight
-            } else if (newHeight > maxHeight) {
-                newHeight = maxHeight
-            }
-            ta.style.height = `${newHeight}px`
-        }
-    }
+        // テキストエリア自体をautoの値にしながら計測を繰り返すとレイアウトシフトの原因となるため、
+        // 入力値を同期させるdiv要素（ミラー）を用いて高さを計測する。
 
-    // 初回レンダリングおよび value 変更時に高さ調整
-    useEffect(() => {
-        adjustHeight()
-    }, [value])
+        // ミラー要素へのスタイル同期
+        const style = getComputedStyle(textarea)
+        mirror.style.font = style.font
+        mirror.style.lineHeight = style.lineHeight
+        mirror.style.padding = style.padding
+        mirror.style.width = `${textarea.clientWidth}px`
+
+        // ミラー要素へのテキスト設定
+        // singleLine が true の場合、1行目だけを取得して反映。
+        let text = singleLine ? value.split('\n')[0] || '' : value || ''
+        // 改行のみの末尾行があるとミラー要素の高さに含まれないので、スペースを追加。
+        if (!singleLine && /\n$/.test(value)) text += '\u200B'
+        mirror.textContent = text || placeholder || ''
+
+        // ミラー要素の高さを計測
+        const measured = mirror.offsetHeight + 1
+        const newHeight = Math.min(Math.max(measured, minHeight), maxHeight)
+
+        // ビューポート外にカーソルがあるとき、
+        // 強制的にスクロール位置が調整されブラウザの慣性スクロールと競合して表示の不具合を起こすため、
+        // 親要素のスクロール位置を再指定する。
+        const container = getScrollParent(textarea) || document.documentElement
+        // 親要素のスクロール位置を取得。
+        const scrollTop = container.scrollTop
+
+        // テキストエリアのリサイズを実行
+        textarea.style.height = `${newHeight}px`
+
+        // 親要素のスクロール位置を設定。
+        requestAnimationFrame(() => {
+            container.scrollTop = scrollTop
+        })
+    }, [value, placeholder, minHeight, maxHeight, singleLine])
 
     return (
-        <textarea
-            className={`AutoResizingTextarea ${modifier}`}
-            ref={textareaRef}
-            value={value}
-            placeholder={placeholder}
-            onChange={(e) => {
-                onChange(e)
-                adjustHeight()
-            }}
-            onCompositionStart={onCompositionStart}
-            onCompositionEnd={onCompositionEnd}
-            onKeyDown={onKeyDown}
-        />
+        <div className="AutoResizingTextarea">
+            <div ref={mirrorRef} className={'mirror'} aria-hidden="true" />
+            <textarea
+                {...rest}
+                ref={textareaRef}
+                className={`textarea ${modifier}`}
+                value={value}
+                placeholder={placeholder}
+                onChange={onChange}
+                onCompositionStart={onCompositionStart}
+                onCompositionEnd={onCompositionEnd}
+                onKeyDown={onKeyDown}
+            />
+        </div>
     )
 }
 
