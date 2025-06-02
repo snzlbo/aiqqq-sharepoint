@@ -6,7 +6,7 @@ import DropZone, {
 } from 'package/mock-components/DropZone.tsx'
 import KeywordToggle from 'package/mock-components/KeywordToggle.tsx'
 import Select from 'package/mock-components/Select.tsx'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea.tsx'
 import { Trans, useTranslation } from 'react-i18next'
 
 interface ImageSettingModalProps {
