@@ -24,7 +24,7 @@ import Background from '@assets/images/talk-background.webp'
 import DialogModal from 'package/mock-components/DialogModal'
 import Btn from 'package/mock-components/Btn'
 import LargeModal from 'package/mock-components/LargeModal'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import { useCrossFadeOutSetting } from 'package/hooks/useCrossFadeOutSetting.ts'
 import { updatePersona } from 'src/server/database/persona.ts'
 
