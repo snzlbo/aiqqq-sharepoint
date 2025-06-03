@@ -34,7 +34,7 @@
 
             .update {
                 textarea {
-                    @apply block w-full bg-grayscale-100/0;
+                    @apply bg-grayscale-100/0;
                 }
             }
         }

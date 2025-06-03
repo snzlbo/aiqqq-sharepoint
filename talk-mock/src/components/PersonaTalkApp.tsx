@@ -10,7 +10,7 @@ import {
 } from '@store/store.ts'
 import { useStore } from '@nanostores/react'
 import type { MessageType } from '../types/Message.type.ts'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import PictureShape from '@components/shapes/PictureShape'
 import UpperArrowShape from '@components/shapes/UpperArrowShape'
 import ChatBalloonSelf from '@components/ui/ChatBalloonSelf'
@@ -212,7 +212,6 @@ const PersonaTalkApp = ({ isCloseAnimating }: PersonaTalkAppProp) => {
                                 minHeight={26}
                                 maxHeight={156}
                                 placeholder={t('personaTalk.input.placeholder')}
-                                singleLine={true}
                             />
                             <div className="control">
                                 <button className="btn">
