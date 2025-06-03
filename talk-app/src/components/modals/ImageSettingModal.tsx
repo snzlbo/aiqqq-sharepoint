@@ -6,7 +6,7 @@ import DropZone, {
 } from 'package/mock-components/DropZone.tsx'
 import KeywordToggle from 'package/mock-components/KeywordToggle.tsx'
 import Select from 'package/mock-components/Select.tsx'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea.tsx'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea.tsx'
 import type { CreatePersonaDto, PersonaTypes } from 'src/types/Persona.types.ts'
 import { useStore } from '@nanostores/react'
 import { currentExpertData, exportMode } from '@store/store'
