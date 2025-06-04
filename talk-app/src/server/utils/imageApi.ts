@@ -171,7 +171,7 @@ async function imagen3(
     }
 }
 
-async function resizeImage(
+export async function resizeImage(
     blob: Blob,
     width: number,
     height: number

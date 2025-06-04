@@ -13,6 +13,7 @@ import { currentExpertData, exportMode } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
 import { Trans, useTranslation } from 'react-i18next'
 import { DALLE_PROMPT } from 'src/static/prompt'
+import { resizeImage } from 'src/server/utils/imageApi'
 
 interface ImageSettingModalProps {
     isOpened: boolean
@@ -79,12 +80,14 @@ const ImageSettingModal = ({
             reader.onload = async (e) => {
                 if (typeof e.target?.result === 'string') {
                     const blob = await base64ToBlob(e.target.result)
+                    const resizedBlob = await resizeImage(blob, 256, 256)
+
                     setDraft({
                         ...draft,
                         name: draft?.name ?? '',
                         other_description: draft?.other_description ?? '',
                         group_id: draft?.group_id ?? null,
-                        thumb_file: blob,
+                        thumb_file: resizedBlob,
                     })
                 }
             }
