@@ -13,7 +13,7 @@ import { currentExpertData, exportMode } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
 import { Trans, useTranslation } from 'react-i18next'
 import { DALLE_PROMPT } from 'src/static/prompt'
-import { resizeImage } from 'src/server/utils/imageApi'
+import { compressImage } from 'src/server/utils/imageApi'
 
 interface ImageSettingModalProps {
     isOpened: boolean
@@ -80,14 +80,13 @@ const ImageSettingModal = ({
             reader.onload = async (e) => {
                 if (typeof e.target?.result === 'string') {
                     const blob = await base64ToBlob(e.target.result)
-                    const resizedBlob = await resizeImage(blob, 256, 256)
-
+                    const compressedBlob = await compressImage(blob, 0.5)
                     setDraft({
                         ...draft,
                         name: draft?.name ?? '',
                         other_description: draft?.other_description ?? '',
                         group_id: draft?.group_id ?? null,
-                        thumb_file: resizedBlob,
+                        thumb_file: compressedBlob,
                     })
                 }
             }
@@ -244,7 +243,6 @@ const ImageSettingModal = ({
                                             fileSizeExceeded ||
                                             files.length === 0
                                         ) {
-                                            // Хэрэв файлын хэмжээ хэтэрсэн эсвэл файл байхгүй бол ямар ч үйлдэл хийхгүй
                                             return
                                         }
                                         handleUploadImage()
