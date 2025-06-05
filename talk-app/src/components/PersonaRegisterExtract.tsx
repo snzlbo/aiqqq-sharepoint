@@ -49,6 +49,7 @@ const PersonaRegisterExtract = ({
                                     preview: URL.createObjectURL(file),
                                 })
                                 setExtractionSource([originalFile])
+                                return
                             }
                     
                             const compressedBlob = await compressImage(file, 0.7)
