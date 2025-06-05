@@ -1,4 +1,4 @@
-import React, { useMemo, useState} from 'react'
+import React, { useMemo } from 'react'
 import DropZone, {
     type UploadImageProps,
 } from 'package/mock-components/DropZone'
@@ -7,7 +7,6 @@ import TripleArrowShape from '@components/shapes/TripleArrowShape'
 import { Trans, useTranslation } from 'react-i18next'
 import { useStore } from '@nanostores/react'
 import { exportMode } from '@store/store'
-import { compressImage } from 'src/server/utils/imageApi'
 
 interface PersonaRegisterExtractProps {
     extractionSource: UploadImageProps[]
@@ -25,7 +24,6 @@ const PersonaRegisterExtract = ({
 }: PersonaRegisterExtractProps) => {
     const { t } = useTranslation()
     const isExpertMode = useStore(exportMode)
-    const [isFileSizeExceeded, setIsFileSizeExceeded] = useState(false)
     const fileSizeExceeded = useMemo(() => {
         const totalSize = extractionSource.reduce(
             (sum, file) => sum + (file.size || 0),
@@ -38,36 +36,7 @@ const PersonaRegisterExtract = ({
             <div className="grid gap-[6px]">
                 <DropZone
                     files={extractionSource}
-                    setFiles={async (files) => {
-                        if (files && files[0]) {
-                            const file = files[0]
-                    
-                            console.log('Anhnii zuragiin hemjee', file.size / 1024, 'KB')
-                    
-                            if (file.size > 5 * 1024 * 1024) {
-                                const originalFile: UploadImageProps = Object.assign(file, {
-                                    preview: URL.createObjectURL(file),
-                                })
-                                setExtractionSource([originalFile])
-                                return
-                            }
-                    
-                            const compressedBlob = await compressImage(file, 0.7)
-                    
-                            const compressedFile: UploadImageProps = Object.assign(
-                                new File([compressedBlob], file.name, {
-                                    type: 'image/jpeg',
-                                }),
-                                {
-                                    preview: URL.createObjectURL(compressedBlob),
-                                }
-                            )
-                    
-                            setExtractionSource([compressedFile])
-                        } else {
-                            setExtractionSource([])
-                        }
-                    }}
+                    setFiles={setExtractionSource}
                     dropZoneOption={{
                         accept: {
                             'image/jpeg': ['.jpg', '.jpeg'],
