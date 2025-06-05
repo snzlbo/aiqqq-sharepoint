@@ -74,6 +74,7 @@ const PersonaDetailEditor = ({
                     group_id: draft?.group_id ?? null,
                     thumb_file: generatedBlob,
                     img_gen_model: selectedModel,
+                    img_gen_prompt: userInputPrompt ?? defaultPrompt,
                 })
             })
             .catch((error) => {

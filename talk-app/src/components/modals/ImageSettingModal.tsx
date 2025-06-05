@@ -39,9 +39,13 @@ const ImageSettingModal = ({
     }, [prompts])
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
-    const [prompt, setPrompt] = useState(DALLE_PROMPT)
+    const [prompt, setPrompt] = useState(draft?.img_gen_prompt ?? defaultPrompt)
     type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
+    useEffect(() => {
+        setPrompt(draft?.img_gen_prompt ?? defaultPrompt)
+    }, [draft, defaultPrompt])
+    
     useEffect(() => {
         if (isOpened) {
             setPrompt(draft?.img_gen_prompt || DALLE_PROMPT)
@@ -70,7 +74,7 @@ const ImageSettingModal = ({
 
     const fileSizeExceeded = useMemo(() => {
         const totalSize = files.reduce((sum, file) => sum + (file.size || 0), 0)
-        return totalSize > 3 * 1024 * 1024 // 3MB in bytes
+        return totalSize > 5 * 1024 * 1024 // 5MB in bytes
     }, [files])
 
     const handleUploadImage = () => {
@@ -146,14 +150,14 @@ const ImageSettingModal = ({
                                                 i18nKey={
                                                     'imageSetting.fileMode.notes'
                                                 }
-                                                values={{ size: '3' }}
+                                                values={{ size: '5' }}
                                             />
                                         </p>
                                     ) : (
                                         <p className="notes">
                                             {t(
                                                 'imageSetting.fileMode.exceededNotes',
-                                                { size: '3' }
+                                                { size: '5' }
                                             )}
                                         </p>
                                     )}
