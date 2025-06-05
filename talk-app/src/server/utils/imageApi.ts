@@ -62,7 +62,7 @@ export async function generateImage(
     const originalBlob = new Blob([byteArray], { type: 'image/png' })
 
     // Resize the original image Blob to 256x256 pixels
-    const resizedBlob = await compressImage(originalBlob, 0.5)
+    const resizedBlob = await resizeImage(originalBlob, 256, 256)
 
     // Return the resized image Blob
     return resizedBlob
@@ -171,86 +171,89 @@ async function imagen3(
     }
 }
 
-// export async function resizeImage(
-//     blob: Blob,
-//     width: number,
-//     height: number
-// ): Promise<Blob> {
-//     // Create a new Image object to load the Blob data
-//     const img = new Image()
-//     // Generate a temporary URL for the Blob to use as the image source
-//     const url = URL.createObjectURL(blob)
-//     img.src = url
+export async function resizeImage(
+    blob: Blob,
+    width: number,
+    height: number
+): Promise<Blob> {
+    // Create a new Image object to load the Blob data
+    const img = new Image()
+    // Generate a temporary URL for the Blob to use as the image source
+    const url = URL.createObjectURL(blob)
+    img.src = url
 
-//     // Wait for the image to load successfully or fail
-//     await new Promise((resolve, reject) => {
-//         img.onload = resolve
-//         img.onerror = reject
-//     })
-
-//     // Create a canvas element to draw and resize the image
-//     const canvas = document.createElement('canvas')
-//     canvas.width = width
-//     canvas.height = height
-
-//     // Get the 2D rendering context from the canvas
-//     const ctx = canvas.getContext('2d')
-
-//     // Check if the context was successfully obtained
-//     if (!ctx) {
-//         URL.revokeObjectURL(url)
-//         throw new Error('Could not get canvas context')
-//     }
-
-//     // Draw the loaded image onto the canvas, resizing it to the specified dimensions
-//     ctx.drawImage(img, 0, 0, width, height)
-
-//     // Convert the canvas content back into a Blob object
-//     const resizedBlob: Blob = await new Promise((resolve, reject) => {
-//         canvas.toBlob((b) => {
-//             if (b) resolve(b)
-//             else reject(new Error('Canvas toBlob failed'))
-//         }, 'image/png')
-//     })
-
-//     URL.revokeObjectURL(url) // Clean up memory
-
-//     // Return the resized image Blob
-//     return resizedBlob
-// }
-
-
-export async function compressImage(blob: Blob, quality = 0.5): Promise<Blob> {
-    const img = new Image();
-    const url = URL.createObjectURL(blob);
-    img.src = url;
-
+    // Wait for the image to load successfully or fail
     await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-    });
+        img.onload = resolve
+        img.onerror = reject
+    })
 
-    const canvas = document.createElement('canvas');
-    canvas.width = img.width;
-    canvas.height = img.height;
+    // Create a canvas element to draw and resize the image
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
 
-    const ctx = canvas.getContext('2d');
+    // Get the 2D rendering context from the canvas
+    const ctx = canvas.getContext('2d')
 
+    // Check if the context was successfully obtained
     if (!ctx) {
-        URL.revokeObjectURL(url);
-        throw new Error('Could not get canvas context');
+        URL.revokeObjectURL(url)
+        throw new Error('Could not get canvas context')
     }
 
-    ctx.drawImage(img, 0, 0);
+    // Draw the loaded image onto the canvas, resizing it to the specified dimensions
+    ctx.drawImage(img, 0, 0, width, height)
+
+    // Convert the canvas content back into a Blob object
+    const resizedBlob: Blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((b) => {
+            if (b) resolve(b)
+            else reject(new Error('Canvas toBlob failed'))
+        }, 'image/png')
+    })
+
+    URL.revokeObjectURL(url) // Clean up memory
+
+    // Return the resized image Blob
+    return resizedBlob
+}
+
+export async function compressImage(blob: Blob, quality = 0.5): Promise<Blob> {
+    const img = new Image()
+    const url = URL.createObjectURL(blob)
+    img.src = url
+
+    await new Promise((resolve, reject) => {
+        img.onload = resolve
+        img.onerror = reject
+    })
+
+    const canvas = document.createElement('canvas')
+    canvas.width = img.width
+    canvas.height = img.height
+
+    const ctx = canvas.getContext('2d')
+
+    if (!ctx) {
+        URL.revokeObjectURL(url)
+        throw new Error('Could not get canvas context')
+    }
+
+    ctx.drawImage(img, 0, 0)
 
     const compressedBlob: Blob = await new Promise((resolve, reject) => {
-        canvas.toBlob((b) => {
-            if (b) resolve(b);
-            else reject(new Error('Canvas toBlob failed'));
-        }, 'image/jpeg', quality);
-    });
+        canvas.toBlob(
+            (b) => {
+                if (b) resolve(b)
+                else reject(new Error('Canvas toBlob failed'))
+            },
+            'image/jpeg',
+            quality
+        )
+    })
 
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(url)
 
-    return compressedBlob;
+    return compressedBlob
 }
