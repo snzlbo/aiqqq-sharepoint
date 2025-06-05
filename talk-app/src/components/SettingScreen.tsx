@@ -24,7 +24,7 @@ import type { UpdateExpertModeDto } from 'src/types/Expert.types.ts'
 import { defaultExpertModeValues } from 'src/types/Expert.types.ts'
 import { clearTable } from 'src/server/database/base'
 import LargeModal from 'package/mock-components/LargeModal'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import { FLASH_URL, TALK_URL } from 'astro:env/client'
 import CautionShape from 'package/mock-components/shapes/CautionShape'
 

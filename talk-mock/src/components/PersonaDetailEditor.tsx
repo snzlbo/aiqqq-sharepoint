@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import type { PersonaTypes } from '../types/Persona.types.ts'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import PersonaProfile from '@components/PersonaProfile'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
 import { useTranslation } from 'react-i18next'

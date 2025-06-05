@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
-import AutoResizingTextarea from '@components/ui/AutoResizingTextarea'
+import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import PersonaProfile from '@components/PersonaProfile'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
 import { generateImage } from 'src/server/utils/imageApi.ts'

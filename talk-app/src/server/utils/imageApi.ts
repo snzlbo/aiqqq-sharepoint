@@ -171,7 +171,7 @@ async function imagen3(
     }
 }
 
-async function resizeImage(
+export async function resizeImage(
     blob: Blob,
     width: number,
     height: number
@@ -217,4 +217,43 @@ async function resizeImage(
 
     // Return the resized image Blob
     return resizedBlob
+}
+
+export async function compressImage(blob: Blob, quality = 0.5): Promise<Blob> {
+    const img = new Image()
+    const url = URL.createObjectURL(blob)
+    img.src = url
+
+    await new Promise((resolve, reject) => {
+        img.onload = resolve
+        img.onerror = reject
+    })
+
+    const canvas = document.createElement('canvas')
+    canvas.width = img.width
+    canvas.height = img.height
+
+    const ctx = canvas.getContext('2d')
+
+    if (!ctx) {
+        URL.revokeObjectURL(url)
+        throw new Error('Could not get canvas context')
+    }
+
+    ctx.drawImage(img, 0, 0)
+
+    const compressedBlob: Blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+            (b) => {
+                if (b) resolve(b)
+                else reject(new Error('Canvas toBlob failed'))
+            },
+            'image/jpeg',
+            quality
+        )
+    })
+
+    URL.revokeObjectURL(url)
+
+    return compressedBlob
 }
