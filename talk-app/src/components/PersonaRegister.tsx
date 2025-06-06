@@ -261,17 +261,20 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
     }
 
     const handleRegisterSubmit = async () => {
-        if (draft && extractionSource[0]) {
-            const file = extractionSource[0]
-
-            const compressedBlob = await compressImage(file, 0.5);
+        if (draft) {
+            let compressedOriginalFile: Blob | undefined = undefined;
+    
+            if (extractionSource && extractionSource[0]) {
+                const file = extractionSource[0];
+                compressedOriginalFile = await compressImage(file, 0.5);
+            }
     
             await onCreate(
                 {
                     ...draft,
                     extraction_prompt: extractionPrompt,
                     profile_description: prompt,
-                    original_file: compressedBlob,
+                    original_file: compressedOriginalFile,
                 },
                 groupName ?? undefined
             );
