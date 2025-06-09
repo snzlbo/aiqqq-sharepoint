@@ -82,6 +82,10 @@ async function dalle3(
         Object.assign(baseResponse, {
             response_format: 'b64_json',
         })
+    } else {
+        Object.assign(baseResponse, {
+            quality: 'medium',
+        })
     }
 
     // Send a POST request to OpenAI's image generation endpoint
