@@ -1,7 +1,7 @@
 import type { BaseEntity } from './main'
 
 export type PersonaStatus = 'uploading' | 'done' | 'failed'
-export type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
+export type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002' | 'gpt-image-1'
 
 export interface PersonaTypes extends BaseEntity {
     name: string

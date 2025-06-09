@@ -5,6 +5,7 @@ import {
     createUserContent,
     createPartFromUri,
 } from '@google/genai'
+import type { ImageGenerationModelTypes } from '@types/Persona.types'
 
 export async function image2Text(imageSrc: string | Blob, prompt: string) {
     // Initialize the Google Gemini AI client with the provided API key
@@ -38,7 +39,7 @@ export async function image2Text(imageSrc: string | Blob, prompt: string) {
 
 export async function generateImage(
     prompt: string,
-    model: 'dall-e-3' | 'imagen-3.0-generate-002' | string,
+    model: ImageGenerationModelTypes,
     signal?: AbortSignal
 ): Promise<Blob> {
     let base64Image: string
@@ -70,12 +71,18 @@ export async function generateImage(
 
 async function dalle3(
     prompt: string,
-    model: 'dall-e-3' | string,
+    model: 'dall-e-3' | 'gpt-image-1' | string,
     signal?: AbortSignal,
     imageSize: string = '1024x1024'
 ) {
     // Retrieve the OpenAI API key from configuration
     const apiKey = OPENAI_API_KEY
+    const baseResponse = { model: model, prompt: prompt, size: imageSize, n: 1 }
+    if (model === 'dall-e-3') {
+        Object.assign(baseResponse, {
+            response_format: 'b64_json',
+        })
+    }
 
     // Send a POST request to OpenAI's image generation endpoint
     const response = await fetch(
@@ -86,13 +93,7 @@ async function dalle3(
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${apiKey}`,
             },
-            body: JSON.stringify({
-                model: model,
-                prompt: prompt,
-                size: imageSize,
-                n: 1,
-                response_format: 'b64_json',
-            }),
+            body: JSON.stringify(baseResponse),
             signal,
         }
     )

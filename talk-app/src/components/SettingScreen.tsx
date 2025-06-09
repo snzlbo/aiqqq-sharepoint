@@ -57,6 +57,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const imageGenModels = {
         'dall-e-3': 'Dall-E 3',
         'imagen-3.0-generate-002': 'Imagen 3.0',
+        'gpt-image-1': 'GPT Image',
     }
     const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false)
     const [isLogoutModalOpened, setIsLogoutModalOpened] = useState(false)
@@ -472,6 +473,16 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                     () => {
                                                                         updateImageGenModel(
                                                                             'imagen-3.0-generate-002'
+                                                                        )
+                                                                    },
+                                                            },
+                                                            {
+                                                                label: 'GPT Image 1',
+                                                                value: 'gpt-image-1',
+                                                                onSelect:
+                                                                    () => {
+                                                                        updateImageGenModel(
+                                                                            'gpt-image-1'
                                                                         )
                                                                     },
                                                             },
