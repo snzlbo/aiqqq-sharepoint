@@ -56,8 +56,8 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const isExpertMode = useStore(exportMode)
     const imageGenModels = {
         'dall-e-3': 'Dall-E 3',
-        'imagen-3.0-generate-002': 'Imagen 3.0',
-        'gpt-image-1': 'GPT Image',
+        'imagen-3.0-generate-002': 'Imagen-3',
+        'gpt-image-1': 'GPT Image 1',
     }
     const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false)
     const [isLogoutModalOpened, setIsLogoutModalOpened] = useState(false)
@@ -457,7 +457,9 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                         }
                                                         options={[
                                                             {
-                                                                label: 'Dall-E 3',
+                                                                label: imageGenModels[
+                                                                    'dall-e-3'
+                                                                ],
                                                                 value: 'dall-e-3',
                                                                 onSelect:
                                                                     () => {
@@ -467,7 +469,9 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                     },
                                                             },
                                                             {
-                                                                label: 'Imagen-3',
+                                                                label: imageGenModels[
+                                                                    'imagen-3.0-generate-002'
+                                                                ],
                                                                 value: 'imagen-3.0-generate-002',
                                                                 onSelect:
                                                                     () => {
@@ -477,7 +481,9 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                     },
                                                             },
                                                             {
-                                                                label: 'GPT Image 1',
+                                                                label: imageGenModels[
+                                                                    'gpt-image-1'
+                                                                ],
                                                                 value: 'gpt-image-1',
                                                                 onSelect:
                                                                     () => {
