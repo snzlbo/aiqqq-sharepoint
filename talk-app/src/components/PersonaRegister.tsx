@@ -262,13 +262,13 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
 
     const handleRegisterSubmit = async () => {
         if (draft) {
-            let compressedOriginalFile: Blob | undefined = undefined;
-    
+            let compressedOriginalFile: Blob | undefined = undefined
+
             if (extractionSource && extractionSource[0]) {
-                const file = extractionSource[0];
-                compressedOriginalFile = await compressImage(file, 0.5);
+                const file = extractionSource[0]
+                compressedOriginalFile = await compressImage(file, 0.5)
             }
-    
+
             await onCreate(
                 {
                     ...draft,
@@ -277,10 +277,10 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                     original_file: compressedOriginalFile,
                 },
                 groupName ?? undefined
-            );
+            )
         }
-        handleClose();
-    };
+        handleClose()
+    }
 
     useEffect(() => {
         setManualPrompt(t('dummy.personaRegisterDefaultPrompt'))

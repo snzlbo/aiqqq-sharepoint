@@ -45,7 +45,6 @@ const ImageSettingModal = ({
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [prompt, setPrompt] = useState('')
 
-
     useEffect(() => {
         if (isOpened) {
             setPrompt(draft?.img_gen_prompt ?? defaultPrompt ?? DALLE_PROMPT)
