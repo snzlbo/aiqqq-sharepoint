@@ -222,8 +222,8 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                 const generatedBlob = await generateImage(
                     imagePrompt,
                     expertData?.img_gen_model ??
-                        draft?.img_gen_prompt ??
-                        'dall-e-3',
+                        draft?.img_gen_model ??
+                        'gpt-image-1',
                     signal
                 )
                 const personal_info_extract_prompt = `${EXTRACT_NAME_DESC_PROMPT}\n${profile_description}`

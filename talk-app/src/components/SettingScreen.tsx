@@ -55,9 +55,9 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const isFaqOpened = useStore(faqOpened)
     const isExpertMode = useStore(exportMode)
     const imageGenModels = {
+        'gpt-image-1': 'GPT Image 1',
         'dall-e-3': 'Dall-E 3',
         'imagen-3.0-generate-002': 'Imagen-3',
-        'gpt-image-1': 'GPT Image 1',
     }
     const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false)
     const [isLogoutModalOpened, setIsLogoutModalOpened] = useState(false)
@@ -452,10 +452,22 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                         defaultValue={
                                                             imageGenModels[
                                                                 (expertData?.img_gen_model as keyof typeof imageGenModels) ??
-                                                                    'dall-e-3'
+                                                                    'gpt-image-1'
                                                             ]
                                                         }
                                                         options={[
+                                                            {
+                                                                label: imageGenModels[
+                                                                    'gpt-image-1'
+                                                                ],
+                                                                value: 'gpt-image-1',
+                                                                onSelect:
+                                                                    () => {
+                                                                        updateImageGenModel(
+                                                                            'gpt-image-1'
+                                                                        )
+                                                                    },
+                                                            },
                                                             {
                                                                 label: imageGenModels[
                                                                     'dall-e-3'
@@ -477,18 +489,6 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                     () => {
                                                                         updateImageGenModel(
                                                                             'imagen-3.0-generate-002'
-                                                                        )
-                                                                    },
-                                                            },
-                                                            {
-                                                                label: imageGenModels[
-                                                                    'gpt-image-1'
-                                                                ],
-                                                                value: 'gpt-image-1',
-                                                                onSelect:
-                                                                    () => {
-                                                                        updateImageGenModel(
-                                                                            'gpt-image-1'
                                                                         )
                                                                     },
                                                             },
