@@ -39,21 +39,18 @@ const ImageSettingModal = ({
     }, [prompts])
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
-    const [prompt, setPrompt] = useState(draft?.img_gen_prompt ?? defaultPrompt)
+    const [prompt, setPrompt] = useState('')
     type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
 
-    useEffect(() => {
-        setPrompt(draft?.img_gen_prompt ?? defaultPrompt)
-    }, [draft, defaultPrompt])
-    
+
     useEffect(() => {
         if (isOpened) {
-            setPrompt(draft?.img_gen_prompt || DALLE_PROMPT)
+            setPrompt(draft?.img_gen_prompt ?? defaultPrompt ?? DALLE_PROMPT)
         }
     }, [isOpened])
 
     useEffect(() => {
-        if (isOpened && draft) {
+        if (isOpened && draft && !draft.img_gen_model) {
             setDraft({
                 ...draft,
                 img_gen_model: (expertData?.img_gen_model ??
@@ -272,7 +269,7 @@ const ImageSettingModal = ({
                     )}
                     onModalClose={() => {
                         setFiles([])
-                        setPrompt(draft?.img_gen_prompt || DALLE_PROMPT)
+                        setPrompt('')
                         setIsOpened(false)
                     }}
                 />
