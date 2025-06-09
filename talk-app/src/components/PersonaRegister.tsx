@@ -29,6 +29,8 @@ import { jsonAnswer } from 'src/server/utils/chatApi.ts'
 import { Trans, useTranslation } from 'react-i18next'
 import { EXTRACT_NAME_DESC_PROMPT } from 'src/static/prompt.ts'
 import { getExpertMode } from 'src/server/database/expert.ts'
+import { compressImage } from 'src/server/utils/imageApi.ts'
+import { base64ToBlob } from 'src/server/database/logic.ts'
 
 interface PersonaRegisterProps {
     onCreate: (persona: CreatePersonaDto, group_name?: string) => Promise<void>
@@ -258,19 +260,27 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
         await handleGenerateImage(profile_description)
     }
 
-    const handleRegisterSubmit = () => {
+    const handleRegisterSubmit = async () => {
         if (draft) {
-            onCreate(
+            let compressedOriginalFile: Blob | undefined = undefined;
+    
+            if (extractionSource && extractionSource[0]) {
+                const file = extractionSource[0];
+                compressedOriginalFile = await compressImage(file, 0.5);
+            }
+    
+            await onCreate(
                 {
                     ...draft,
                     extraction_prompt: extractionPrompt,
                     profile_description: prompt,
+                    original_file: compressedOriginalFile,
                 },
                 groupName ?? undefined
-            )
+            );
         }
-        handleClose()
-    }
+        handleClose();
+    };
 
     useEffect(() => {
         setManualPrompt(t('dummy.personaRegisterDefaultPrompt'))
