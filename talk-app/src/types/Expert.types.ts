@@ -4,6 +4,7 @@ import {
     GEMINI_EXTRACT_TEXT_PROMPT,
     DALLE_PROMPT,
 } from 'src/static/prompt.ts'
+import type { ImageGenerationModelTypes } from './Persona.types'
 
 export interface ExpertMode extends BaseEntity {
     id: number
@@ -13,7 +14,7 @@ export interface ExpertMode extends BaseEntity {
     gemini_extract_text_prompt: string
     format_extraction_prompt: string
     img_gen_prompt: string
-    img_gen_model: string
+    img_gen_model: ImageGenerationModelTypes
 }
 
 export interface UpdateExpertModeDto extends BaseEntity {
