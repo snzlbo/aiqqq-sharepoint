@@ -222,7 +222,7 @@ const PersonaRegister = ({ onCreate }: PersonaRegisterProps) => {
                 const generatedBlob = await generateImage(
                     imagePrompt,
                     expertData?.img_gen_model ??
-                        draft?.img_gen_prompt ??
+                        draft?.img_gen_model ??
                         'dall-e-3',
                     signal
                 )
