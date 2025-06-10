@@ -177,7 +177,7 @@ const PersonaDetail = ({
         if (abortControllerRef.current) {
             abortControllerRef.current.abort()
         }
-
+        
         setIsDuplicate(false)
         setDraft(value) //ドラフトを保存済みの内容にリセットする
     }
