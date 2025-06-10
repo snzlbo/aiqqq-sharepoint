@@ -7,7 +7,11 @@ import DropZone, {
 import KeywordToggle from 'package/mock-components/KeywordToggle.tsx'
 import Select from 'package/mock-components/Select.tsx'
 import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea.tsx'
-import type { CreatePersonaDto, PersonaTypes } from 'src/types/Persona.types.ts'
+import type {
+    CreatePersonaDto,
+    ImageGenerationModelTypes,
+    PersonaTypes,
+} from 'src/types/Persona.types.ts'
 import { useStore } from '@nanostores/react'
 import { currentExpertData, exportMode } from '@store/store'
 import { base64ToBlob } from 'src/server/database/logic'
@@ -40,8 +44,6 @@ const ImageSettingModal = ({
     const [isFileMode, setIsFileMode] = useState(true)
     const [files, setFiles] = useState<UploadImageProps[]>([])
     const [prompt, setPrompt] = useState('')
-    type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
-
 
     useEffect(() => {
         if (isOpened) {
@@ -59,7 +61,7 @@ const ImageSettingModal = ({
         }
     }, [isOpened])
 
-    const setModel = (value: 'dall-e-3' | 'imagen-3.0-generate-002') => {
+    const setModel = (value: ImageGenerationModelTypes) => {
         setDraft({
             ...draft,
             name: draft?.name ?? '',
@@ -171,10 +173,8 @@ const ImageSettingModal = ({
                                             <div>
                                                 <Select
                                                     defaultValue={
-                                                        expertData?.img_gen_model ===
-                                                        'imagen-3.0-generate-002'
-                                                            ? 'imagen-3.0-generate-002'
-                                                            : 'dall-e-3'
+                                                        expertData?.img_gen_model ??
+                                                        'dall-e-3'
                                                     }
                                                     options={[
                                                         {
@@ -192,6 +192,15 @@ const ImageSettingModal = ({
                                                             onSelect: () => {
                                                                 setModel(
                                                                     'imagen-3.0-generate-002'
+                                                                )
+                                                            },
+                                                        },
+                                                        {
+                                                            label: 'GPT Image 1',
+                                                            value: 'gpt-image-1',
+                                                            onSelect: () => {
+                                                                setModel(
+                                                                    'gpt-image-1'
                                                                 )
                                                             },
                                                         },
