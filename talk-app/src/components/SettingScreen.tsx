@@ -56,8 +56,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const isExpertMode = useStore(exportMode)
     const imageGenModels = {
         'dall-e-3': 'Dall-E 3',
-        'imagen-3.0-generate-002': 'Imagen-3',
-        'gpt-image-1': 'GPT Image 1',
+        'imagen-3.0-generate-002': 'Imagen 3.0',
     }
     const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false)
     const [isLogoutModalOpened, setIsLogoutModalOpened] = useState(false)
@@ -457,9 +456,7 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                         }
                                                         options={[
                                                             {
-                                                                label: imageGenModels[
-                                                                    'dall-e-3'
-                                                                ],
+                                                                label: 'Dall-E 3',
                                                                 value: 'dall-e-3',
                                                                 onSelect:
                                                                     () => {
@@ -469,26 +466,12 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                     },
                                                             },
                                                             {
-                                                                label: imageGenModels[
-                                                                    'imagen-3.0-generate-002'
-                                                                ],
+                                                                label: 'Imagen-3',
                                                                 value: 'imagen-3.0-generate-002',
                                                                 onSelect:
                                                                     () => {
                                                                         updateImageGenModel(
                                                                             'imagen-3.0-generate-002'
-                                                                        )
-                                                                    },
-                                                            },
-                                                            {
-                                                                label: imageGenModels[
-                                                                    'gpt-image-1'
-                                                                ],
-                                                                value: 'gpt-image-1',
-                                                                onSelect:
-                                                                    () => {
-                                                                        updateImageGenModel(
-                                                                            'gpt-image-1'
                                                                         )
                                                                     },
                                                             },

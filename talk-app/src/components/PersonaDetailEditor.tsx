@@ -1,9 +1,5 @@
 import React, { useState } from 'react'
-import type {
-    CreatePersonaDto,
-    ImageGenerationModelTypes,
-    PersonaTypes,
-} from '../types/Persona.types.ts'
+import type { CreatePersonaDto, PersonaTypes } from '../types/Persona.types.ts'
 import AutoResizingTextarea from 'package/mock-components/AutoResizingTextarea'
 import PersonaProfile from '@components/PersonaProfile'
 import ImageSettingModal from '@components/modals/ImageSettingModal'
@@ -40,6 +36,7 @@ const PersonaDetailEditor = ({
         useState(false)
     const [isGenerating, setIsGenerating] = useState(false)
 
+    type ImageGenerationModelTypes = 'dall-e-3' | 'imagen-3.0-generate-002'
     const splitString = (value: string = '') => {
         return value.split(/(\n)/)
     }
