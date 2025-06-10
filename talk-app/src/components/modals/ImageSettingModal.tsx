@@ -56,7 +56,7 @@ const ImageSettingModal = ({
             setDraft({
                 ...draft,
                 img_gen_model: (expertData?.img_gen_model ??
-                    'dall-e-3') as ImageGenerationModelTypes,
+                    'gpt-image-1') as ImageGenerationModelTypes,
             })
         }
     }, [isOpened])
@@ -178,6 +178,15 @@ const ImageSettingModal = ({
                                                     }
                                                     options={[
                                                         {
+                                                            label: 'GPT Image 1',
+                                                            value: 'gpt-image-1',
+                                                            onSelect: () => {
+                                                                setModel(
+                                                                    'gpt-image-1'
+                                                                )
+                                                            },
+                                                        },
+                                                        {
                                                             label: 'Dall-E 3',
                                                             value: 'dall-e-3',
                                                             onSelect: () => {
@@ -192,15 +201,6 @@ const ImageSettingModal = ({
                                                             onSelect: () => {
                                                                 setModel(
                                                                     'imagen-3.0-generate-002'
-                                                                )
-                                                            },
-                                                        },
-                                                        {
-                                                            label: 'GPT Image 1',
-                                                            value: 'gpt-image-1',
-                                                            onSelect: () => {
-                                                                setModel(
-                                                                    'gpt-image-1'
                                                                 )
                                                             },
                                                         },

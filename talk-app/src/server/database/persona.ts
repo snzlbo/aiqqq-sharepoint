@@ -28,7 +28,7 @@ export const createPersona = async (
             data.format_extraction_prompt || prompts?.format_extraction_prompt,
         chat_prompt: data.chat_prompt || prompts?.chat_prompt,
         img_gen_prompt: data.img_gen_prompt || prompts?.img_gen_prompt,
-        img_gen_model: data.img_gen_model || 'dall-e-3',
+        img_gen_model: data.img_gen_model || 'gpt-image-1',
         group_id: data.group_id,
     }
     let id: number | null = null

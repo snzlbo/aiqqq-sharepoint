@@ -32,7 +32,7 @@ export const defaultExpertModeValues = {
     chat_prompt: PERSONA_CHAT_PROMPT,
     chat_model: 'gpt-4o',
     img_gen_prompt: DALLE_PROMPT,
-    img_gen_model: 'dall-e-3',
+    img_gen_model: 'gpt-image-1',
     gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
     is_enabled: false,
 }
