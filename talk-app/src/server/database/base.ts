@@ -141,7 +141,7 @@ const openDB = (): Promise<IDBDatabase> => {
                         chat_prompt: PERSONA_CHAT_PROMPT,
                         chat_model: 'gpt-4o',
                         img_gen_prompt: DALLE_PROMPT,
-                        img_gen_model: 'gpt-image-1',
+                        img_gen_model: 'dall-e-3',
                         gemini_extract_text_prompt: GEMINI_EXTRACT_TEXT_PROMPT,
                     })
                 }

@@ -55,9 +55,9 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
     const isFaqOpened = useStore(faqOpened)
     const isExpertMode = useStore(exportMode)
     const imageGenModels = {
-        'gpt-image-1': 'GPT Image 1',
         'dall-e-3': 'Dall-E 3',
         'imagen-3.0-generate-002': 'Imagen-3',
+        'gpt-image-1': 'GPT Image 1',
     }
     const [isDeleteAllModalOpened, setIsDeleteAllModalOpened] = useState(false)
     const [isLogoutModalOpened, setIsLogoutModalOpened] = useState(false)

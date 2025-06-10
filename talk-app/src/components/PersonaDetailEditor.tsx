@@ -61,7 +61,7 @@ const PersonaDetailEditor = ({
         const selectedModel: ImageGenerationModelTypes =
             (draft?.img_gen_model ??
                 prompts?.img_gen_model ??
-                'gpt-image-1') as ImageGenerationModelTypes
+                'dall-e-3') as ImageGenerationModelTypes
 
         await jsonAnswer(inputAvatarPrompt)
             .then(async (imagePrompt: string) => {
