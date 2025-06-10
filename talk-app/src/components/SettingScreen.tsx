@@ -452,22 +452,10 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                         defaultValue={
                                                             imageGenModels[
                                                                 (expertData?.img_gen_model as keyof typeof imageGenModels) ??
-                                                                    'gpt-image-1'
+                                                                    'dall-e-3'
                                                             ]
                                                         }
                                                         options={[
-                                                            {
-                                                                label: imageGenModels[
-                                                                    'gpt-image-1'
-                                                                ],
-                                                                value: 'gpt-image-1',
-                                                                onSelect:
-                                                                    () => {
-                                                                        updateImageGenModel(
-                                                                            'gpt-image-1'
-                                                                        )
-                                                                    },
-                                                            },
                                                             {
                                                                 label: imageGenModels[
                                                                     'dall-e-3'
@@ -489,6 +477,18 @@ const SettingScreen = ({ fetch }: { fetch: () => Promise<void> }) => {
                                                                     () => {
                                                                         updateImageGenModel(
                                                                             'imagen-3.0-generate-002'
+                                                                        )
+                                                                    },
+                                                            },
+                                                            {
+                                                                label: imageGenModels[
+                                                                    'gpt-image-1'
+                                                                ],
+                                                                value: 'gpt-image-1',
+                                                                onSelect:
+                                                                    () => {
+                                                                        updateImageGenModel(
+                                                                            'gpt-image-1'
                                                                         )
                                                                     },
                                                             },
